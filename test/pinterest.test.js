@@ -60,21 +60,22 @@ test("health reports v5.0.0 and the merged endpoints", async () => {
   const { res, json } = await getJson("/api/health");
   assert.equal(res.status, 200);
   assert.equal(json.status, "healthy");
-  assert.equal(json.version, "5.0.0");
+  assert.equal(json.version, "5.2.0");
   for (const ep of ["/api/resolve", "/api/download", "/api/pin/export/csv", "/api/pin/job/events"]) {
     assert.ok(json.endpoints && json.endpoints[ep], `missing endpoint ${ep}`);
   }
 });
 
-test("main UI and downloader page serve", async () => {
+test("main UI serves with merged downloader section", async () => {
   const home = await get("/");
   assert.equal(home.status, 200);
   const homeText = await home.text();
   assert.ok(homeText.includes("Downloader"), "main UI lacks Downloader link");
+  assert.ok(homeText.includes('id="section-downloader"'), "merged downloader section missing");
+  assert.ok(homeText.includes('id="dl-form"'), "downloader form missing");
+  assert.ok(!homeText.includes("/downloader.html"), "still links to the removed separate downloader page");
   const dl = await get("/downloader.html");
-  assert.equal(dl.status, 200);
-  const dlText = await dl.text();
-  assert.ok(dlText.includes("/api/resolve"), "downloader page lacks resolve endpoint");
+  assert.equal(dl.status, 404, "separate downloader page should be gone");
 });
 
 let samplePin = null;

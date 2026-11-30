@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#F0E9D8" />
+<meta name="theme-color" content="#FFFFFF" />
 <title>Pinterest API — Search & download any image or video</title>
 <meta name="description" content="Free Pinterest image and video search with numbered results, collages, and original-quality downloads. No API key required." />
 
@@ -28,11 +28,11 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.7/dist/hls.min.js" defer></script>
 
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23000'/%3E%3Cpath d='M8 0a8 8 0 0 0-2.915 15.452c-.07-.633-.134-1.606.027-2.297.146-.625.938-3.977.938-3.977s-.239-.479-.239-1.187c0-1.113.645-1.943 1.448-1.943.682 0 1.012.512 1.012 1.127 0 .686-.437 1.712-.663 2.663-.188.796.4 1.446 1.185 1.446 1.422 0 2.515-1.5 2.515-3.664 0-1.915-1.377-3.254-3.342-3.254-2.276 0-3.612 1.707-3.612 3.471 0 .688.265 1.425.595 1.826a.24.24 0 0 1 .056.23c-.061.252-.196.796-.222.907-.035.146-.116.177-.268.107-1-.465-1.624-1.926-1.624-3.1 0-2.523 1.834-4.84 5.286-4.84 2.775 0 4.932 1.977 4.932 4.62 0 2.757-1.739 4.976-4.151 4.976-.811 0-1.573-.421-1.834-.919l-.498 1.902c-.181.695-.669 1.566-.995 2.097A8 8 0 1 0 8 0' fill='%23FFE500'/%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23E60023'/%3E%3Cpath d='M8 0a8 8 0 0 0-2.915 15.452c-.07-.633-.134-1.606.027-2.297.146-.625.938-3.977.938-3.977s-.239-.479-.239-1.187c0-1.113.645-1.943 1.448-1.943.682 0 1.012.512 1.012 1.127 0 .686-.437 1.712-.663 2.663-.188.796.4 1.446 1.185 1.446 1.422 0 2.515-1.5 2.515-3.664 0-1.915-1.377-3.254-3.342-3.254-2.276 0-3.612 1.707-3.612 3.471 0 .688.265 1.425.595 1.826a.24.24 0 0 1 .056.23c-.061.252-.196.796-.222.907-.035.146-.116.177-.268.107-1-.465-1.624-1.926-1.624-3.1 0-2.523 1.834-4.84 5.286-4.84 2.775 0 4.932 1.977 4.932 4.62 0 2.757-1.739 4.976-4.151 4.976-.811 0-1.573-.421-1.834-.919l-.498 1.902c-.181.695-.669 1.566-.995 2.097A8 8 0 1 0 8 0' fill='%23FFFFFF'/%3E%3C/svg%3E" />
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
 <style>
 @layer reset, tokens, base, layout, components, docs, modal, utilities, motion;
@@ -49,42 +49,42 @@ input,textarea,select { font:inherit; color:inherit; background:none; border:non
 
 @layer tokens {
 :root {
-  --bg:#F0E9D8;
-  --paper:#FFFCF2;
-  --paper-2:#FAF5E6;
-  --paper-3:#F2EBD9;
-  --ink:#0A0A0A;
-  --ink-2:#1A1A1A;
-  --muted:#6A6558;
-  --dim:#A8A192;
-  --red:#FF3B30;
-  --red-deep:#C41E14;
-  --yellow:#FFE500;
-  --yellow-deep:#E6CE00;
-  --cyan:#00E5FF;
-  --lime:#B4FF3A;
-  --pink:#FF5C8A;
-  --violet:#8B5CF6;
-  --green:#22C55E;
-  --orange:#FF9500;
+  --bg:#FFFFFF;
+  --paper:#FFFFFF;
+  --paper-2:#F7F6F5;
+  --paper-3:#EFEFEF;
+  --ink:#111111;
+  --ink-2:#1F1F1F;
+  --muted:#767676;
+  --dim:#A8A8A8;
+  --red:#E60023;
+  --red-deep:#AD081B;
+  --yellow:#FDECEC;
+  --yellow-deep:#E60023;
+  --cyan:#0E7CFF;
+  --lime:#E60023;
+  --pink:#E60023;
+  --violet:#7A1FA2;
+  --green:#00875A;
+  --orange:#E60023;
 
-  --bd-1:1.5px solid var(--ink);
-  --bd-2:2px solid var(--ink);
-  --bd-3:3px solid var(--ink);
+  --bd-1:1px solid #E8E4E1;
+  --bd-2:1px solid #E8E4E1;
+  --bd-3:1px solid #E8E4E1;
 
-  --sh-1:2px 2px 0 var(--ink);
-  --sh-2:3px 3px 0 var(--ink);
-  --sh-3:5px 5px 0 var(--ink);
-  --sh-4:8px 8px 0 var(--ink);
+  --sh-1:0 1px 2px rgba(17,17,17,.06),0 2px 8px rgba(17,17,17,.05);
+  --sh-2:0 2px 6px rgba(17,17,17,.06),0 8px 24px rgba(17,17,17,.07);
+  --sh-3:0 4px 12px rgba(17,17,17,.07),0 16px 40px rgba(17,17,17,.09);
+  --sh-4:0 8px 24px rgba(17,17,17,.08),0 24px 64px rgba(17,17,17,.10);
 
-  --r-1:6px;
-  --r-2:10px;
-  --r-3:14px;
-  --r-4:18px;
+  --r-1:10px;
+  --r-2:14px;
+  --r-3:16px;
+  --r-4:24px;
   --r-pill:999px;
 
-  --f-display:'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
-  --f-body:'Inter', ui-sans-serif, system-ui, sans-serif;
+  --f-display:'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --f-body:'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --f-mono:'JetBrains Mono', ui-monospace, monospace;
 
   --fs-xs:clamp(10px,.6vw + 8px,11px);
@@ -2253,6 +2253,148 @@ footer {
 .detail-comments { margin-top:10px; padding-top:10px; border-top:1px solid var(--border); }
 .comment-row { font-size:12px; color:var(--muted); padding:5px 0; font-family:var(--f-display); }
 .comment-row b { color:var(--ink); }
+
+/* ── v5.1 soft Pinterest theme — Sfile-style glass + Pinterest-real red ── */
+body { background:#fff; padding-bottom:104px; }
+::selection { background:#E60023; color:#fff; }
+
+/* floating glass header bar */
+header { position:fixed; top:calc(12px + var(--safe-t)); left:0; right:0; z-index:60; background:transparent !important; border-bottom:none; backdrop-filter:none; -webkit-backdrop-filter:none; padding:0; }
+.header-inner { width:min(980px,calc(100% - 24px)); max-width:980px; margin:0 auto; padding:8px 10px 8px 16px; background:rgba(255,255,255,.86); border:1px solid rgba(232,228,225,.9); border-radius:999px; box-shadow:0 8px 30px rgba(17,17,17,.08); backdrop-filter:blur(18px) saturate(1.3); -webkit-backdrop-filter:blur(18px) saturate(1.3); }
+.logo { background:#E60023; color:#fff; border:none; border-radius:999px; box-shadow:none; padding:7px 14px 7px 8px; text-transform:none; letter-spacing:-.01em; }
+.logo i { display:flex; align-items:center; justify-content:center; width:26px; height:26px; background:#fff; color:#E60023; border-radius:50%; font-size:15px; }
+.logo:hover { transform:translateY(-1px); box-shadow:0 6px 16px rgba(230,0,35,.28); }
+.nav-links a { border-radius:999px; padding:8px 14px; color:#5F5F5F; font-weight:600; }
+.nav-links a:hover, .nav-links a.active { background:#111; color:#fff; }
+.header-status { background:#F0FDF4; border:1px solid #D9F2E2; border-radius:999px; padding:6px 10px; font-size:11px; color:#177245; }
+.header-github { border:1px solid #EFEFEF; border-radius:999px; padding:8px 12px; background:#fff; box-shadow:none; }
+.header-github:hover { background:#EFEFEF; box-shadow:none; }
+
+/* hero */
+.section { scroll-margin-top:88px; }
+#section-docs { padding-top:92px; }
+.hero { padding:132px 0 var(--sp-lg); }
+.eyebrow { background:#FDECEC; color:#E60023; border:1px solid #FBD5DA; border-radius:999px; box-shadow:none; }
+.eyebrow .dot { background:#E60023; }
+.hero h1 .accent { background:#E60023; color:#fff; border:none; border-radius:14px; box-shadow:0 6px 18px rgba(230,0,35,.28); transform:rotate(-1.5deg); padding:2px 12px 5px; }
+.hero p.sub { color:#767676; }
+.hero-stat { background:#fff; border:1px solid #EFEFEF; border-radius:20px; box-shadow:0 2px 10px rgba(17,17,17,.04); }
+.hero-stat .num { color:#111; }
+.hero-stat:nth-child(1) .num { color:#E60023; }
+.hero-stat:nth-child(2) .num, .hero-stat:nth-child(3) .num, .hero-stat:nth-child(4) .num { color:#111; }
+
+/* search — real Pinterest grey pill */
+.search-bar { background:#EFEFEF; border:1px solid transparent; border-radius:999px; box-shadow:none; }
+.search-bar:focus-within { background:#fff; border-color:#111; box-shadow:0 0 0 4px rgba(230,0,35,.12); }
+.search-bar .expanded-content button[type="submit"] { background:#E60023; color:#fff; border:none; border-radius:999px; box-shadow:none; text-transform:none; letter-spacing:0; font-weight:700; }
+.search-bar .expanded-content button[type="submit"]:hover { background:#AD081B; }
+.search-bar .expanded-content button[type="submit"]:disabled { background:#EFEFEF; color:#A8A8A8; }
+.mode-btn { border:1px solid #EFEFEF; background:#fff; border-radius:999px; box-shadow:none; }
+.mode-btn:hover { background:#EFEFEF; }
+.mode-btn.active { background:#E60023; color:#fff; box-shadow:0 4px 14px rgba(230,0,35,.28); transform:none; }
+.per-page-selector, .sort-selector, .density-selector { border:1px solid #EFEFEF; background:#fff; border-radius:999px; box-shadow:none; }
+.per-page-option, .sort-option, .density-option { border-radius:999px; }
+.per-page-option.active, .sort-option.active, .density-option.active { background:#E60023; color:#fff; }
+.unlimited-toggle.active .switch { background:#E60023; }
+
+/* chips */
+.chip { background:#fff; border:1px solid #EFEFEF; border-radius:999px; box-shadow:none; }
+.chip:nth-child(1):hover, .chip:nth-child(2):hover, .chip:nth-child(3):hover, .chip:nth-child(4):hover, .chip:nth-child(5):hover, .chip:nth-child(6):hover, .chip:hover { background:#EFEFEF; color:#111; }
+.recent-chip { background:#fff; border:1px solid #EFEFEF; border-radius:999px; box-shadow:none; }
+.trend-chip { background:#fff; border:1px solid #EFEFEF; border-radius:16px; box-shadow:none; }
+.trend-chip:hover { background:#EFEFEF; }
+.trending-toggle-btn { border:1px solid #EFEFEF; background:#fff; border-radius:999px; box-shadow:none; }
+
+/* toolbar / buttons */
+.btn-ghost { border:1px solid #EFEFEF; background:#fff; border-radius:999px; box-shadow:none; }
+.btn-ghost:hover { background:#EFEFEF; box-shadow:none; }
+.btn-page { border:1px solid #EFEFEF; background:#fff; border-radius:999px; box-shadow:none; }
+.btn-page:not(:disabled):hover { background:#EFEFEF; }
+.btn-red { background:#E60023; border:none; border-radius:999px; box-shadow:none; text-transform:none; letter-spacing:0; }
+.btn-red:hover { background:#AD081B; box-shadow:none; }
+
+/* pin cards — Pinterest-real rounded */
+.grid .card { border:1px solid #EFEFEF; border-radius:16px; box-shadow:none; }
+.grid .card:hover { box-shadow:0 8px 28px rgba(17,17,17,.14); transform:translateY(-2px); }
+.grid .card img { border-radius:16px; }
+.num-badge { background:#E60023; color:#fff; border-radius:999px; }
+.icon-btn { background:rgba(255,255,255,.92); box-shadow:0 2px 10px rgba(17,17,17,.12); border:none; }
+.card-fav { background:rgba(255,255,255,.92); box-shadow:0 2px 10px rgba(17,17,17,.12); }
+.card-fav.fav-active { color:#E60023; }
+.card-check { background:#E60023; }
+
+/* sections */
+.feature-card { background:#fff; border:1px solid #EFEFEF; border-radius:24px; box-shadow:none; }
+.feature-card:hover { box-shadow:0 10px 32px rgba(17,17,17,.09); transform:translateY(-3px); }
+.feature-card .f-icon, .feature-card:nth-child(1) .f-icon, .feature-card:nth-child(2) .f-icon, .feature-card:nth-child(3) .f-icon, .feature-card:nth-child(4) .f-icon, .feature-card:nth-child(5) .f-icon, .feature-card:nth-child(6) .f-icon { background:#FDECEC; color:#E60023; }
+.faq-item { background:#fff; border:1px solid #EFEFEF; border-radius:18px; box-shadow:none; }
+.faq-item[open] { border-color:#FBD5DA; box-shadow:0 8px 28px rgba(17,17,17,.07); }
+.cta-banner { background:#E60023; color:#fff; border:none; border-radius:24px; box-shadow:0 16px 44px rgba(230,0,35,.28); }
+.cta-banner::before { display:none; }
+.cta-banner h2, .cta-banner p { color:#fff; }
+.cta-btn.primary { background:#fff; color:#E60023; border:none; box-shadow:none; }
+.cta-btn.primary:hover { background:#FDECEC; }
+.cta-btn.ghost { border:1.5px solid rgba(255,255,255,.7); color:#fff; background:transparent; }
+.cta-btn.ghost:hover { background:rgba(255,255,255,.14); }
+.docs-block { border:1px solid #EFEFEF; border-radius:20px; box-shadow:none; }
+.endpoint { border:1px solid #EFEFEF; border-radius:16px; box-shadow:none; }
+.docs-sidebar ul li a.active { background:#FDECEC; color:#E60023; }
+.docs-sidebar ul li a.active i { color:#E60023; }
+.step-card { border:1px solid #EFEFEF; border-radius:18px; box-shadow:none; }
+.step-card .step-num { background:#E60023; color:#fff; }
+.status-card { border:1px solid #EFEFEF; border-radius:16px; box-shadow:none; }
+footer { border-top:1px solid #EFEFEF; background:#F7F6F5; color:#111; }
+.footer-col h5 { color:#767676; opacity:1; }
+.footer-col a { color:#5F5F5F; }
+.footer-bottom { border-top:1px solid #EFEFEF; color:#767676; }
+.footer-col a:hover { color:#E60023; }
+.bulk-bar { border:1px solid #EFEFEF; border-radius:999px; box-shadow:0 8px 28px rgba(17,17,17,.10); }
+#toast { background:#111; border-radius:999px; box-shadow:0 8px 28px rgba(17,17,17,.25); }
+.modal { border-radius:24px; box-shadow:0 24px 64px rgba(17,17,17,.25); border:1px solid #EFEFEF; }
+.modal-close { background:#EFEFEF; border-radius:50%; }
+
+/* floating action bar (bottom, iOS-style glass pill) */
+.fab-bar { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(14px + var(--safe-b)); z-index:70; display:flex; align-items:center; gap:4px; padding:6px; background:rgba(255,255,255,.88); border:1px solid rgba(232,228,225,.9); border-radius:999px; box-shadow:0 12px 36px rgba(17,17,17,.16); backdrop-filter:blur(18px) saturate(1.3); -webkit-backdrop-filter:blur(18px) saturate(1.3); }
+.fab-bar button, .fab-bar a { display:flex; flex-direction:column; align-items:center; gap:2px; min-width:56px; padding:7px 10px 6px; border-radius:999px; color:#5F5F5F; font-size:10px; font-weight:600; line-height:1; }
+.fab-bar button i, .fab-bar a i { font-size:19px; line-height:1; }
+.fab-bar button:hover, .fab-bar a:hover { background:#EFEFEF; color:#111; }
+.fab-bar .fab-primary { background:#E60023; color:#fff; }
+.fab-bar .fab-primary:hover { background:#AD081B; color:#fff; }
+@media (max-width:640px) {
+  .fab-bar button, .fab-bar a { min-width:52px; padding:7px 8px 6px; }
+  .header-inner { padding:6px 8px 6px 12px; }
+  .nav-links { display:none; }
+  .hero { padding-top:104px; }
+}
+
+/* ── v5.2 merged downloader (same UI, same theme) ── */
+#section-downloader { padding-top:118px; }
+.dl-hero { text-align:center; max-width:1100px; margin:0 auto; padding-bottom:var(--sp-xl); }
+.dl-hero h1 { font-size:var(--fs-3xl); letter-spacing:-.03em; margin:14px 0 8px; }
+.dl-hero h1 .accent { display:inline-block; background:#E60023; color:#fff; padding:2px 12px 5px; border:none; border-radius:14px; box-shadow:0 6px 18px rgba(230,0,35,.28); transform:rotate(-1.5deg); }
+.dl-hero .sub { color:#767676; max-width:56ch; margin:0 auto; }
+.dl-bar { display:flex; align-items:center; gap:6px; max-width:720px; margin:26px auto 0; background:#EFEFEF; border:1px solid transparent; border-radius:999px; padding:6px; }
+.dl-bar:focus-within { background:#fff; border-color:#111; box-shadow:0 0 0 4px rgba(230,0,35,.12); }
+.dl-bar input { flex:1; min-width:0; padding:10px 12px; font-size:14px; background:transparent; }
+.dl-bar input::placeholder { color:#A8A8A8; }
+.dl-bar button { background:#E60023; color:#fff; border:none; border-radius:999px; padding:12px 22px; font-weight:700; font-size:13px; white-space:nowrap; }
+.dl-bar button:hover { background:#AD081B; }
+.dl-bar button:disabled { background:#EFEFEF; color:#A8A8A8; }
+#dl-examples { margin-top:18px; }
+.dl-meta { display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:26px; font-size:13px; }
+.dl-meta strong { font-size:15px; }
+.dl-meta .stat { color:#767676; background:#F7F6F5; border:1px solid #EFEFEF; padding:5px 10px; border-radius:999px; font-size:11px; }
+.dl-status { margin-top:18px; }
+.dl-status .empty-state, .dl-status .error-state { border:1px solid #EFEFEF; border-radius:24px; box-shadow:none; }
+#dl-grid { margin-top:20px; text-align:left; }
+.dl-card .dl-cap { display:block; padding:10px 12px 12px; font-size:12px; font-weight:600; color:#111; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.dl-card { cursor:default; }
+.dl-more { text-align:center; margin-top:20px; }
+@media (max-width:640px) {
+  #section-downloader { padding-top:100px; }
+  .dl-bar button { padding:10px 16px; }
+}
+
 </style>
 </head>
 <body>
@@ -2268,7 +2410,7 @@ footer {
       <a href="#docs" data-section="docs">Docs</a>
       <a href="#features" data-section="features">Features</a>
       <a href="#faq" data-section="faq">FAQ</a>
-      <a href="/downloader.html">Downloader</a>
+      <a href="#downloader" data-section="downloader">Downloader</a>
     </nav>
     <div class="header-status">
       <span class="dot" id="status-dot"></span>
@@ -3187,6 +3329,28 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       </div>
     </div>
   </section>
+
+  <section class="section" id="section-downloader">
+    <div class="dl-hero">
+      <div class="eyebrow"><span class="dot"></span> Pin · Board · Profile · Search</div>
+      <h1>Download any <span class="accent">Pinterest</span> pin</h1>
+      <p class="sub">Paste a pin link, a board, a profile — or just a keyword. Everything resolves in one place.</p>
+      <form class="dl-bar" id="dl-form">
+        <span class="search-icon"><i class="bi bi-link-45deg"></i></span>
+        <input type="text" id="dl-input" placeholder="https://pinterest.com/pin/... or a keyword" autocomplete="off" spellcheck="false" />
+        <button type="submit" id="dl-btn">Resolve</button>
+      </form>
+      <div class="suggestions" id="dl-examples">
+        <button class="chip" type="button" data-dl="cats">Search: cats</button>
+        <button class="chip" type="button" data-dl="https://www.pinterest.com/haileifisherhf/_quick_saves/">Board example</button>
+        <button class="chip" type="button" data-dl="https://www.pinterest.com/haileifisherhf/">Profile example</button>
+      </div>
+      <div class="dl-meta" id="dl-meta" hidden></div>
+      <div class="dl-status" id="dl-status" hidden></div>
+      <div class="grid density-md" id="dl-grid"></div>
+      <div class="dl-more" id="dl-more-wrap" hidden><button class="btn-ghost" id="dl-more-btn" type="button"><i class="bi bi-plus-circle"></i> Load more</button></div>
+    </div>
+  </section>
 </main>
 
 <footer>
@@ -3202,7 +3366,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       <h5>Product</h5>
       <ul>
         <li><a href="#home" data-section="home"><i class="bi bi-house"></i> Search</a></li>
-        <li><a href="/downloader.html"><i class="bi bi-download"></i> Downloader</a></li>
+        <li><a href="#downloader" data-section="downloader"><i class="bi bi-download"></i> Downloader</a></li>
         <li><a href="#docs" data-section="docs"><i class="bi bi-book"></i> Documentation</a></li>
         <li><a href="#features" data-section="features"><i class="bi bi-star"></i> Features</a></li>
         <li><a href="#faq" data-section="faq"><i class="bi bi-question-circle"></i> FAQ</a></li>
@@ -3608,7 +3772,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
   }
 
   // ── Main search ────────────────────────────────────────
-  function doSearch(query, page) {
+  function doSearch(query, page, _retried) {
     state.feedMode = false;
     state.query = query; state.page = page; state.loadStart = performance.now();
     const activeBtn = document.querySelector(".per-page-option.active");
@@ -3630,7 +3794,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     }
 
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(() => ctrl.abort(), 35000) : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 120000) : null;
 
     fetch(url, ctrl ? {signal:ctrl.signal} : {})
       .then(r => { if(timer) clearTimeout(timer); return r.json().then(j => ({ok:r.ok,json:j})); })
@@ -3658,8 +3822,15 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       .catch(err => {
         if(timer) clearTimeout(timer);
         $("search-btn").disabled = false;
-        $("results-meta").innerHTML = "";
         const isTimeout = err && err.name === "AbortError";
+        const isNet = err instanceof TypeError;
+        if ((isTimeout || isNet) && !_retried) {
+          $("results-meta").innerHTML = `<strong><i class="bi bi-cloud-arrow-down"></i> Server is waking up…</strong><span class="stat">Retrying automatically</span>`;
+          grid.innerHTML = `<div class="empty-state" style="column-span:all;"><div class="icon"><i class="bi bi-cloud-arrow-down"></i></div><h3>Server is waking up…</h3><p>Render sleeps when idle — retrying automatically.</p></div>`;
+          setTimeout(() => doSearch(query, page, true), 3000);
+          return;
+        }
+        $("results-meta").innerHTML = "";
         grid.innerHTML = `<div class="error-state" style="column-span:all;">
           <div class="icon"><i class="bi bi-wifi-off"></i></div>
           <h3>No connection</h3>
@@ -3912,15 +4083,94 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
   });
 
   // ── Nav ────────────────────────────────────────────────
-  const homeSection = $("section-home"), docsSection = $("section-docs");
   document.querySelectorAll("[data-section]").forEach(link => {
     link.addEventListener("click", e => {
       e.preventDefault();
       document.querySelectorAll("[data-section]").forEach(l => l.classList.remove("active"));
       link.classList.add("active");
       const sec = link.dataset.section;
-      homeSection.classList.toggle("active", sec==="home");
-      docsSection.classList.toggle("active", sec==="docs");
+      document.querySelectorAll("main > .section").forEach(s => s.classList.toggle("active", s.id === "section-" + sec));
+      window.scrollTo({ top: 0, behavior: "auto" });
+    });
+  });
+
+
+  // ── Downloader — merged into the main UI ─────────────────
+  const dlState = { input: "", bookmark: null, busy: false };
+  const dlGrid = $("dl-grid");
+  function dlCardHtml(pin, i) {
+    const href = API_BASE + "/api/download?url=" + encodeURIComponent(pin.download_url) + "&filename=" + encodeURIComponent(pin.filename || ("pin-" + (pin.pin_id || i) + (pin.is_video ? ".mp4" : ".jpg")));
+    const thumb = pin.thumbnail_url || pin.download_url;
+    return `<figure class="card dl-card">
+      <img loading="lazy" src="${esc(thumb)}" alt="${esc(pin.title || "")}" onerror="this.onerror=null;this.src='${esc(pin.download_url)}';" />
+      ${pin.is_video ? `<span class="video-badge"><i class="bi bi-play-circle-fill"></i></span>` : ""}
+      <div class="card-overlay">
+        <a class="icon-btn" href="${esc(href)}" title="Download"><i class="bi bi-cloud-arrow-down"></i></a>
+        <a class="icon-btn" href="${esc(pin.pin_url)}" target="_blank" rel="noopener" title="Open pin"><i class="bi bi-box-arrow-up-right"></i></a>
+      </div>
+      <figcaption class="dl-cap">${esc(pin.title || "Untitled pin")}</figcaption>
+    </figure>`;
+  }
+  function dlShowStatus(html) {
+    const el = $("dl-status");
+    if (!html) { el.hidden = true; el.innerHTML = ""; return; }
+    el.hidden = false; el.innerHTML = html;
+  }
+  async function dlResolve(input, bookmark, _retried) {
+    if (dlState.busy) return;
+    dlState.busy = true;
+    const btn = $("dl-btn");
+    btn.disabled = true;
+    if (!bookmark) { dlGrid.innerHTML = ""; $("dl-more-wrap").hidden = true; $("dl-meta").hidden = true; }
+    dlShowStatus(`<div class="empty-state" style="column-span:all;"><div class="spinner"></div><h3>${bookmark ? "Loading more…" : "Resolving…"}</h3><p>Talking to Pinterest — this can take a few seconds on a cold start.</p></div>`);
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 120000) : null;
+    try {
+      const res = await fetch(API_BASE + "/api/resolve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ input, bookmark: bookmark || undefined }),
+        signal: ctrl ? ctrl.signal : undefined,
+      });
+      if (timer) clearTimeout(timer);
+      const j = await res.json();
+      if (!res.ok || !j.ok) throw new Error(j.error || ("Resolve failed (" + res.status + ")"));
+      dlShowStatus("");
+      dlState.bookmark = j.bookmark || null;
+      const meta = $("dl-meta");
+      meta.hidden = false;
+      meta.innerHTML = `<strong>${esc(j.title || input)}</strong><span class="stat">${esc(j.type || "")}</span><span class="stat">${j.pins.length} pins</span>`;
+      dlGrid.insertAdjacentHTML("beforeend", j.pins.map((p, i) => dlCardHtml(p, i)).join(""));
+      $("dl-more-wrap").hidden = !dlState.bookmark;
+    } catch (err) {
+      if (timer) clearTimeout(timer);
+      const isTimeout = err && err.name === "AbortError";
+      const isNet = err instanceof TypeError;
+      if ((isTimeout || isNet) && !_retried) {
+        dlShowStatus(`<div class="empty-state" style="column-span:all;"><div class="icon"><i class="bi bi-cloud-arrow-down"></i></div><h3>Server is waking up…</h3><p>Render sleeps when idle — retrying automatically.</p></div>`);
+        dlState.busy = false; btn.disabled = false;
+        setTimeout(() => dlResolve(input, bookmark, true), 3000);
+        return;
+      }
+      dlShowStatus(`<div class="error-state" style="column-span:all;"><div class="icon"><i class="bi bi-exclamation-triangle-fill"></i></div><h3>Could not resolve that</h3><p>${esc(err.message || "Unknown error")}</p></div>`);
+    } finally {
+      dlState.busy = false; btn.disabled = false;
+    }
+  }
+  $("dl-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const v = $("dl-input").value.trim();
+    if (!v) { $("dl-input").focus(); return; }
+    dlState.input = v;
+    dlResolve(v, null);
+  });
+  $("dl-more-btn").addEventListener("click", () => { if (dlState.bookmark) dlResolve(dlState.input, dlState.bookmark); });
+  document.querySelectorAll("#dl-examples .chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      const v = chip.dataset.dl;
+      $("dl-input").value = v;
+      dlState.input = v;
+      dlResolve(v, null);
     });
   });
 
@@ -4152,5 +4402,37 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
 </script>
 
 
+
+<nav class="fab-bar" aria-label="Quick actions">
+  <button type="button" id="fab-home"><i class="bi bi-house"></i>Home</button>
+  <button type="button" id="fab-search"><i class="bi bi-search"></i>Search</button>
+  <button type="button" id="fab-random"><i class="bi bi-shuffle"></i>Random</button>
+  <button type="button" id="fab-dl"><i class="bi bi-download"></i>Downloader</button>
+  <button type="button" id="fab-top" class="fab-primary"><i class="bi bi-arrow-up"></i>Top</button>
+</nav>
+<script>
+(function(){
+  var homeLink = document.querySelector('[data-section="home"]');
+  function showHome(){ if (homeLink) homeLink.click(); }
+  document.getElementById('fab-home').addEventListener('click', function(){ showHome(); window.scrollTo({top:0,behavior:'smooth'}); });
+  document.getElementById('fab-search').addEventListener('click', function(){
+    showHome();
+    var bar = document.getElementById('searchBar'), input = document.getElementById('search-input');
+    if (bar) { bar.classList.add('expanded'); bar.scrollIntoView({behavior:'smooth', block:'center'}); }
+    if (input) { setTimeout(function(){ input.focus({preventScroll:true}); }, 350); }
+  });
+  document.getElementById('fab-random').addEventListener('click', function(){
+    showHome();
+    var chips = Array.prototype.slice.call(document.querySelectorAll('#suggestions .chip'));
+    if (chips.length) { chips[Math.floor(Math.random()*chips.length)].click(); }
+  });
+  document.getElementById('fab-top').addEventListener('click', function(){ window.scrollTo({top:0,behavior:'smooth'}); });
+  document.getElementById('fab-dl').addEventListener('click', function(){
+    var link = document.querySelector('[data-section="downloader"]');
+    if (link) link.click();
+    setTimeout(function(){ var i = document.getElementById('dl-input'); if (i) i.focus({preventScroll:true}); }, 350);
+  });
+})();
+</script>
 </body>
 </html>

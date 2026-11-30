@@ -4,7 +4,7 @@
 
 <br /><br />
 
-# Pinterest API v5.0
+# Pinterest API v5.2
 
 **Unlimited Pinterest search + a full downloader — merged from PinterestAPI v4, Pinterest-Scraper and PinterestDownloader. Boards, users, pin detail, comments, related, live stats, RSS, webhooks, CSV export, SSE job events, and a separate Downloader page. No API key.**
 
@@ -30,6 +30,20 @@
 </div>
 
 ---
+
+## 🆕 What's New in v5.2 — downloader merged into the main UI + Render cold-start fix
+
+- **Downloader is now part of the main UI** — no more separate `/downloader.html` page (deleted). Nav **Downloader**, the footer link and the floating action bar all open a Downloader section in the same page, same soft Pinterest theme: paste a pin URL / pin.it / bare id / board URL / profile URL / plain keyword → `POST /api/resolve` → grid of pins with per-pin **Download** (via `/api/download`) and **Open pin** buttons, title captions, video badges, and **Load more** via the resolve bookmark. Example chips for search, board and profile included.
+- **Fixed broken Features/FAQ nav** — the old section switch only toggled Home/Docs, so Features/FAQ showed a blank page. The switch is now generic: every `data-section` link activates its matching section.
+- **Fixed Render "NO CONNECTION" on cold start** — Render's free tier sleeps when idle and takes 30–60s+ to wake; the UI aborted searches after 35s. Search and resolve now wait **120s** and **auto-retry once** with a "Server is waking up — retrying automatically" state instead of the error. The status pill already re-checks `/api/health` every 15s until Online. (Verified live: warm Render search returns 50 results in ~1s — the failure only happens on a cold start.)
+- No API changes. Verified: `npm test` 14/14, Playwright desktop+mobile downloader flows, 0 page errors.
+
+## 🆕 What's New in v5.1 — soft UI (Sfile-style, Pinterest-real colors)
+
+- **Floating glass header bar** — fixed top pill (white 86% + blur 18px, like Sfile's `nav-glass`), red Pinterest logo pill, black-pill active nav, green Online pill. Stays fixed while scrolling; on mobile the nav links hide and it stays a clean pill with 12px side margins.
+- **Floating action bar (bottom)** — iOS-style glass pill: Home / Search (focuses the search bar) / Random (fires a random suggestion chip) / Downloader / Top (red, scrolls to top). Works on desktop + mobile.
+- **Real Pinterest color theme** — `#E60023` red / `#AD081B` hover, white background, `#EFEFEF` grey search pill, `#111111` ink, `#767676` muted, DM Sans (Sfile's font). Neo-brutalist cream/yellow + hard borders/shadows removed everywhere: soft 1px `#EFEFEF` borders, soft shadows, 16–24px radii, red-tint pills and buttons, red CTA banner, red-tinted feature icons.
+- No functionality changed — same search, modes, controls, grid, docs, modal, favorites, bulk mode. Verified: Playwright desktop+mobile, header fixed + pill, FAB all 5 actions work, search 21 cards, 0 page errors.
 
 ## 🆕 What's New in v5.0 — the 3-way merge
 
