@@ -1,171 +1,342 @@
-<div align="center">
+# Pinterest API
 
-<img src="public/preview/preview.png" alt="Pinterest API — home" width="100%" style="border-radius:12px;" />
+**An unlimited Pinterest search engine and media downloader — all in one.**
 
-| Search (desktop) | Downloader (desktop) |
-| --- | --- |
-| <img src="public/preview/search.png" alt="Search results" width="100%" style="border-radius:12px;" /> | <img src="public/preview/downloader.png" alt="Downloader section" width="100%" style="border-radius:12px;" /> |
+A powerful, self-hostable Pinterest search and download platform built with Node.js and Express. Combines PinterestAPI v4, Pinterest-Scraper, and PinterestDownloader into one unified application.
 
-| Mobile home | Mobile search |
-| --- | --- |
-| <img src="public/preview/mobile-hero.png" alt="Mobile home" width="100%" style="border-radius:12px;" /> | <img src="public/preview/mobile-search.png" alt="Mobile search" width="100%" style="border-radius:12px;" /> |
+Search public Pins, explore boards and profiles, retrieve metadata, download images and videos, export results, generate RSS feeds, and run large background jobs — without requiring a Pinterest API key.
 
-<br /><br />
-
-# Pinterest API v5.2.1
-
-**Unlimited Pinterest search + a full downloader — merged from PinterestAPI v4, Pinterest-Scraper and PinterestDownloader. Boards, users, pin detail, comments, related, live stats, RSS, webhooks, CSV export, SSE job events, and the Downloader merged into the main UI. No API key.**
-
-[![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org)
-[![Express](https://img.shields.io/badge/Express-4.x-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com)
-[![Docker](https://img.shields.io/badge/Docker-ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://docker.com)
-[![Redis](https://img.shields.io/badge/Redis-optional-DC382D?style=for-the-badge&logo=redis&logoColor=white)](https://redis.io)
-[![License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
-
-[![Deploy to Render](https://img.shields.io/badge/Deploy_to-Render-46E3B7?style=for-the-badge&logo=render&logoColor=white)](https://render.com)
-[![Stars](https://img.shields.io/github/stars/raihan07/pinterest-api?style=for-the-badge&color=gold)](https://github.com/raihan07/pinterest-api/stargazers)
-
-<p>
-  <a href="#-whats-new-in-v40">What's New</a> ·
-  <a href="#-features">Features</a> ·
-  <a href="#-quick-start">Quick Start</a> ·
-  <a href="#-api-reference">API Reference</a> ·
-  <a href="#-architecture">Architecture</a> ·
-  <a href="#-deployment">Deployment</a> ·
-  <a href="#-honest-limitations">Limitations</a>
+<p align="center">
+  <img src="public/preview/preview.png" alt="Pinterest API Homepage" width="100%">
 </p>
 
-</div>
+<p align="center">
+  <a href="https://github.com/raihan-rifat07/PinterestAPI">Repository</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#api-reference">API Reference</a> ·
+  <a href="#deployment">Deployment</a>
+</p>
 
 ---
 
-## 🆕 What's New in v5.2.1 — real screenshots in the README + proxy crash fix
+## Table of Contents
 
-- **README now shows real screenshots** — the old `preview.png` (old UI) is gone. New shots taken live from the running v5.2 UI: home hero, desktop search (real cat pins), merged Downloader section, mobile home + mobile search — all in `public/preview/`.
-- **Fixed a server crash in the image proxy** — when Pinterest dropped an upstream socket mid-stream, `Readable.fromWeb(...).pipe(res)` threw an uncaught error and killed the whole Node process (the server died mid-screenshot run). All 4 stream sites in `src/app.js` now destroy the response on stream error instead of crashing.
-- No API changes. Verified: `npm test` 14/14, Playwright desktop+mobile, 0 page errors.
+- [Overview](#overview)
+- [What's New](#whats-new)
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Quick Start](#quick-start)
+- [Environment Variables](#environment-variables)
+- [API Reference](#api-reference)
+  - [Search Pins](#1-search-pins)
+  - [Pin Details](#2-pin-details)
+  - [Pin Comments](#3-pin-comments)
+  - [Boards and Users](#4-boards-and-users)
+  - [Related Pins and Autocomplete](#5-related-pins-and-autocomplete)
+  - [Batch Search](#6-batch-search)
+  - [Streaming Results](#7-streaming-results)
+  - [Pin Statistics](#8-pin-statistics)
+  - [RSS Feeds](#9-rss-feeds)
+  - [Background Jobs and Webhooks](#10-background-jobs-and-webhooks)
+  - [Downloads and Media](#11-downloads-and-media)
+  - [Downloader Resolve API](#12-downloader-resolve-api)
+  - [CSV Export](#13-csv-export)
+  - [Health and Metrics](#14-health-and-metrics)
+- [Architecture](#architecture)
+- [Deployment](#deployment)
+- [Project Structure](#project-structure)
+- [Limitations](#limitations)
+- [Contributing](#contributing)
+- [License](#license)
 
-## 🆕 What's New in v5.2 — downloader merged into the main UI + Render cold-start fix
+---
 
-- **Downloader is now part of the main UI** — no more separate `/downloader.html` page (deleted). Nav **Downloader**, the footer link and the floating action bar all open a Downloader section in the same page, same soft Pinterest theme: paste a pin URL / pin.it / bare id / board URL / profile URL / plain keyword → `POST /api/resolve` → grid of pins with per-pin **Download** (via `/api/download`) and **Open pin** buttons, title captions, video badges, and **Load more** via the resolve bookmark. Example chips for search, board and profile included.
-- **Fixed broken Features/FAQ nav** — the old section switch only toggled Home/Docs, so Features/FAQ showed a blank page. The switch is now generic: every `data-section` link activates its matching section.
-- **Fixed Render "NO CONNECTION" on cold start** — Render's free tier sleeps when idle and takes 30–60s+ to wake; the UI aborted searches after 35s. Search and resolve now wait **120s** and **auto-retry once** with a "Server is waking up — retrying automatically" state instead of the error. The status pill already re-checks `/api/health` every 15s until Online. (Verified live: warm Render search returns 50 results in ~1s — the failure only happens on a cold start.)
-- No API changes. Verified: `npm test` 14/14, Playwright desktop+mobile downloader flows, 0 page errors.
+## Overview
 
-## 🆕 What's New in v5.1 — soft UI (Sfile-style, Pinterest-real colors)
+Pinterest API is a unified search, scraping, and downloading platform that uses Pinterest's publicly accessible web resources to retrieve content.
 
-- **Floating glass header bar** — fixed top pill (white 86% + blur 18px, like Sfile's `nav-glass`), red Pinterest logo pill, black-pill active nav, green Online pill. Stays fixed while scrolling; on mobile the nav links hide and it stays a clean pill with 12px side margins.
-- **Floating action bar (bottom)** — iOS-style glass pill: Home / Search (focuses the search bar) / Random (fires a random suggestion chip) / Downloader / Top (red, scrolls to top). Works on desktop + mobile.
-- **Real Pinterest color theme** — `#E60023` red / `#AD081B` hover, white background, `#EFEFEF` grey search pill, `#111111` ink, `#767676` muted, DM Sans (Sfile's font). Neo-brutalist cream/yellow + hard borders/shadows removed everywhere: soft 1px `#EFEFEF` borders, soft shadows, 16–24px radii, red-tint pills and buttons, red CTA banner, red-tinted feature icons.
-- No functionality changed — same search, modes, controls, grid, docs, modal, favorites, bulk mode. Verified: Playwright desktop+mobile, header fixed + pill, FAB all 5 actions work, search 21 cards, 0 page errors.
+The project combines three separate implementations into one application:
 
-## 🆕 What's New in v5.0 — the 3-way merge
-
-v5.0 merges three projects into one Node/Express server, keeping the v4 web UI untouched and adding a separate **Downloader** page (`/downloader.html`, linked in the nav).
-
-| Source | What it contributed |
+| Project | Contribution |
 |---|---|
-| **PinterestAPI v4.0** | The whole base: unlimited search, boards, users, detail, comments, related, stats, RSS, webhooks, collage, bulk ZIP, phash dedup, proxy rotation, Redis cache |
-| **Pinterest-Scraper (Python/FastAPI)** | CSV export (`GET /api/pin/export/csv` — pin_id, title, image_url, saves, creator, board, domain, video_url…) and SSE job progress (`GET /api/pin/job/:id/events`) |
-| **PinterestDownloader (Python/Flask)** | `POST /api/resolve` — pin URL / pin.it short link / bare pin id / board URL / profile URL / plain search term → `{ok, type, title, pins[], bookmark}` — plus `GET /api/download?url=&filename=` (image + video) and the dark-red Downloader UI as its own page |
+| PinterestAPI v4 | Search engine, boards, users, pin metadata, statistics, RSS, caching, and API infrastructure |
+| Pinterest-Scraper | CSV export and Server-Sent Events job progress |
+| PinterestDownloader | URL resolution, image/video downloading, and downloader interface |
 
-### Fixes in v5.0 (the uploaded v4.0 code was truncated in places)
-- `src/app.js` had two regexes cut mid-line and a broken callback-URL check — restored.
-- `src/pinterest.js` was missing its entire tail (`fetchResourceGet`, `fetchPage`, `itemFromPin`, `extractCsrfToken`, `parseInitialState`, `searchPinterestUnlimited`, `getPinDetail`, `getPinComments`, `getUserBoards`, `autocomplete`, `getPinRelatedV2`, exports) and `fetchSearchPage` had another function's body — all reconstructed from the call sites and the two Python projects' protocol code.
-- `src/collage.js` had a cut SVG string — restored.
-- Video search now actually returns videos: `searchPinterest` merges one page of scope `videos` (pins scope returns ~0 videos — verified live).
-- Search results carry no `orig` image variant any more, so `original` is synthesized as `https://i.pinimg.com/originals/<same path>` (verified HTTP 200 live) with a 736x fallback on download.
-- Board URLs are normalized whether Pinterest returns them relative or absolute (a double-prefix bug broke some board links).
-- `/api/pin/detail`, `/related`, `/comments` accept Pinterest's new encoded pin ids (`e1_…`) instead of stripping them to digits.
+The result is a single Node.js application with a web interface and a collection of API endpoints.
 
-### Honest limitations (verified live 2026-11-30)
-- **Pin detail is auth-gated for the new encoded ids.** `PinResource/get` 404s on them, the pidgets widget API rejects them, and even Pinterest's own SSR closeup returns `PinNotFound`/`AuthGateBlocked` for guest sessions. Detail/related/comments fall back through GraphQL CloseupPageQuery (persisted id `4b1b1b5c…`), PinResource, pidgets and the SSR Relay payload — and return a clear 404 when Pinterest refuses. The search result already carries the pin's full metadata, so nothing is lost.
-- Pinterest throttles aggressively from shared datacenter IPs: occasional 403s / empty pages under parallel bursts. The server spaces requests out; retries usually succeed. On Render it behaves better.
-- Search pages return only 6 pins per resource call (requested 25) — pagination compensates.
+### Core Capabilities
 
-### New endpoints in v5.0
-| Endpoint | Purpose |
+- Search Pinterest without an API key.
+- Retrieve public Pins, boards, and user profiles.
+- Paginate through large result collections.
+- Merge search results across multiple Pinterest locales.
+- Download images and videos.
+- Export search results as CSV.
+- Generate bulk ZIP archives.
+- Stream results using NDJSON.
+- Create background jobs with webhook callbacks.
+- Generate RSS feeds from search queries.
+- Cache results in memory or Redis.
+- Optionally rotate outgoing proxies.
+- Monitor application activity through `/metrics`.
+
+---
+
+## What's New
+
+### v5.2.1 — Stability and Documentation
+
+- Added real application screenshots to the README.
+- Replaced the outdated preview image with screenshots from the current interface.
+- Fixed image proxy stream errors that could crash the Node.js process when Pinterest terminated an upstream connection.
+- Added safer response destruction on stream failures.
+- No API changes in this release.
+
+### v5.2 — Unified Downloader
+
+- Merged the Downloader into the main application interface.
+- Removed the need for a separate Downloader page.
+- Added support for Pin URLs, `pin.it` links, bare Pin IDs, board URLs, profile URLs, and plain search terms.
+- Added individual download actions, Pin links, title captions, video badges, and load-more support.
+- Fixed navigation for Features and FAQ sections.
+- Improved Render cold-start handling with longer request timeouts and automatic retry.
+- Added a server status check that periodically checks `/api/health`.
+
+### v5.1 — Interface Redesign
+
+- Added a floating glass-style navigation header.
+- Introduced a floating action bar for Home, Search, Random, Downloader, and Top.
+- Updated the interface with Pinterest-inspired colors.
+- Improved desktop and mobile layouts.
+- Refined buttons, cards, borders, spacing, and shadows.
+
+### v5.0 — Three-Project Integration
+
+Merged PinterestAPI v4, Pinterest-Scraper, and PinterestDownloader into one Node.js and Express application.
+
+Additional improvements included:
+
+- Reconstructed missing scraping engine functions.
+- Fixed incomplete application code.
+- Improved video search results.
+- Added support for encoded Pinterest Pin IDs.
+- Normalized board URLs.
+- Added downloader endpoints.
+- Added CSV export and SSE job progress.
+
+---
+
+## Features
+
+### Search Engine
+
+- Search by keyword.
+- Search using board URLs.
+- Search using usernames.
+- Retrieve related Pins.
+- Search image and video content.
+- Support pagination and large result collections.
+- Optional multi-locale result merging.
+
+### Rich Pin Metadata
+
+Search results can include:
+
+- Pin ID
+- Title and description
+- Image URLs
+- Pin type
+- Dominant color
+- Save count
+- Comment count
+- Creator information
+- Board information
+- Linked domain
+- Shopping-related fields
+
+### Media Downloader
+
+- Download individual images.
+- Download video content.
+- Resolve Pinterest URLs automatically.
+- Support short `pin.it` links.
+- Download results from board and profile URLs.
+- Search and download using plain keywords.
+- Download multiple images as a ZIP archive.
+
+### Data and Automation
+
+- CSV export.
+- RSS 2.0 feed generation.
+- Background search jobs.
+- Webhook callbacks.
+- Server-Sent Events progress.
+- NDJSON result streaming.
+- Batch queries.
+- Live search statistics.
+
+### Infrastructure
+
+- In-memory caching.
+- Optional Redis caching.
+- Optional proxy rotation.
+- Optional API-key rate limiting.
+- Image proxy support.
+- Perceptual duplicate detection.
+- Health endpoint.
+- Prometheus-style metrics endpoint.
+
+---
+
+## Screenshots
+
+### Desktop
+
+| Homepage | Search Results |
 |---|---|
-| `POST /api/resolve` (also `GET ?input=`) | Classify + resolve pin / pin.it / board / profile / search term |
-| `GET /api/download?url=&filename=` | Direct image/video download (i.pinimg.com + v.pinimg.com), originals→736x fallback |
-| `GET /api/pin/export/csv?query=&num=` | CSV export, Scraper column set |
-| `GET /api/pin/job/:id/events` | SSE stream of job progress until done/failed |
-| `GET /downloader.html` | The Downloader UI as a separate page |
+| ![Homepage](public/preview/preview.png) | ![Search](public/preview/search.png) |
 
----
-## 🆕 What's New in v4.0
+### Downloader
 
-| Category | Additions |
+![Downloader Interface](public/preview/downloader.png)
+
+### Mobile
+
+| Mobile Homepage | Mobile Search |
 |---|---|
-| **Volume** | `unlimited=true` flag removes the artificial page cap — pagination runs until Pinterest's own bookmark cursor is exhausted, not until *we* decide to stop |
-| **Coverage** | Multi-locale merge (`locales=1-4`) fires the same query across US/UK/IN/JP Pinterest to pull in region-personalized results the default locale misses |
-| **Rich data** | Every pin now carries `description`, `title`, `link`, `domain`, `dominant_color`, `saves`, `comment_count`, `pinner`, `board`, shopping fields — extracted straight from Pinterest's own JSON, zero extra requests |
-| **New endpoints** | `/api/pin/detail`, `/api/pin/comments`, `/api/board/list`, `/api/pin/autocomplete`, `/api/pin/batch`, `/api/pin/stream`, `/api/pin/stats`, `/api/pin/rss`, `/api/pin/job` |
-| **Infra** | Pluggable cache (memory → Redis via `REDIS_URL`), proxy rotation (`PROXY_LIST`), optional per-key rate limiting, `/metrics` |
-| **Dedup** | Perceptual hashing (aHash) to filter near-duplicate reposts — opt-in, since it decodes every thumbnail |
-| **UI** | Home feed auto-populates on load — like opening Pinterest itself, before you've typed anything — plus infinite scroll and an "Unlimited" toggle |
+| ![Mobile Homepage](public/preview/mobile-hero.png) | ![Mobile Search](public/preview/mobile-search.png) |
 
 ---
 
-## ✨ Features
+## Quick Start
 
-- 🔍 **Search** by keyword, board URL, username, or related pin ID — unauthenticated
-- ♾️ **Unlimited mode** — no artificial result ceiling, deep bookmark-chain pagination
-- 🌍 **Multi-locale merge** — pull unique results across up to 4 Pinterest regions in parallel
-- 🖼️ **Rich pin data** — description, saves, pinner, board, dominant color, shopping fields
-- 💬 **Comments** — best-effort fetch of a pin's public comment thread
-- 📌 **Boards** — scrape any board, or list every public board a user has
-- 🔗 **Related & Autocomplete** — Pinterest's own recommendation + typeahead surfaces
-- 📊 **Live stats** — image/video ratio, dominant colors, top linked domains for any query
-- 📡 **RSS feeds** — turn any search into a subscribable RSS 2.0 feed
-- 🪝 **Webhooks** — fire a large background job, get a POST callback when it's done
-- 🎬 **Video** — MP4 + HLS, in-browser playback
-- 🖼️ **SVG collage** — numbered per-page collage generation
-- 💾 **Bulk ZIP** — download N images as one file, zero native dependencies for the ZIP itself
-- 🌐 **Image proxy** — CORS-safe passthrough for `i.pinimg.com` / `v.pinimg.com`
-- 🧹 **Perceptual dedup** — Hamming-distance near-duplicate filtering (opt-in, `dedup=phash`)
-- 🔄 **Proxy rotation** — spread requests across your own proxy pool via `PROXY_LIST`
-- 🗄️ **Pluggable cache** — in-memory by default, Redis when `REDIS_URL` is set
-- 🚦 **Rate limiting** — optional, per-API-key, off by default
-- 📈 **`/metrics`** — uptime, request/error counts, cache backend, memory usage
-- 🎨 **Auto-feed UI** — the homepage fills with a curated feed on load, the way Pinterest's own homepage does, before any search
+### Requirements
 
----
+- Node.js 18 or newer
+- npm
+- Git
 
-## 🚀 Quick Start
+### Installation
+
+Clone the repository:
 
 ```bash
-git clone https://github.com/raihan07/pinterest-api.git
-cd pinterest-api
-npm install
-npm start
-# → http://localhost:3000
+git clone https://github.com/raihan-rifat07/PinterestAPI.git
 ```
 
-**Requires Node.js 18+** (native `fetch`/`undici`). Everything above works with zero configuration — `REDIS_URL`, `PROXY_LIST`, and rate limiting are all optional.
+Navigate into the project:
+
+```bash
+cd PinterestAPI
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start the application:
+
+```bash
+npm start
+```
+
+Open your browser:
+
+```text
+http://localhost:3000
+```
+
+The application starts with default settings. Redis, proxy configuration, and rate limiting are optional.
+
+### Development
+
+```bash
+npm run dev
+```
+
+Check the available scripts in `package.json` if your installation uses different script names.
 
 ---
 
-## 📡 API Reference
+## Environment Variables
 
-Base URL: `http://localhost:3000` or your deployment. No auth on any endpoint.
+Create a `.env` file in the project root if you need optional configuration.
 
-<details>
-<summary><strong>GET /api/pin/search</strong> — the main search endpoint</summary>
+| Variable | Default | Description |
+|---|---|---|
+| `PORT` | `3000` | Application port |
+| `REDIS_URL` | Empty | Redis connection URL |
+| `PROXY_LIST` | Empty | Comma-separated proxy URLs |
+| `ENABLE_RATE_LIMIT` | `false` | Enable optional API rate limiting |
+| `RATE_LIMIT_PER_MIN` | `60` | Requests allowed per minute |
+
+Example:
+
+```env
+PORT=3000
+
+# Optional Redis cache
+REDIS_URL=
+
+# Optional proxy rotation
+PROXY_LIST=
+
+# Optional rate limiting
+ENABLE_RATE_LIMIT=false
+RATE_LIMIT_PER_MIN=60
+```
+
+Do not commit private credentials or sensitive configuration to your repository.
+
+---
+
+# API Reference
+
+## Base URL
+
+Local:
+
+```text
+http://localhost:3000
+```
+
+All endpoints are served by the same application. The scraping endpoints do not require a Pinterest API key.
+
+## 1. Search Pins
+
+`GET /api/pin/search`
+
+The primary Pinterest search endpoint.
+
+### Parameters
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `query` | string | — | **Required.** Search term |
-| `page` | integer | `1` | Page number |
-| `per_page` | integer | `50` | Results per page (1–500) |
-| `type` | string | `all` | `image` \| `video` \| `all` |
-| `fields` | string | *(all)* | Comma-separated field allowlist, e.g. `fields=id,original,description` |
-| `unlimited` | boolean | `false` | Remove the page cap — paginate until Pinterest's bookmark runs out |
-| `locales` | integer | `1` | Merge results across 1–4 Pinterest locales (US/UK/IN/JP) |
+| `query` | String | Required | Search keyword |
+| `page` | Integer | `1` | Page number |
+| `per_page` | Integer | `50` | Results per page (1–500) |
+| `type` | String | `all` | `image`, `video`, or `all` |
+| `fields` | String | All | Comma-separated field allowlist |
+| `unlimited` | Boolean | `false` | Continue pagination until Pinterest's bookmark is exhausted |
+| `locales` | Integer | `1` | Merge results across 1–4 locales |
+
+### Example
+
+```http
+GET /api/pin/search?query=anime+wallpaper&per_page=21&unlimited=true&locales=3
+```
+
+cURL:
 
 ```bash
 curl "http://localhost:3000/api/pin/search?query=anime+wallpaper&per_page=21&unlimited=true&locales=3"
 ```
+
+### Example Response
 
 ```json
 {
@@ -178,250 +349,597 @@ curl "http://localhost:3000/api/pin/search?query=anime+wallpaper&per_page=21&unl
   "locales_merged": 3,
   "results": [
     {
-      "number": 1, "id": "abc123", "type": "image",
+      "number": 1,
+      "id": "abc123",
+      "type": "image",
       "original": "https://i.pinimg.com/originals/ab/cd/ef/x.jpg",
       "description": "Minimalist anime wallpaper collection",
       "dominant_color": "#e8c9a0",
       "saves": 4210,
-      "pinner": { "username": "artcurator", "avatar": "..." },
-      "board": { "name": "Anime Aesthetics", "url": "..." }
+      "pinner": {
+        "username": "artcurator",
+        "avatar": "..."
+      },
+      "board": {
+        "name": "Anime Aesthetics",
+        "url": "..."
+      }
     }
   ]
 }
 ```
-</details>
 
-<details>
-<summary><strong>GET /api/pin/detail</strong> — full metadata for one pin</summary>
+The response above is an illustrative example.
+
+## 2. Pin Details
+
+`GET /api/pin/detail`
+
+Retrieve metadata for a specific Pin.
+
+### Parameters
+
+| Parameter | Type | Description |
+|---|---|---|
+| `id` | String | Pinterest Pin ID |
+
+Example:
 
 ```bash
 curl "http://localhost:3000/api/pin/detail?id=1234567890123456789"
 ```
 
-Uses Pinterest's `PinResource` with `field_set_key=auth_web_main_pin` — the same field set the public pin page itself renders, unauthenticated.
-</details>
+The endpoint attempts to retrieve detailed public Pin information through Pinterest's available web resources.
 
-<details>
-<summary><strong>GET /api/pin/comments</strong> — a pin's comment thread</summary>
+## 3. Pin Comments
+
+`GET /api/pin/comments`
+
+Retrieve a Pin's public comment thread on a best-effort basis.
+
+### Parameters
+
+| Parameter | Type | Description |
+|---|---|---|
+| `id` | String | Pinterest Pin ID |
+| `num` | Integer | Number of comments requested |
+
+Example:
 
 ```bash
 curl "http://localhost:3000/api/pin/comments?id=1234567890123456789&num=20"
 ```
 
-> ⚠️ **Least stable endpoint in this API.** Unlike search/board/user/related — which are confirmed-live unauthenticated resources — Pinterest has no publicly documented unauthenticated comment-read endpoint. This tries a resource-name convention match, falling back to extracting from the pin page's server-rendered state. It may return an empty array if Pinterest has changed this surface since. Everything else in this API is built on endpoints validated against live Pinterest captures; this one is the exception, and it's flagged as such on purpose.
-</details>
+**Important:** This is one of the least stable endpoints. Pinterest does not provide a documented unauthenticated comment-read endpoint for this use case. The implementation attempts available resource and page-state fallbacks, so results may be empty when Pinterest changes its public web interface.
 
-<details>
-<summary><strong>GET /api/pin/board · GET /api/pin/user · GET /api/board/list</strong></summary>
+## 4. Boards and Users
+
+### Get Board Pins
+
+`GET /api/pin/board`
 
 ```bash
 curl "http://localhost:3000/api/pin/board?url=https://www.pinterest.com/username/boardname/&num=500"
+```
+
+### Get User Pins
+
+`GET /api/pin/user`
+
+```bash
 curl "http://localhost:3000/api/pin/user?username=aesthetic.feed&num=500"
+```
+
+### List User Boards
+
+`GET /api/board/list`
+
+```bash
 curl "http://localhost:3000/api/board/list?user=aesthetic.feed"
 ```
-</details>
 
-<details>
-<summary><strong>GET /api/pin/related · GET /api/pin/autocomplete</strong></summary>
+These endpoints retrieve publicly accessible board and profile content.
+
+## 5. Related Pins and Autocomplete
+
+### Related Pins
+
+`GET /api/pin/related`
 
 ```bash
 curl "http://localhost:3000/api/pin/related?id=1234567890&num=50"
+```
+
+The implementation tries Pinterest's `RelatedModulesResource` first and falls back to `RelatedPinFeedResource` when needed.
+
+### Autocomplete
+
+`GET /api/pin/autocomplete`
+
+```bash
 curl "http://localhost:3000/api/pin/autocomplete?term=anime+wall"
 ```
 
-Related pins try Pinterest's `RelatedModulesResource` first, falling back to `RelatedPinFeedResource` if the first comes back empty — two independent resources, so one drifting doesn't take the endpoint down.
-</details>
+Provides autocomplete suggestions based on Pinterest's available typeahead resources.
 
-<details>
-<summary><strong>GET /api/pin/batch</strong> — many queries in one call</summary>
+## 6. Batch Search
+
+`GET /api/pin/batch`
+
+Run multiple search queries in one request.
 
 ```bash
 curl "http://localhost:3000/api/pin/batch?q=cats&q=dogs&q=birds&per_query=100"
 ```
-</details>
 
-<details>
-<summary><strong>GET /api/pin/stream</strong> — NDJSON streaming, no waiting for the full page</summary>
+### Parameters
+
+| Parameter | Description |
+|---|---|
+| `q` | Search query; can be repeated |
+| `per_query` | Requested result count per query |
+
+## 7. Streaming Results
+
+`GET /api/pin/stream`
+
+Retrieve results through newline-delimited JSON (NDJSON).
 
 ```bash
 curl -N "http://localhost:3000/api/pin/stream?query=cats&num=1000"
 ```
 
-Each line is one complete JSON object — start processing results the moment they arrive instead of waiting for the whole batch.
-</details>
+Each line contains an individual JSON object, allowing clients to process results as they arrive instead of waiting for the entire collection.
 
-<details>
-<summary><strong>GET /api/pin/stats</strong> — analytics for a query</summary>
+## 8. Pin Statistics
+
+`GET /api/pin/stats`
+
+Generate statistics for a search query.
 
 ```bash
 curl "http://localhost:3000/api/pin/stats?query=sunset+photography&num=500"
 ```
 
-Returns image/video ratio, top dominant colors, top linked domains, average saves per pin — computed over a live sample.
-</details>
+The statistics include:
 
-<details>
-<summary><strong>GET /api/pin/rss</strong> — subscribe to a search as RSS</summary>
+- Image/video ratio.
+- Most common dominant colors.
+- Top linked domains.
+- Average saves per Pin.
+
+Statistics are calculated from the retrieved sample.
+
+## 9. RSS Feeds
+
+`GET /api/pin/rss`
+
+Generate an RSS 2.0 feed from a Pinterest search.
 
 ```bash
 curl "http://localhost:3000/api/pin/rss?query=nature&num=50"
 ```
 
-Valid RSS 2.0 with `<enclosure>` tags — drop the URL into any feed reader.
-</details>
+The generated feed includes enclosure tags and can be added to compatible RSS readers.
 
-<details>
-<summary><strong>POST /api/pin/job · GET /api/pin/job/:id</strong> — background jobs + webhooks</summary>
+## 10. Background Jobs and Webhooks
+
+### Create a Job
+
+`POST /api/pin/job`
+
+Start a background search job.
 
 ```bash
 curl -X POST "http://localhost:3000/api/pin/job" \
   -H "Content-Type: application/json" \
-  -d '{"query":"anime wallpaper","num":10000,"unlimited":true,"callback_url":"https://yourapp.com/webhook"}'
+  -d '{
+    "query": "anime wallpaper",
+    "num": 10000,
+    "unlimited": true,
+    "callback_url": "https://yourapp.com/webhook"
+  }'
+```
 
-# → { "job_id": "abc123", "status_url": "/api/pin/job/abc123" }
+Example response:
 
+```json
+{
+  "job_id": "abc123",
+  "status_url": "/api/pin/job/abc123"
+}
+```
+
+### Check Job Status
+
+`GET /api/pin/job/:id`
+
+```bash
 curl "http://localhost:3000/api/pin/job/abc123"
 ```
 
-Fire-and-forget for very large `unlimited` pulls. Your `callback_url` receives a POST with the full result set once the job finishes; jobs also stay pollable via `status_url` for 30 minutes.
-</details>
+### Job Events
 
-<details>
-<summary><strong>Download & media: /api/pin/download · /download/video · /bulk · /proxy · /collage</strong></summary>
+`GET /api/pin/job/:id/events`
+
+Subscribe to Server-Sent Events for job progress.
+
+```bash
+curl -N "http://localhost:3000/api/pin/job/abc123/events"
+```
+
+Large background jobs can be polled through their status URL. The job implementation also supports callback delivery through `callback_url`.
+
+## 11. Downloads and Media
+
+### Search-Based Download
+
+`GET /api/pin/download`
 
 ```bash
 curl -OJ "http://localhost:3000/api/pin/download?query=cats&number=3"
-curl -OJ "http://localhost:3000/api/pin/bulk?query=cute+cat&num=50"
-curl "http://localhost:3000/api/pin/proxy?url=https://i.pinimg.com/originals/ab/cd/ef/x.jpg"
-curl "http://localhost:3000/api/pin/collage?query=nature&page=1" -o collage.svg
 ```
-</details>
 
-<details>
-<summary><strong>GET /api/health · GET /metrics</strong></summary>
+### Bulk ZIP Download
+
+`GET /api/pin/bulk`
+
+```bash
+curl -OJ "http://localhost:3000/api/pin/bulk?query=cute+cat&num=50"
+```
+
+### Image Proxy
+
+`GET /api/pin/proxy`
+
+```bash
+curl "http://localhost:3000/api/pin/proxy?url=https://i.pinimg.com/originals/ab/cd/ef/x.jpg"
+```
+
+The proxy supports Pinterest image and video hosts used by the application.
+
+### Video Download
+
+The application also exposes video download functionality through:
+
+```text
+/download/video
+```
+
+The Downloader interface provides the integrated media resolution and download workflow.
+
+## 12. Downloader Resolve API
+
+`POST /api/resolve`
+
+Resolve a Pinterest URL, short link, Pin ID, board URL, profile URL, or plain search term.
+
+Example:
+
+```bash
+curl -X POST "http://localhost:3000/api/resolve" \
+  -H "Content-Type: application/json" \
+  -d '{"input":"https://www.pinterest.com/pin/123456789/"}'
+```
+
+The resolver classifies the input and returns a response containing fields such as:
+
+```json
+{
+  "ok": true,
+  "type": "pin",
+  "title": "Example",
+  "pins": [],
+  "bookmark": null
+}
+```
+
+The example is illustrative; the returned fields depend on the resolved input.
+
+The endpoint also supports a GET-based input form:
+
+```text
+GET /api/resolve?input=...
+```
+
+### Supported Input Types
+
+- Pinterest Pin URLs.
+- `pin.it` short links.
+- Bare Pin IDs.
+- Board URLs.
+- Profile URLs.
+- Plain search keywords.
+
+### Download Resolved Media
+
+`GET /api/download`
+
+```bash
+curl -L "http://localhost:3000/api/download?url=IMAGE_URL&filename=image.jpg" -o image.jpg
+```
+
+The downloader supports Pinterest image and video media URLs.
+
+## 13. CSV Export
+
+`GET /api/pin/export/csv`
+
+Export Pinterest search results as CSV.
+
+```bash
+curl -L "http://localhost:3000/api/pin/export/csv?query=nature&num=100" -o pins.csv
+```
+
+The export includes the scraper's CSV column set, such as:
+
+- Pin ID
+- Title
+- Image URL
+- Saves
+- Creator
+- Board
+- Domain
+- Video URL
+
+## 14. Health and Metrics
+
+### Health Check
+
+`GET /api/health`
 
 ```bash
 curl "http://localhost:3000/api/health"
+```
+
+Used by the application to check server availability.
+
+### Metrics
+
+`GET /metrics`
+
+```bash
 curl "http://localhost:3000/metrics"
 ```
-</details>
+
+Provides application metrics such as uptime, request counts, error counts, cache backend, and memory usage.
 
 ---
 
-## 🏗️ Architecture
+## Architecture
+
+The application is built around a centralized Express API and Pinterest scraping engine.
 
 ```mermaid
-flowchart LR
-    Client([Client / Browser]) --> API[Express app.js]
-    API --> Cache{{cache.js<br/>memory or Redis}}
-    API --> RateLimit[ratelimit.js<br/>optional]
-    API --> Engine[pinterest.js<br/>scraping engine]
-    Engine --> Proxy[proxy.js<br/>rotation, optional]
-    Engine -->|BaseSearchResource| PIN1[(Pinterest)]
-    Engine -->|PinResource| PIN1
-    Engine -->|BoardFeedResource| PIN1
-    Engine -->|RelatedModulesResource| PIN1
-    Engine -->|multi-locale headers| PIN1
-    API --> RSS[rss.js]
-    API --> Webhook[webhook.js]
-    API --> PHash[phash.js<br/>opt-in]
+flowchart TD
+    Client[Browser / API Client] --> Express[Express Application]
+
+    Express --> Cache[Cache Layer]
+    Express --> RateLimit[Optional Rate Limiter]
+    Express --> Engine[Pinterest Scraping Engine]
+
+    Engine --> Proxy[Optional Proxy Rotation]
+    Engine --> Pinterest[(Pinterest Public Web Resources)]
+
+    Express --> Downloader[Media Downloader]
+    Express --> RSS[RSS Generator]
+    Express --> Jobs[Background Jobs]
+    Express --> CSV[CSV Export]
+    Express --> Collage[SVG Collage]
+    Express --> Metrics[Metrics Endpoint]
+
+    Jobs --> SSE[Server-Sent Events]
+    Jobs --> Webhook[Webhook Callback]
 ```
 
-Every Pinterest-facing call funnels through one `fetchWithTimeout()` in `pinterest.js`, which is where proxy rotation, the concurrency semaphore, and timeouts all live — add a capability there and every endpoint inherits it.
+### Request Flow
+
+1. A browser or API client sends a request.
+2. Express receives and validates the request.
+3. The cache layer checks for reusable results.
+4. The scraping engine retrieves data from Pinterest.
+5. Optional proxy rotation and request controls are applied.
+6. The response is transformed into the requested format.
+7. Results are returned, streamed, downloaded, or stored in a background job.
+
+Pinterest-facing requests are centralized through the scraping engine's request handling, including timeout and concurrency controls.
 
 ---
 
-## 🚢 Deployment
+## Deployment
 
-| Target | Fit | Notes |
-|---|---|---|
-| **Render (Docker)** | ✅ Best fit | Persistent process — background jobs, webhooks, and Redis connections all need this. `render.yaml` included. |
-| **Docker / VPS** | ✅ Best fit | Same reasons as Render. `sharp` needs `libvips` — the Dockerfile already installs it. |
-| **Vercel** | ⚠️ Partial | Search/board/user/download work fine as serverless functions. **Background jobs (`/api/pin/job`) won't survive a function timeout**, and `sharp`'s native binary adds real cold-start weight — skip `phash` dedup on Vercel. |
+### Render
+
+The repository includes a `render.yaml` configuration.
+
+Render's persistent service model is suitable for background jobs, webhooks, and Redis connections.
+
+### Docker
+
+Build the image:
 
 ```bash
 docker build -t pinterest-api .
+```
+
+Run the container:
+
+```bash
 docker run -p 3000:3000 --env-file .env pinterest-api
 ```
 
-### Environment variables (all optional)
+Open:
+
+```text
+http://localhost:3000
+```
+
+The included Dockerfile installs the system dependencies needed by the application, including `libvips` for `sharp`.
+
+### VPS / Self-Hosted
+
+You can also run the application on a Linux VPS:
 
 ```bash
-PORT=3000
-REDIS_URL=                 # redis://... — cross-instance cache, survives restarts
-PROXY_LIST=                # http://user:pass@host:port,http://host2:port
-ENABLE_RATE_LIMIT=false
-RATE_LIMIT_PER_MIN=60
+git clone https://github.com/raihan-rifat07/PinterestAPI.git
+cd PinterestAPI
+npm install
+npm start
 ```
+
+For production, use a process manager or container runtime to keep the application running.
+
+### Vercel
+
+The repository includes a Vercel serverless adapter and configuration.
+
+Some functionality is better suited to a persistent server:
+
+- Long-running background jobs may not survive serverless function timeouts.
+- Native `sharp` dependencies can increase cold-start overhead.
+- Perceptual-hash deduplication is not recommended for constrained serverless deployments.
+
+For the full feature set, use Render, Docker, or a VPS.
 
 ---
 
-## ⚠️ Honest Limitations
+## Project Structure
 
-Being direct about what "unlimited" and "aggressive" actually mean here, rather than oversell it:
-
-- **"Unlimited" removes *our* artificial cap, not Pinterest's.** With `unlimited=true`, pagination keeps going until Pinterest's own bookmark cursor returns `-end-` — for a broad query that's often several thousand pins; for a narrow one, it's however many exist. There's no infinite well to draw from, because there isn't one on Pinterest's side either.
-- **A single IP will eventually get rate-limited by Pinterest itself** on sustained heavy `unlimited` use. `PROXY_LIST` mitigates this by spreading requests across multiple egress IPs — it doesn't make the limit disappear, it raises the ceiling.
-- **`/api/pin/comments` is best-effort**, flagged as such above — everything else is built on resource names validated against live Pinterest traffic.
-- **`sharp`-based perceptual dedup adds real latency** (it decodes every thumbnail), so it's opt-in, not default.
-- This project reverse-engineers Pinterest's own public web API. It's unauthenticated and rate-limit-friendly by design, but it isn't an official Pinterest product — expect to revisit resource names if Pinterest restructures its frontend.
-
----
-
-## 🗂️ Project Structure
-
-```
-pinterest-api/
-├── server.js
-├── package.json
-├── Dockerfile              libvips for sharp, Node 20 slim
-├── render.yaml
-├── vercel.json
-├── .env.example
+```text
+PinterestAPI/
 │
 ├── api/
-│   └── index.js            Vercel serverless adapter
+│   └── index.js
+│
+├── public/
+│   ├── index.html
+│   ├── 404.html
+│   ├── 500.html
+│   └── preview/
+│       ├── preview.png
+│       ├── search.png
+│       ├── downloader.png
+│       ├── mobile-hero.png
+│       └── mobile-search.png
 │
 ├── src/
-│   ├── app.js               Express routes — 20 endpoints
-│   ├── pinterest.js          scraping engine — search, board, user, detail,
-│   │                          comments, related, trending, autocomplete
-│   ├── cache.js              pluggable: memory ↔ Redis
-│   ├── proxy.js               PROXY_LIST rotation via undici ProxyAgent
-│   ├── ratelimit.js           optional per-key token bucket
-│   ├── rss.js                 RSS 2.0 generator
-│   ├── webhook.js             background jobs + callback delivery
-│   ├── phash.js                aHash perceptual dedup
-│   └── collage.js              SVG collage generator
+│   ├── app.js
+│   ├── pinterest.js
+│   ├── cache.js
+│   ├── proxy.js
+│   ├── ratelimit.js
+│   ├── rss.js
+│   ├── webhook.js
+│   ├── phash.js
+│   └── collage.js
 │
-└── public/
-    ├── index.html            web UI — auto-feed, infinite scroll, unlimited toggle
-    ├── 404.html
-    ├── 500.html
-    └── preview/               README screenshots (real UI, live)
-        ├── preview.png         home hero (also the og:image)
-        ├── search.png          desktop search
-        ├── downloader.png      merged Downloader section
-        ├── mobile-hero.png     mobile home
-        └── mobile-search.png   mobile search
+├── test/
+├── .env.example
+├── .gitignore
+├── .dockerignore
+├── Dockerfile
+├── render.yaml
+├── vercel.json
+├── package.json
+├── package-lock.json
+├── server.js
+└── README.md
 ```
 
+### Main Components
+
+| Component | Responsibility |
+|---|---|
+| `server.js` | Application entry point |
+| `src/app.js` | Express routes and API handling |
+| `src/pinterest.js` | Pinterest scraping and data extraction |
+| `src/cache.js` | Memory and Redis caching |
+| `src/proxy.js` | Optional proxy rotation |
+| `src/ratelimit.js` | Optional request rate limiting |
+| `src/rss.js` | RSS feed generation |
+| `src/webhook.js` | Background jobs and callback delivery |
+| `src/phash.js` | Perceptual duplicate detection |
+| `src/collage.js` | SVG collage generation |
+| `api/index.js` | Vercel serverless adapter |
+| `public/` | Web interface and static assets |
+
 ---
 
-## 🤝 Contributing
+## Limitations
 
-1. Fork → `git checkout -b feat/my-feature`
-2. Keep the existing code style (no comments, `const`/`let`, early returns)
-3. `git commit -m "feat: add my feature"` → open a PR
+This project uses Pinterest's publicly accessible web resources rather than an official Pinterest API integration.
+
+A few important limitations:
+
+### Pinterest Rate Limits
+
+Pinterest may throttle requests from shared datacenter IP addresses. Heavy parallel requests can result in occasional `403` responses or empty pages.
+
+The application spaces requests out, and retries may help. Optional proxy rotation can distribute requests across multiple outgoing IPs, but it does not eliminate Pinterest's restrictions.
+
+### Unlimited Search
+
+The `unlimited=true` option removes the application's artificial pagination cap. It does not bypass Pinterest's own result availability or bookmark termination.
+
+Search results depend on what Pinterest makes available for the requested query and locale.
+
+### Pin Details
+
+Some newer encoded Pin IDs may be restricted by Pinterest's guest-access resources. The detail, related, and comments endpoints attempt multiple fallback methods and may return a clear `404` when Pinterest refuses access.
+
+Search results already contain substantial Pin metadata, so detail retrieval is not guaranteed to provide additional information.
+
+### Comments
+
+The comments endpoint is best-effort and may return an empty result if Pinterest changes its internal resources.
+
+### Perceptual Deduplication
+
+Perceptual hashing requires image decoding and can increase processing time. It is optional and should be enabled only when needed.
+
+### Third-Party Changes
+
+Pinterest can change its internal web resources, response formats, and access restrictions at any time. Such changes may require updates to the scraping engine.
 
 ---
 
-## ⚖️ License
+## Contributing
 
-MIT © [raihan07](https://github.com/raihan07)
+Contributions, bug reports, and suggestions are welcome.
 
-> Not affiliated with, endorsed by, or sponsored by Pinterest, Inc. Images remain the property of their respective owners.
+1. Fork the repository.
+2. Create a feature branch:
+
+   ```bash
+   git checkout -b feat/my-feature
+   ```
+
+3. Follow the existing code style.
+4. Test your changes.
+5. Commit your work:
+
+   ```bash
+   git commit -m "feat: add my feature"
+   ```
+
+6. Open a Pull Request.
 
 ---
 
-<div align="center">Built by <a href="https://github.com/raihan07">raihan07</a></div>
+## License
+
+This project is licensed under the MIT License.
+
+See the [LICENSE](LICENSE) file for details.
+
+> PinterestAPI is an independent, unofficial project and is not affiliated with, endorsed by, or sponsored by Pinterest, Inc. Pinterest and its associated trademarks belong to their respective owners. Images and other media remain the property of their respective owners.
+
+---
+
+<p align="center">
+  <strong>Pinterest API v5.2.1</strong>
+  <br>
+  Search. Explore. Download.
+  <br>
+  <a href="https://github.com/raihan-rifat07/PinterestAPI">View Repository</a>
+</p>
