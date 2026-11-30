@@ -1,0 +1,4156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#F0E9D8" />
+<title>Pinterest API — Search & download any image or video</title>
+<meta name="description" content="Free Pinterest image and video search with numbered results, collages, and original-quality downloads. No API key required." />
+
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Pinterest API — Search & download any image or video" />
+<meta property="og:description" content="Search any Pinterest image and video. Download in original quality. JSON API and web UI." />
+<meta property="og:image" content="https://raihan07-pinterestapi.vercel.app/preview/preview.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:alt" content="Pinterest API — Search & download any image" />
+<meta property="og:site_name" content="Pinterest API" />
+<meta property="og:url" content="https://raihan07-pinterestapi.vercel.app/" />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Pinterest API — Search & download any image or video" />
+<meta name="twitter:description" content="Free Pinterest search. Original-quality downloads. No API key required." />
+<meta name="twitter:image" content="https://raihan07-pinterestapi.vercel.app/preview/preview.png" />
+
+<link rel="canonical" href="https://raihan07-pinterestapi.vercel.app/" />
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.7/dist/hls.min.js" defer></script>
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23000'/%3E%3Cpath d='M8 0a8 8 0 0 0-2.915 15.452c-.07-.633-.134-1.606.027-2.297.146-.625.938-3.977.938-3.977s-.239-.479-.239-1.187c0-1.113.645-1.943 1.448-1.943.682 0 1.012.512 1.012 1.127 0 .686-.437 1.712-.663 2.663-.188.796.4 1.446 1.185 1.446 1.422 0 2.515-1.5 2.515-3.664 0-1.915-1.377-3.254-3.342-3.254-2.276 0-3.612 1.707-3.612 3.471 0 .688.265 1.425.595 1.826a.24.24 0 0 1 .056.23c-.061.252-.196.796-.222.907-.035.146-.116.177-.268.107-1-.465-1.624-1.926-1.624-3.1 0-2.523 1.834-4.84 5.286-4.84 2.775 0 4.932 1.977 4.932 4.62 0 2.757-1.739 4.976-4.151 4.976-.811 0-1.573-.421-1.834-.919l-.498 1.902c-.181.695-.669 1.566-.995 2.097A8 8 0 1 0 8 0' fill='%23FFE500'/%3E%3C/svg%3E" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+<style>
+@layer reset, tokens, base, layout, components, docs, modal, utilities, motion;
+
+@layer reset {
+*,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+button { font:inherit; cursor:pointer; background:none; border:none; color:inherit; }
+a { color:inherit; text-decoration:none; }
+img,svg,video { display:block; max-width:100%; }
+input,textarea,select { font:inherit; color:inherit; background:none; border:none; outline:none; }
+::selection { background:var(--red); color:#fff; }
+}
+
+@layer tokens {
+:root {
+  --bg:#F0E9D8;
+  --paper:#FFFCF2;
+  --paper-2:#FAF5E6;
+  --paper-3:#F2EBD9;
+  --ink:#0A0A0A;
+  --ink-2:#1A1A1A;
+  --muted:#6A6558;
+  --dim:#A8A192;
+  --red:#FF3B30;
+  --red-deep:#C41E14;
+  --yellow:#FFE500;
+  --yellow-deep:#E6CE00;
+  --cyan:#00E5FF;
+  --lime:#B4FF3A;
+  --pink:#FF5C8A;
+  --violet:#8B5CF6;
+  --green:#22C55E;
+  --orange:#FF9500;
+
+  --bd-1:1.5px solid var(--ink);
+  --bd-2:2px solid var(--ink);
+  --bd-3:3px solid var(--ink);
+
+  --sh-1:2px 2px 0 var(--ink);
+  --sh-2:3px 3px 0 var(--ink);
+  --sh-3:5px 5px 0 var(--ink);
+  --sh-4:8px 8px 0 var(--ink);
+
+  --r-1:6px;
+  --r-2:10px;
+  --r-3:14px;
+  --r-4:18px;
+  --r-pill:999px;
+
+  --f-display:'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --f-body:'Inter', ui-sans-serif, system-ui, sans-serif;
+  --f-mono:'JetBrains Mono', ui-monospace, monospace;
+
+  --fs-xs:clamp(10px,.6vw + 8px,11px);
+  --fs-sm:clamp(11px,.7vw + 9px,12px);
+  --fs-base:clamp(12px,.8vw + 10px,13px);
+  --fs-md:clamp(13px,.9vw + 11px,14px);
+  --fs-lg:clamp(15px,1.2vw + 12px,17px);
+  --fs-xl:clamp(18px,1.6vw + 13px,22px);
+  --fs-2xl:clamp(22px,2.4vw + 15px,32px);
+  --fs-3xl:clamp(28px,3.6vw + 18px,44px);
+
+  --sp-2xs:4px;
+  --sp-xs:8px;
+  --sp-sm:12px;
+  --sp-md:16px;
+  --sp-lg:24px;
+  --sp-xl:36px;
+  --sp-2xl:56px;
+
+  --t-fast:120ms cubic-bezier(.2,.9,.2,1);
+  --t-base:200ms cubic-bezier(.2,.9,.2,1);
+  --t-slow:340ms cubic-bezier(.2,.9,.2,1);
+
+  --safe-t:env(safe-area-inset-top,0);
+  --safe-b:env(safe-area-inset-bottom,0);
+  --safe-l:env(safe-area-inset-left,0);
+  --safe-r:env(safe-area-inset-right,0);
+}
+}
+
+@layer base {
+body {
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--f-body);
+  font-size:var(--fs-base);
+  line-height:1.55;
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  font-feature-settings:'ss01' 1, 'cv11' 1, 'tnum' 1;
+}
+
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  background-image:
+    linear-gradient(rgba(0,0,0,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,0,0,.05) 1px,transparent 1px);
+  background-size:32px 32px;
+  mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,black 25%,transparent 85%);
+  -webkit-mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,black 25%,transparent 85%);
+}
+
+h1,h2,h3,h4,h5 {
+  font-family:var(--f-display);
+  letter-spacing:-.025em;
+  line-height:1.1;
+  text-wrap:balance;
+}
+p { text-wrap:pretty; }
+code,pre,kbd { font-family:var(--f-mono); }
+
+::-webkit-scrollbar { width:11px; height:11px; }
+::-webkit-scrollbar-track { background:var(--bg); border-left:var(--bd-1); }
+::-webkit-scrollbar-thumb { background:var(--ink); border:2px solid var(--bg); border-radius:var(--r-pill); }
+::-webkit-scrollbar-thumb:hover { background:var(--red); }
+}
+
+@layer layout {
+header {
+  position:sticky;
+  top:0;
+  z-index:50;
+  background:color-mix(in srgb,var(--paper) 92%,transparent);
+  backdrop-filter:blur(14px) saturate(1.4);
+  -webkit-backdrop-filter:blur(14px) saturate(1.4);
+  border-bottom:var(--bd-2);
+  padding-top:var(--safe-t);
+  padding-left:var(--safe-l);
+  padding-right:var(--safe-r);
+}
+
+.header-inner {
+  max-width:1400px;
+  margin:0 auto;
+  padding:10px 20px;
+  display:flex;
+  align-items:center;
+  gap:var(--sp-sm);
+}
+
+main { position:relative; z-index:1; }
+
+.section {
+  display:none;
+  max-width:1400px;
+  margin:0 auto;
+  padding:0 clamp(14px,2vw,28px);
+}
+.section.active { display:block; animation:fadeIn var(--t-base) both; }
+
+footer {
+  margin-top:var(--sp-2xl);
+  padding:var(--sp-xl) clamp(14px,2vw,28px) calc(var(--sp-xl) + var(--safe-b));
+  background:var(--ink);
+  color:var(--yellow);
+  border-top:var(--bd-2);
+  position:relative;
+  z-index:1;
+}
+
+.footer-grid {
+  max-width:1400px;
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:var(--sp-xl);
+}
+
+.footer-brand {
+  font-family:var(--f-display);
+  font-size:var(--fs-lg);
+  font-weight:700;
+  margin-bottom:var(--sp-xs);
+  display:flex;
+  align-items:center;
+  gap:var(--sp-xs);
+}
+
+.footer-col h5 {
+  font-family:var(--f-mono);
+  font-size:var(--fs-xs);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:var(--yellow);
+  opacity:.7;
+  margin-bottom:var(--sp-sm);
+  font-weight:700;
+}
+
+.footer-col ul { list-style:none; display:flex; flex-direction:column; gap:6px; }
+.footer-col a {
+  font-family:var(--f-mono);
+  font-size:var(--fs-sm);
+  color:var(--paper);
+  opacity:.75;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  transition:opacity var(--t-fast), transform var(--t-fast);
+}
+.footer-col a:hover { opacity:1; transform:translateX(2px); color:var(--yellow); }
+
+.footer-bottom {
+  max-width:1400px;
+  margin:var(--sp-xl) auto 0;
+  padding-top:var(--sp-lg);
+  border-top:1px solid rgba(255,229,0,.2);
+  font-family:var(--f-mono);
+  font-size:var(--fs-xs);
+  opacity:.65;
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:var(--sp-sm);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+}
+}
+
+@layer components {
+.logo {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  font-family:var(--f-display);
+  font-size:var(--fs-md);
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:-.02em;
+  background:var(--yellow);
+  border:var(--bd-2);
+  border-radius:var(--r-2);
+  box-shadow:var(--sh-1);
+  padding:6px 12px;
+  flex-shrink:0;
+  transition:transform var(--t-fast), box-shadow var(--t-fast);
+}
+.logo:hover { transform:translate(2px,2px); box-shadow:0 0 0 var(--ink); }
+.logo i { font-size:16px; }
+
+.nav-links { display:flex; align-items:center; gap:2px; margin-left:var(--sp-xs); }
+
+.nav-links a {
+  font-family:var(--f-mono);
+  font-weight:700;
+  font-size:var(--fs-xs);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  padding:6px 12px;
+  border:1.5px solid transparent;
+  border-radius:var(--r-2);
+  transition:all var(--t-fast);
+}
+.nav-links a:hover,
+.nav-links a.active {
+  background:var(--cyan);
+  border-color:var(--ink);
+  box-shadow:var(--sh-1);
+  transform:translate(-1px,-1px);
+}
+
+.header-status {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-family:var(--f-mono);
+  font-size:var(--fs-xs);
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  margin-left:auto;
+  padding:5px 11px;
+  background:var(--paper);
+  border:var(--bd-1);
+  border-radius:var(--r-pill);
+  box-shadow:var(--sh-1);
+}
+.dot {
+  width:8px; height:8px;
+  background:var(--dim);
+  border:1.5px solid var(--ink);
+  border-radius:50%;
+}
+.dot.online { background:var(--lime); animation:blink 1.4s steps(2) infinite; }
+.dot.offline { background:var(--red); }
+
+.header-github {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 12px;
+  background:var(--paper);
+  border:var(--bd-1);
+  border-radius:var(--r-2);
+  box-shadow:var(--sh-1);
+  font-family:var(--f-display);
+  font-weight:600;
+  font-size:var(--fs-xs);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  transition:all var(--t-fast);
+}
+.header-github:hover {
+  background:var(--violet);
+  color:#fff;
+  transform:translate(2px,2px);
+  box-shadow:0 0 0 var(--ink);
+}
+.header-github i { font-size:13px; }
+
+.hero { text-align:center; padding:clamp(36px,5vw,60px) 0 var(--sp-lg); }
+
+.eyebrow {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 11px;
+  background:var(--paper);
+  border:var(--bd-1);
+  border-radius:var(--r-pill);
+  box-shadow:var(--sh-1);
+  font-family:var(--f-mono);
+  font-weight:700;
+  font-size:var(--fs-xs);
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  margin-bottom:var(--sp-md);
+}
+.eyebrow .dot { background:var(--green); }
+
+.hero h1 {
+  font-size:var(--fs-3xl);
+  font-weight:800;
+  text-transform:uppercase;
+  line-height:1;
+  letter-spacing:-.04em;
+  margin-bottom:var(--sp-md);
+  max-width:900px;
+  margin-left:auto;
+  margin-right:auto;
+}
+
+.hero h1 .accent {
+  display:inline-block;
+  background:var(--red);
+  color:var(--paper);
+  padding:2px 12px 6px;
+  border:var(--bd-2);
+  border-radius:var(--r-3);
+  box-shadow:4px 4px 0 var(--ink);
+  transform:rotate(-2deg);
+}
+
+.hero p.sub {
+  font-family:var(--f-mono);
+  font-size:var(--fs-sm);
+  font-weight:600;
+  max-width:560px;
+  margin:0 auto;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  opacity:.72;
+  line-height:1.7;
+}
+
+.hero-stats {
+  display:flex;
+  justify-content:center;
+  gap:var(--sp-md);
+  flex-wrap:wrap;
+  margin-top:var(--sp-lg);
+}
+.hero-stat {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:var(--sp-sm) var(--sp-md);
+  background:var(--paper);
+  border:var(--bd-2);
+  border-radius:var(--r-3);
+  box-shadow:var(--sh-2);
+  min-width:100px;
+}
+.hero-stat .num {
+  font-family:var(--f-display);
+  font-size:var(--fs-xl);
+  font-weight:800;
+  line-height:1;
+  letter-spacing:-.03em;
+}
+.hero-stat .lbl {
+  font-family:var(--f-mono);
+  font-size:var(--fs-xs);
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  opacity:.6;
+  margin-top:4px;
+  font-weight:700;
+}
+.hero-stat:nth-child(1) .num { color:var(--red); }
+.hero-stat:nth-child(2) .num { color:var(--violet); }
+.hero-stat:nth-child(3) .num { color:var(--green); }
+.hero-stat:nth-child(4) .num { color:var(--orange); }
+
+.search-wrapper {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  margin:var(--sp-xl) auto 0;
+  max-width:720px;
+  width:100%;
+  gap:var(--sp-sm);
+}
+
+.search-bar {
+  display:flex;
+  align-items:center;
+  background:var(--paper);
+  border:var(--bd-2);
+  border-radius:var(--r-4);
+  box-shadow:var(--sh-3);
+  padding:5px;
+  width:200px;
+  transition:width var(--t-slow);
+  cursor:pointer;
+  position:relative;
+  overflow:hidden;
+  min-height:52px;
+}
+.search-bar.expanded { width:100%; cursor:default; }
+.search-bar:focus-within { box-shadow:var(--sh-3), 0 0 0 3px var(--cyan); }
+
+.collapsed-content {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:0 16px;
+  font-family:var(--f-display);
+  font-size:var(--fs-md);
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  white-space:nowrap;
+  transition:opacity var(--t-base);
+}
+.collapsed-content i { font-size:15px; }
+.search-bar.expanded .collapsed-content {
+  opacity:0;
+  pointer-events:none;
+  width:0;
+  overflow:hidden;
+  padding:0;
+}
+
+.expanded-content {
+  display:flex;
+  align-items:center;
+  flex:1;
+  gap:6px;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity var(--t-base) 50ms;
+  width:0;
+  overflow:hidden;
+}
+.search-bar.expanded .expanded-content {
+  opacity:1;
+  pointer-events:auto;
+  width:100%;
+}
+
+.search-icon {
+  padding-left:14px;
+  font-size:15px;
+  display:flex;
+  align-items:center;
+  flex-shrink:0;
+}
+
+.search-bar input {
+  flex:1;
+  font-family:var(--f-mono);
+  font-size:var(--fs-base);
+  font-weight:500;
+  padding:11px 6px;
+  min-width:0;
+  letter-spacing:.02em;
+}
+.search-bar input::placeholder { color:var(--muted); font-weight:400; opacity:.7; }
+
+.search-bar .expanded-content button[type="submit"] {
+  background:var(--red);
+  color:var(--paper);
+  border:var(--bd-2);
+  border-radius:var(--r-2);
+  padding:9px 16px;
+  font-family:var(--f-display);
+  font-weight:700;
+  font-size:var(--fs-sm);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  box-shadow:var(--sh-1);
+  transition:all var(--t-fast);
+  flex-shrink:0;
+  white-space:nowrap;
+}
+.search-bar .expanded-content button[type="submit"]:hover {
+  background:var(--yellow);
+  color:var(--ink);
+  transform:translate(2px,2px);
+  box-shadow:0 0 0 var(--ink);
+}
+.search-bar .expanded-content button[type="submit"]:disabled {
+  opacity:.6;
+  cursor:not-allowed;
+  transform:none;
+}
+
+.recent-wrap {
+  display:none;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+  justify-content:center;
+  max-width:720px;
+  margin:0 auto;
+}
+.recent-wrap.show { display:flex; }
+.recent-label {
+  font-family:var(--f-mono);
+  font-size:var(--fs-xs);
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  opacity:.55;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+}
+.recent-chip {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 9px 4px 11px;
+  background:var(--paper);
+  border:var(--bd-1);
+  border-radius:var(--r-pill);
+  font-family:var(--f-mono);
+  font-size:var(--fs-xs);
+  font-weight:600;
+  transition:all var(--t-fast);
+  box-shadow:var(--sh-1);
+}
+.recent-chip .rm {
+  display:grid;
+  place-items:center;
+  width:14px; height:14px;
+  border-radius:50%;
+  background:var(--ink);
+  color:var(--paper);
+  font-size:10px;
+  line-height:1;
+}
+.recent-chip:hover { background:var(--yellow); transform:translate(1px,1px); box-shadow:0 0 0 var(--ink); }
+
+.controls-panel {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:var(--sp-xs);
+  flex-wrap:wrap;
+}
+
+.per-page-selector,
+.sort-selector,
+.density-selector {
+  display:inline-flex;
+  align-items:center;
+  gap:2px;
+  padding:4px;
+  background:var(--paper);
+  border:var(--bd-2);
+  border-radius:var(--r-3);
+  box-shadow:var(--sh-1);
+}
+.per-page-selector .label,
+.sort-selector .label,
+.density-selector .label {
+  font-family:var(--f-mono);
+  font-weight:700;
+  font-size:var(--fs-xs);
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  padding:0 8px 0 6px;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  opacity:.7;
+}
+.per-page-selector .label i,
+.sort-selector .label i,
+.density-selector .label i { font-size:12px; }
+
+.per-page-option,
+.sort-option,
+.density-option {
+  border:1.5px solid transparent;
+  border-radius:var(--r-2);
+  font-family:var(--f-mono);
+  font-weight:700;
+  font-size:var(--fs-xs);
+  padding:5px 9px;
+  transition:all var(--t-fast);
+  color:var(--ink);
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  min-height:32px;
+}
+.per-page-option:hover,
+.sort-option:hover,
+.density-option:hover { border-color:var(--ink); background:var(--yellow); }
+.per-page-option.active,
+.sort-option.active,
+.density-option.active {
+  background:var(--ink);
+  color:var(--yellow);
+  border-color:var(--ink);
+}
+
+.suggestions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  justify-content:center;
+  margin-top:var(--sp-md);
+}
+.chip {
+  background:var(--paper);
+  border:var(--bd-2);
+  border-radius:var(--r-pill);
+  color:var(--ink);
+  font-family:var(--f-display);
+  font-weight:600;
+  font-size:var(--fs-xs);
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  padding:7px 14px;
+  box-shadow:var(--sh-1);
+  transition:all var(--t-fast);
+}
+.chip:nth-child(1):hover { background:var(--yellow); }
+.chip:nth-child(2):hover { background:var(--pink); }
+.chip:nth-child(3):hover { background:var(--cyan); }
+.chip:nth-child(4):hover { background:var(--lime); }
+.chip:nth-child(5):hover { background:var(--red); color:#fff; }
+.chip:nth-child(6):hover { background:var(--violet); color:#fff; }
+.chip:hover { transform:translate(2px,2px); box-shadow:0 0 0 var(--ink); }
+
+.results-wrap { padding:var(--sp-xs) 0 var(--sp-2xl); }
+
+.toolbar {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:var(--sp-sm);
+  background:var(--paper);
+  border:var(--bd-2);
+  border-radius:var(--r-3);
+  box-shadow:var(--sh-2);
+  padding:11px 16px;
+  margin-bottom:var(--sp-lg);
+}
+
+.toolbar .meta {
+  font-family:var(--f-mono);
+  font-size:var(--fs-xs);
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.03em;
+  display:flex;
+  align-items:center;
+  gap:var(--sp-xs);
+  flex-wrap:wrap;
+}
+.toolbar .meta strong {
+  background:var(--yellow);
+  padding:2px 8px;
+  border:var(--bd-1);
+  border-radius:var(--r-1);
+  font-family:var(--f-display);
+  font-weight:700;
+  letter-spacing:0;
+}
+.toolbar .meta .stat {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:2px 8px;
+  background:var(--paper-2);
+  border:var(--bd-1);
+  border-radius:var(--r-pill);
+  font-size:var(--fs-xs);
+  letter-spacing:.05em;
+}
+.toolbar .meta .stat i { font-size:10px; }
+
+.toolbar-actions { margin-left:auto; display:flex; flex-wrap:wrap; gap:6px; }
+
+.btn-ghost {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:7px 12px;
+  background:var(--paper);
+  border:var(--bd-1);
+  border-radius:var(--r-2);
+  color:var(--ink);
+  font-family:var(--f-display);
+  font-weight:600;
+  font-size:var(--fs-xs);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  box-shadow:var(--sh-1);
+  transition:all var(--t-fast);
+  cursor:pointer;
+  min-height:34px;
+}
+.btn-ghost i { font-size:12px; }
+.btn-ghost:hover { background:var(--cyan); transform:translate(2px,2px); box-shadow:0 0 0 var(--ink); }
+
+.grid {
+  column-count:4;
+  column-gap:16px;
+  transition:column-count var(--t-base);
+}
+.grid.density-sm { column-count:5; column-gap:12px; }
+.grid.density-md { column-count:4; column-gap:16px; }
+.grid.density-lg { column-count:3; column-gap:22px; }
+
+.grid .card {
+  break-inside:avoid;
+  margin-bottom:16px;
+  position:relative;
+  background:var(--paper);
+  border:var(--bd-2);
+  border-radius:var(--r-3);
+  box-shadow:var(--sh-2);
+  cursor:zoom-in;
+  overflow:hidden;
+  display:inline-block;
+  width:100%;
+  transition:transform var(--t-fast), box-shadow var(--t-fast);
+  animation:fadeUp var(--t-base) both;
+}
+.grid .card:hover { transform:translate(3px,3px); box-shadow:2px 2px 0 var(--ink); }
+.grid .card img { width:100%; height:auto; display:block; }
+
+.num-badge {
+  position:absolute;
+  top:8px; left:8px;
+  z-index:2;
+  background:var(--yellow);
+  color:var(--ink);
+  font-family:var(--f-display);
+  font-weight:700;
+  font-size:var(--fs-xs);
+  padding:2px 8px;
+  border:var(--bd-1);
+  border-radius:var(--r-1);
+  box-shadow:var(--sh-1);
+  pointer-events:none;
+  letter-spacing:.03em;
+}
+
+.aspect-badge {
+  position:absolute;
+  top:8px; right:8px;
+  z-index:2;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--f-mono);
+  font-weight:700;
+  font-size:9px;
+  padding:2px 6px;
+  border:var(--bd-1);
+  border-radius:var(--r-1);
+  box-shadow:var(--sh-1);
+  pointer-events:none;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+}
+
+.video-badge {
+  position:absolute;
+  top:50%; left:50%;
+  transform:translate(-50%,-50%);
+  z-index:2;
+  font-size:2rem;
+  color:var(--yellow);
+  pointer-events:none;
+  filter:drop-shadow(2px 2px 0 var(--ink));
+}
+
+.card-video img { filter:brightness(.85) contrast(1.05); }
+
+.card-overlay {
+  position:absolute;
+  inset:0;
+  z-index:1;
+  background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 55%);
+  opacity:0;
+  transition:opacity var(--t-base);
+  display:flex;
+  align-items:flex-end;
+  justify-content:flex-end;
+  gap:8px;
+  padding:12px;
+}
+.grid .card:hover .card-overlay { opacity:1; }
+
+.icon-btn {
+  width:34px; height:34px;
+  border:var(--bd-1);
+  border-radius:var(--r-2);
+  background:var(--paper);
+  display:inline-grid;
+  place-items:center;
+  color:var(--ink);
+  font-size:14px;
+  box-shadow:var(--sh-1);
+  transition:all var(--t-fast);
+}
+.icon-btn:hover { background:var(--red); color:#fff; transform:translate(2px,2px); box-shadow:0 0 0 var(--ink); }
+
+.video-placeholder {
+  aspect-ratio:16/9;
+  background:repeating-linear-gradient(-45deg,#EDE6D2 0 8px,#D8D0B8 8px 16px);
+  display:grid;
+  place-items:center;
+  color:var(--ink);
+  font-size:34px;
+}
+
+.skeleton {
+  break-inside:avoid;
+  margin-bottom:16px;
+  background:var(--paper);
+  border:var(--bd-2);
+  border-radius:var(--r-3);
+  box-shadow:var(--sh-2);
+  overflow:hidden;
+  display:inline-block;
+  width:100%;
+}
+.skeleton-inner {
+  width:100%;
+  padding-bottom:130%;
+  background:repeating-linear-gradient(-45deg,#EDE6D2 0 10px,#D8D0B8 10px 20px);
+  background-size:40px 40px;
+  animation:stripeSlide .8s linear infinite;
+}
+.skeleton.sk-tall .skeleton-inner { padding-bottom:170%; }
+.skeleton.sk-short .skeleton-inner { padding-bottom:90%; }
+
+.empty-state,.error-state {
+  padding:var(--sp-2xl) var(--sp-lg);
+  background:var(--paper);
+  border:var(--bd-2);
+  border-radius:var(--r-4);
+  box-shadow:var(--sh-3);
+  text-align:center;
+  column-span:all;
+}
+.empty-state .icon,
+.error-state .icon {
+  display:inline-grid;
+  place-items:center;
+  width:64px; height:64px;
+  border-radius:var(--r-3);
+  border:var(--bd-2);
+  box-shadow:var(--sh-2);
+  font-size:30px;
+  margin:0 auto var(--sp-md);
+}
+.empty-state .icon { background:var(--yellow); }
+.error-state .icon { background:var(--red); color:var(--paper); }
+.empty-state h3,
+.error-state h3 {
+  font-family:var(--f-display);
+  font-size:var(--fs-lg);
+  font-weight:700;
+  text-transform:uppercase;
+  margin-bottom:6px;
+}
+.error-state h3 { color:var(--red); }
+.empty-state p,
+.error-state p {
+  font-family:var(--f-mono);
+  font-size:var(--fs-sm);
+  font-weight:500;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  opacity:.7;
+  max-width:380px;
+  margin:0 auto var(--sp-md);
+  line-height:1.7;
+}
+.error-state .retry-btn {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:9px 16px;
+  background:var(--red);
+  color:var(--paper);
+  border:var(--bd-2);
+  border-radius:var(--r-2);
+  box-shadow:var(--sh-1);
+  font-family:var(--f-display);
+  font-weight:600;
+  font-size:var(--fs-sm);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  transition:all var(--t-fast);
+}
+.error-state .retry-btn:hover {
+  background:var(--yellow);
+  color:var(--ink);
+  transform:translate(2px,2px);
+  box-shadow:0 0 0 var(--ink);
+}
+
+.pager {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:var(--sp-sm);
+  margin-top:var(--sp-xl);
+  flex-wrap:wrap;
+}
+.btn-page {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:9px 16px;
+  background:var(--paper);
+  border:var(--bd-2);
+  border-radius:var(--r-2);
+  color:var(--ink);
+  font-family:var(--f-display);
+  font-weight:600;
+  font-size:var(--fs-sm);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  box-shadow:var(--sh-1);
+  transition:all var(--t-fast);
+  min-height:38px;
+}
+.btn-page:not(:disabled):hover { background:var(--yellow); transform:translate(2px,2px); box-shadow:0 0 0 var(--ink); }
+.btn-page:disabled { opacity:.4; cursor:not-allowed; box-shadow:none; }
+.pager .pages {
+  font-family:var(--f-mono);
+  font-size:var(--fs-sm);
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  padding:7px 14px;
+  background:var(--ink);
+  color:var(--yellow);
+  border:var(--bd-1);
+  border-radius:var(--r-2);
+}
+
+.features { padding:var(--sp-2xl) 0; }
+.features-head { text-align:center; margin-bottom:var(--sp-xl); }
+.features-head h2 {
+  font-size:var(--fs-2xl);
+  font-weight:800;
+  text-transform:uppercase;
+  margin-bottom:var(--sp-xs);
+}
+.features-head p {
+  font-family:var(--f-mono);
+  font-size:var(--fs-sm);
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  opacity:.65;
+  max-width:520px;
+  margin:0 auto;
+}
+
+.features-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:var(--sp-md);
+}
+.feature-card {
+  padding:var(--sp-lg);
+  background:var(--paper);
+  border:var(--bd-2);
+  border-radius:var(--r-3);
+  box-shadow:var(--sh-2);
+  transition:transform var(--t-fast), box-shadow var(--t-fast);
+  container-type:inline-size;
+}
+.feature-card:hover { transform:translate(3px,3px); box-shadow:0 0 0 var(--ink); }
+.feature-card .f-icon {
+  display:inline-grid;
+  place-items:center;
+  width:40px; height:40px;
+  border:var(--bd-2);
+  border-radius:var(--r-2);
+  box-shadow:var(--sh-1);
+  font-size:18px;
+  margin-bottom:var(--sp-md);
+}
+.feature-card:nth-child(1) .f-icon { background:var(--yellow); }
+.feature-card:nth-child(2) .f-icon { background:var(--cyan); }
+.feature-card:nth-child(3) .f-icon { background:var(--pink); color:#fff; }
+.feature-card:nth-child(4) .f-icon { background:var(--lime); }
+.feature-card:nth-child(5) .f-icon { background:var(--violet); color:#fff; }
+.feature-card:nth-child(6) .f-icon { background:var(--orange); color:#fff; }
+.feature-card h3 {
+  font-family:var(--f-display);
+  font-size:var(--fs-md);
+  font-weight:700;
+  margin-bottom:6px;
+  text-transform:uppercase;
+  letter-spacing:-.01em;
+}
+.feature-card p {
+  font-family:var(--f-mono);
+  font-size:var(--fs-sm);
+  line-height:1.65;
+  opacity:.75;
+}
+
+.faq { padding:var(--sp-2xl) 0 var(--sp-lg); }
+.faq-head { text-align:center; margin-bottom:var(--sp-xl); }
+.faq-head h2 {
+  font-size:var(--fs-2xl);
+  font-weight:800;
+  text-transform:uppercase;
+  margin-bottom:var(--sp-xs);
+}
+.faq-list {
+  display:flex;
+  flex-direction:column;
+  gap:var(--sp-xs);
+  max-width:800px;
+  margin:0 auto;
+}
+.faq-item {
+  background:var(--paper);
+  border:var(--bd-2);
+  border-radius:var(--r-3);
+  box-shadow:var(--sh-1);
+  overflow:hidden;
+  transition:box-shadow var(--t-fast);
+}
+.faq-item[open] { box-shadow:var(--sh-2); }
+.faq-item summary {
+  padding:var(--sp-md) var(--sp-lg);
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:var(--sp-sm);
+  font-family:var(--f-display);
+  font-weight:600;
+  font-size:var(--fs-md);
+  list-style:none;
+  transition:background var(--t-fast);
+}
+.faq-item summary::-webkit-details-marker { display:none; }
+.faq-item summary::after {
+  content:'+';
+  margin-left:auto;
+  font-family:var(--f-mono);
+  font-size:18px;
+  font-weight:700;
+  line-height:1;
+  transition:transform var(--t-base);
+  color:var(--red);
+}
+.faq-item[open] summary::after { transform:rotate(45deg); }
+.faq-item summary:hover { background:var(--paper-2); }
+.faq-item .faq-body {
+  padding:0 var(--sp-lg) var(--sp-lg);
+  font-family:var(--f-mono);
+  font-size:var(--fs-sm);
+  line-height:1.75;
+  opacity:.8;
+}
+
+.cta-banner {
+  margin:var(--sp-2xl) 0;
+  padding:var(--sp-xl) var(--sp-lg);
+  background:var(--ink);
+  color:var(--yellow);
+  border:var(--bd-3);
+  border-radius:var(--r-4);
+  box-shadow:var(--sh-3);
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.cta-banner::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  background-image:
+    repeating-linear-gradient(45deg,transparent 0 12px,rgba(255,229,0,.04) 12px 24px);
+  pointer-events:none;
+}
+.cta-banner h2 {
+  font-size:var(--fs-2xl);
+  font-weight:800;
+  text-transform:uppercase;
+  margin-bottom:var(--sp-sm);
+  position:relative;
+}
+.cta-banner p {
+  font-family:var(--f-mono);
+  font-size:var(--fs-sm);
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  opacity:.75;
+  margin-bottom:var(--sp-lg);
+  position:relative;
+}
+.cta-actions {
+  display:flex;
+  gap:var(--sp-xs);
+  justify-content:center;
+  flex-wrap:wrap;
+  position:relative;
+}
+.cta-btn {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:11px 20px;
+  border:var(--bd-2);
+  border-radius:var(--r-2);
+  font-family:var(--f-display);
+  font-weight:700;
+  font-size:var(--fs-sm);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  transition:all var(--t-fast);
+  box-shadow:var(--sh-2);
+}
+.cta-btn.primary { background:var(--yellow); color:var(--ink); }
+.cta-btn.primary:hover { background:var(--paper); transform:translate(2px,2px); box-shadow:0 0 0 var(--ink); }
+.cta-btn.ghost { background:transparent; color:var(--yellow); border-color:var(--yellow); }
+.cta-btn.ghost:hover { background:var(--yellow); color:var(--ink); transform:translate(2px,2px); box-shadow:0 0 0 var(--ink); }
+}
+
+@layer docs {
+#docs { padding:var(--sp-lg) 0 var(--sp-2xl); }
+
+.docs-hero { text-align:center; margin-bottom:var(--sp-xl); }
+.docs-hero h1 {
+  font-size:var(--fs-3xl);
+  text-transform:uppercase;
+  line-height:1.05;
+  margin-bottom:var(--sp-sm);
+  font-weight:800;
+}
+.docs-hero h1 .hl {
+  display:inline-block;
+  background:var(--cyan);
+  padding:0 10px 4px;
+  border:var(--bd-2);
+  border-radius:var(--r-3);
+  box-shadow:4px 4px 0 var(--ink);
+  transform:rotate(-1deg);
+}
+.docs-hero p {
+  font-family:var(--f-mono);
+  font-size:var(--fs-sm);
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  opacity:.7;
+  max-width:560px;
+  margin:0 auto;
+  line-height:1.7;
+}
+
+.docs-layout {
+  display:grid;
+  grid-template-columns:240px 1fr;
+  gap:var(--sp-lg);
+  align-items:flex-start;
+}
+
+.docs-sidebar {
+  position:sticky;
+  top:82px;
+  padding:var(--sp-md);
+  background:var(--paper);
+  border:var(--bd-2);
+  border-radius:var(--r-3);
+  box-shadow:var(--sh-2);
+  max-height:calc(100vh - 100px);
+  overflow-y:auto;
+}
+.docs-sidebar h4 {
+  font-family:var(--f-mono);
+  font-size:var(--fs-xs);
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  padding-bottom:var(--sp-xs);
+  margin-bottom:var(--sp-xs);
+  border-bottom:var(--bd-1);
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-weight:700;
+}
+.docs-sidebar h4 i { font-size:12px; }
+.docs-sidebar ul { list-style:none; display:flex; flex-direction:column; gap:1px; }
+.docs-sidebar ul li a {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:7px 10px;
+  border-radius:var(--r-2);
+  font-family:var(--f-mono);
+  font-size:var(--fs-sm);
+  font-weight:600;
+  letter-spacing:.01em;
+  transition:all var(--t-fast);
+  color:var(--ink);
+  border:1.5px solid transparent;
+}
+.docs-sidebar ul li a i {
+  font-size:11px;
+  width:14px;
+  text-align:center;
+  opacity:.65;
+  flex-shrink:0;
+}
+.docs-sidebar ul li a:hover { background:var(--yellow); transform:translateX(2px); }
+.docs-sidebar ul li a.active {
+  background:var(--ink);
+  color:var(--yellow);
+  border-color:var(--ink);
+}
+.docs-sidebar ul li a.active i { opacity:1; }
+.docs-sidebar .sidebar-footer {
+  margin-top:var(--sp-md);
+  padding-top:var(--sp-md);
+  border-top:var(--bd-1);
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.docs-sidebar .sidebar-footer a {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-family:var(--f-display);
+  font-weight:600;
+  font-size:var(--fs-xs);
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  padding:8px 10px;
+  border-radius:var(--r-2);
+  background:var(--paper-2);
+  border:var(--bd-1);
+  box-shadow:var(--sh-1);
+  transition:all var(--t-fast);
+}
+.docs-sidebar .sidebar-footer a:hover { background:var(--cyan); transform:translate(2px,2px); box-shadow:0 0 0 var(--ink); }
+.docs-sidebar .sidebar-footer a i { font-size:11px; }
+
+.docs-content { display:flex; flex-direction:column; gap:var(--sp-lg); min-width:0; }
+
+.docs-block {
+  background:var(--paper);
+  border:var(--bd-2);
+  border-radius:var(--r-3);
+  box-shadow:var(--sh-2);
+  padding:var(--sp-lg);
+  scroll-margin-top:82px;
+}
+.docs-block .block-head {
+  display:flex;
+  align-items:center;
+  gap:var(--sp-sm);
+  margin-bottom:var(--sp-md);
+  padding-bottom:var(--sp-sm);
+  border-bottom:var(--bd-1);
+}
+.docs-block .block-head .block-icon {
+  width:36px; height:36px;
+  background:var(--yellow);
+  border:var(--bd-1);
+  border-radius:var(--r-2);
+  display:inline-grid;
+  place-items:center;
+  box-shadow:var(--sh-1);
+  font-size:15px;
+  flex-shrink:0;
+}
+.docs-block .block-head h3 {
+  font-family:var(--f-display);
+  font-size:var(--fs-lg);
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:-.01em;
+  line-height:1.2;
+}
+.docs-block .block-head p {
+  font-family:var(--f-mono);
+  font-size:var(--fs-xs);
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  opacity:.55;
+  margin-top:2px;
+}
+.docs-block h4 {
+  font-family:var(--f-display);
+  font-size:var(--fs-md);
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  margin-top:var(--sp-md);
+  margin-bottom:var(--sp-xs);
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.docs-block h4:first-of-type { margin-top:0; }
+.docs-block h4 i { font-size:12px; }
+.docs-block p,
+.docs-block li {
+  font-family:var(--f-mono);
+  font-size:var(--fs-sm);
+  line-height:1.75;
+  opacity:.82;
+}
+.docs-block ul,
+.docs-block ol {
+  padding-left:0;
+  list-style:none;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.docs-block ul li { display:flex; align-items:flex-start; gap:8px; }
+.docs-block ul li::before { content:'▪'; color:var(--red); font-weight:700; flex-shrink:0; }
+.docs-block ol { counter-reset:ol-counter; }
+.docs-block ol li {
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  counter-increment:ol-counter;
+}
+.docs-block ol li::before {
+  content:counter(ol-counter);
+  background:var(--ink);
+  color:var(--yellow);
+  font-family:var(--f-display);
+  font-weight:700;
+  font-size:10px;
+  width:20px; height:20px;
+  border-radius:50%;
+  display:inline-grid;
+  place-items:center;
+  flex-shrink:0;
+}
+.docs-block code {
+  background:var(--yellow);
+  border:1px solid var(--ink);
+  border-radius:var(--r-1);
+  padding:1px 6px;
+  font-family:var(--f-mono);
+  font-weight:600;
+  font-size:11px;
+}
+.docs-block a.link {
+  color:var(--red);
+  text-decoration:underline;
+  text-decoration-thickness:2px;
+  text-underline-offset:3px;
+  font-weight:700;
+}
+
+.endpoint {
+  background:var(--paper);
+  border:var(--bd-2);
+  border-radius:var(--r-3);
+  box-shadow:var(--sh-2);
+  margin-bottom:var(--sp-sm);
+  overflow:hidden;
+  scroll-margin-top:82px;
+  transition:transform var(--t-fast), box-shadow var(--t-fast);
+}
+.endpoint:hover { transform:translate(1px,1px); box-shadow:4px 4px 0 var(--ink); }
+.endpoint .ep-head {
+  display:flex;
+  align-items:center;
+  gap:var(--sp-sm);
+  padding:var(--sp-md) var(--sp-lg);
+  cursor:pointer;
+  user-select:none;
+  border-bottom:2px solid transparent;
+  transition:border-color var(--t-base);
+}
+.endpoint.open .ep-head { border-bottom-color:var(--ink); }
+.endpoint .method {
+  font-family:var(--f-display);
+  font-weight:700;
+  font-size:10px;
+  padding:4px 10px;
+  border:var(--bd-1);
+  border-radius:var(--r-1);
+  box-shadow:var(--sh-1);
+  letter-spacing:.06em;
+  flex-shrink:0;
+}
+.method.get { background:var(--lime); color:var(--ink); }
+.method.post { background:var(--cyan); color:var(--ink); }
+.method.delete { background:var(--red); color:var(--paper); }
+
+.endpoint .ep-path {
+  font-family:var(--f-mono);
+  font-size:var(--fs-sm);
+  font-weight:600;
+  background:var(--ink);
+  color:var(--yellow);
+  padding:6px 12px;
+  border-radius:var(--r-2);
+  border:var(--bd-1);
+  word-break:break-all;
+  flex:1;
+  min-width:0;
+}
+.endpoint .ep-toggle {
+  width:30px; height:30px;
+  border:var(--bd-1);
+  border-radius:50%;
+  background:var(--paper);
+  display:inline-grid;
+  place-items:center;
+  box-shadow:var(--sh-1);
+  transition:transform var(--t-base);
+  flex-shrink:0;
+  font-size:12px;
+}
+.endpoint.open .ep-toggle { transform:rotate(180deg); }
+
+.endpoint .ep-body {
+  padding:0 var(--sp-lg);
+  max-height:0;
+  overflow:hidden;
+  transition:max-height var(--t-slow), padding var(--t-slow);
+}
+.endpoint.open .ep-body {
+  max-height:4000px;
+  padding:var(--sp-md) var(--sp-lg) var(--sp-lg);
+}
+
+.endpoint .ep-desc {
+  font-family:var(--f-mono);
+  font-size:var(--fs-sm);
+  line-height:1.75;
+  opacity:.82;
+  margin-bottom:var(--sp-sm);
+}
+
+.param-table {
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+  margin:var(--sp-xs) 0 var(--sp-sm);
+  border:var(--bd-1);
+  border-radius:var(--r-2);
+  overflow:hidden;
+  font-family:var(--f-mono);
+  font-size:var(--fs-sm);
+}
+.param-table thead { background:var(--ink); }
+.param-table th {
+  color:var(--yellow);
+  font-family:var(--f-display);
+  font-weight:700;
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  text-align:left;
+  padding:8px 10px;
+}
+.param-table td {
+  padding:8px 10px;
+  border-top:1px solid var(--ink);
+  vertical-align:top;
+}
+.param-table tbody tr:nth-child(even) { background:var(--paper-2); }
+.param-table .p-name { font-weight:700; color:var(--ink); }
+.param-table .p-req {
+  display:inline-block;
+  background:var(--red);
+  color:var(--paper);
+  font-family:var(--f-display);
+  font-weight:700;
+  font-size:9px;
+  padding:1px 5px;
+  border-radius:var(--r-1);
+  letter-spacing:.05em;
+  margin-left:5px;
+}
+.param-table .p-opt {
+  display:inline-block;
+  background:var(--lime);
+  color:var(--ink);
+  font-family:var(--f-display);
+  font-weight:700;
+  font-size:9px;
+  padding:1px 5px;
+  border-radius:var(--r-1);
+  letter-spacing:.05em;
+  margin-left:5px;
+}
+.param-table .p-type { color:var(--violet); font-weight:700; }
+.param-table .p-default { color:var(--muted); font-size:10.5px; }
+
+.code-tabs {
+  margin-top:var(--sp-sm);
+  border:var(--bd-2);
+  border-radius:var(--r-3);
+  overflow:hidden;
+  background:var(--ink);
+}
+.code-tabs .tabs-head {
+  display:flex;
+  align-items:center;
+  background:var(--ink);
+  border-bottom:var(--bd-1);
+  overflow-x:auto;
+  padding:0 4px;
+  scrollbar-width:thin;
+}
+.code-tabs .tab-btn {
+  font-family:var(--f-mono);
+  font-weight:600;
+  font-size:var(--fs-xs);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  padding:9px 14px;
+  background:transparent;
+  border:none;
+  color:#7A7565;
+  border-radius:var(--r-2) var(--r-2) 0 0;
+  transition:all var(--t-fast);
+  white-space:nowrap;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+}
+.code-tabs .tab-btn i { font-size:11px; }
+.code-tabs .tab-btn:hover { color:var(--yellow); }
+.code-tabs .tab-btn.active {
+  color:var(--yellow);
+  background:var(--ink-2);
+  position:relative;
+}
+.code-tabs .tab-btn.active::after {
+  content:'';
+  position:absolute;
+  bottom:-1px; left:0; right:0;
+  height:2px;
+  background:var(--yellow);
+}
+.code-tabs .tab-copy {
+  margin-left:auto;
+  margin-right:6px;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:4px 10px;
+  background:var(--yellow);
+  color:var(--ink);
+  font-family:var(--f-display);
+  font-weight:700;
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  border:none;
+  border-radius:var(--r-1);
+  cursor:pointer;
+  transition:background var(--t-fast);
+  min-height:26px;
+}
+.code-tabs .tab-copy:hover { background:var(--lime); }
+.code-tabs .tab-copy.copied { background:var(--lime); }
+.code-tabs .tab-copy i { font-size:10px; }
+
+.code-tabs pre {
+  padding:var(--sp-md) var(--sp-lg);
+  background:var(--ink);
+  color:#E8E4D5;
+  font-family:var(--f-mono);
+  font-size:12px;
+  line-height:1.7;
+  overflow-x:auto;
+  margin:0;
+}
+.code-tabs pre .k { color:var(--cyan); }
+.code-tabs pre .s { color:var(--lime); }
+.code-tabs pre .n { color:var(--yellow); }
+.code-tabs pre .cm { color:#7A7565; font-style:italic; }
+.code-tabs pre .fn { color:var(--pink); }
+.code-tabs pre .var { color:var(--yellow); }
+
+.tab-panel { display:none; }
+.tab-panel.active { display:block; }
+
+.status-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:var(--sp-xs);
+  margin-top:var(--sp-xs);
+}
+.status-card {
+  padding:var(--sp-sm) var(--sp-md);
+  background:var(--paper-2);
+  border:var(--bd-1);
+  border-radius:var(--r-2);
+  box-shadow:var(--sh-1);
+}
+.status-card .sc-head {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:6px;
+}
+.status-card .sc-code {
+  font-family:var(--f-display);
+  font-weight:700;
+  font-size:var(--fs-md);
+  padding:2px 8px;
+  border:var(--bd-1);
+  border-radius:var(--r-1);
+  box-shadow:var(--sh-1);
+}
+.status-card.sc-2xx .sc-code { background:var(--lime); color:var(--ink); }
+.status-card.sc-4xx .sc-code { background:var(--yellow); color:var(--ink); }
+.status-card.sc-5xx .sc-code { background:var(--red); color:var(--paper); }
+.status-card .sc-name {
+  font-family:var(--f-display);
+  font-weight:600;
+  font-size:var(--fs-xs);
+  text-transform:uppercase;
+  letter-spacing:.05em;
+}
+.status-card p {
+  font-family:var(--f-mono);
+  font-size:11px;
+  line-height:1.6;
+  opacity:.75;
+}
+
+.steps {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:var(--sp-xs);
+  margin-top:var(--sp-xs);
+}
+.step-card {
+  padding:var(--sp-md);
+  background:var(--paper-2);
+  border:var(--bd-1);
+  border-radius:var(--r-2);
+  box-shadow:var(--sh-1);
+  position:relative;
+}
+.step-card .step-num {
+  font-family:var(--f-display);
+  font-weight:800;
+  font-size:var(--fs-xl);
+  line-height:1;
+  color:var(--red);
+  margin-bottom:6px;
+}
+.step-card h5 {
+  font-family:var(--f-display);
+  font-weight:700;
+  font-size:var(--fs-sm);
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  margin-bottom:4px;
+}
+.step-card p {
+  font-family:var(--f-mono);
+  font-size:11px;
+  line-height:1.6;
+  opacity:.8;
+}
+}
+
+@layer modal {
+.modal-backdrop {
+  position:fixed;
+  inset:0;
+  z-index:100;
+  background:rgba(0,0,0,.72);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:var(--sp-md);
+  padding-top:calc(var(--sp-md) + var(--safe-t));
+  padding-bottom:calc(var(--sp-md) + var(--safe-b));
+}
+.modal-backdrop.open { display:flex; animation:fadeIn var(--t-base) both; }
+
+.modal {
+  background:var(--paper);
+  border:var(--bd-2);
+  border-radius:var(--r-4);
+  box-shadow:var(--sh-4);
+  max-width:860px;
+  width:100%;
+  max-height:90vh;
+  overflow:auto;
+  padding:var(--sp-md);
+  animation:modalIn var(--t-slow) both;
+}
+.modal-img-wrap {
+  background:repeating-linear-gradient(-45deg,#EDE6D2 0 8px,#D8D0B8 8px 16px);
+  border:var(--bd-2);
+  border-radius:var(--r-3);
+  box-shadow:var(--sh-2);
+  min-height:180px;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  position:relative;
+  padding:8px;
+}
+.modal-img-wrap img,
+.modal-img-wrap video {
+  max-width:100%;
+  max-height:56vh;
+  object-fit:contain;
+  display:block;
+  border:var(--bd-1);
+  border-radius:var(--r-2);
+  background:#000;
+}
+.modal-img-wrap .error-placeholder {
+  font-family:var(--f-display);
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  padding:var(--sp-xl);
+  text-align:center;
+}
+.modal-head {
+  display:flex;
+  align-items:center;
+  gap:var(--sp-sm);
+  margin-bottom:var(--sp-sm);
+  padding-bottom:var(--sp-sm);
+  border-bottom:var(--bd-1);
+}
+.num-big {
+  font-family:var(--f-display);
+  font-weight:700;
+  font-size:var(--fs-md);
+  text-transform:uppercase;
+  padding:6px 12px;
+  background:var(--yellow);
+  border:var(--bd-1);
+  border-radius:var(--r-2);
+  box-shadow:var(--sh-1);
+}
+.num-big .muted {
+  color:var(--ink);
+  opacity:.55;
+  font-weight:500;
+  font-family:var(--f-mono);
+  font-size:11px;
+}
+.modal-close {
+  margin-left:auto;
+  width:34px; height:34px;
+  background:var(--paper);
+  border:var(--bd-1);
+  border-radius:50%;
+  box-shadow:var(--sh-1);
+  color:var(--ink);
+  font-size:15px;
+  display:grid;
+  place-items:center;
+  transition:all var(--t-fast);
+}
+.modal-close:hover {
+  background:var(--red);
+  color:#fff;
+  transform:translate(2px,2px) rotate(90deg);
+  box-shadow:0 0 0 var(--ink);
+}
+.modal-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:var(--sp-md);
+}
+.btn-red {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:10px 16px;
+  background:var(--red);
+  color:var(--paper);
+  border:var(--bd-2);
+  border-radius:var(--r-2);
+  box-shadow:var(--sh-1);
+  font-family:var(--f-display);
+  font-weight:600;
+  font-size:var(--fs-sm);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  transition:all var(--t-fast);
+}
+.btn-red:hover { background:var(--yellow); color:var(--ink); transform:translate(2px,2px); box-shadow:0 0 0 var(--ink); }
+
+.modal-nav {
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  width:42px; height:42px;
+  border:var(--bd-2);
+  border-radius:50%;
+  background:var(--yellow);
+  color:var(--ink);
+  font-size:18px;
+  display:grid;
+  place-items:center;
+  box-shadow:var(--sh-1);
+  z-index:101;
+  transition:all var(--t-fast);
+}
+.modal-nav:hover { background:var(--red); color:#fff; transform:translateY(-50%) translate(2px,2px); box-shadow:0 0 0 var(--ink); }
+.modal-nav.prev { left:12px; }
+.modal-nav.next { right:12px; }
+
+.modal .spinner {
+  width:38px; height:38px;
+  background:var(--yellow);
+  border:var(--bd-2);
+  border-radius:var(--r-2);
+  box-shadow:var(--sh-1);
+  animation:spinSquare 1s steps(4) infinite;
+}
+
+#toast {
+  position:fixed;
+  bottom:calc(24px + var(--safe-b));
+  left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:var(--ink);
+  color:var(--yellow);
+  border:var(--bd-2);
+  border-radius:var(--r-2);
+  box-shadow:4px 4px 0 var(--red);
+  font-family:var(--f-display);
+  font-weight:600;
+  font-size:var(--fs-sm);
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  padding:11px 20px;
+  opacity:0;
+  pointer-events:none;
+  transition:all var(--t-slow);
+  z-index:200;
+  white-space:nowrap;
+  max-width:calc(100vw - 40px);
+}
+#toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+.hidden { display:none !important; }
+}
+
+@layer utilities {
+@media (max-width:1200px) {
+  .grid { column-count:4; }
+  .grid.density-sm { column-count:5; }
+  .grid.density-md { column-count:4; }
+  .grid.density-lg { column-count:3; }
+  .docs-layout { grid-template-columns:220px 1fr; gap:var(--sp-md); }
+}
+
+@media (max-width:992px) {
+  .grid { column-count:3; }
+  .grid.density-sm { column-count:4; }
+  .grid.density-md { column-count:3; }
+  .grid.density-lg { column-count:2; }
+  .docs-layout { grid-template-columns:1fr; }
+  .docs-sidebar { position:relative; top:0; max-height:none; }
+  .docs-sidebar ul {
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+    gap:2px;
+  }
+}
+
+@media (max-width:768px) {
+  .grid,
+  .grid.density-sm,
+  .grid.density-md,
+  .grid.density-lg { column-count:2; column-gap:10px; }
+  .grid .card { margin-bottom:10px; }
+}
+
+@media (max-width:640px) {
+  .header-inner { flex-wrap:wrap; gap:var(--sp-xs); padding:8px 12px; }
+  .nav-links { order:3; width:100%; margin-left:0; justify-content:center; }
+  .nav-links a { font-size:11px; padding:5px 10px; }
+  .header-status { font-size:10px; padding:4px 8px; margin-left:auto; }
+  .header-github span { display:none; }
+  .header-github { padding:6px 10px; }
+
+  .search-bar { width:100% !important; cursor:default; padding:3px; min-height:48px; }
+  .search-bar .collapsed-content { display:none !important; }
+  .search-bar .expanded-content {
+    opacity:1 !important;
+    pointer-events:auto !important;
+    width:100% !important;
+  }
+  .search-bar input { padding:10px 12px; font-size:12.5px; }
+  .search-bar .expanded-content button[type="submit"] { padding:8px 12px; font-size:11px; }
+
+  .controls-panel { gap:6px; }
+  .per-page-selector .label,
+  .sort-selector .label,
+  .density-selector .label { display:none; }
+
+  .toolbar { flex-direction:column; align-items:stretch; gap:var(--sp-xs); padding:var(--sp-sm); }
+  .toolbar-actions { margin-left:0; justify-content:center; }
+
+  .hero { padding:var(--sp-lg) 0 var(--sp-md); }
+  .hero h1 { font-size:var(--fs-2xl); }
+  .hero h1 .accent { padding:2px 10px 4px; }
+  .hero-stats { gap:var(--sp-xs); }
+  .hero-stat { padding:var(--sp-xs) var(--sp-sm); min-width:80px; }
+
+  .pager { flex-direction:column; gap:var(--sp-xs); }
+  .btn-page { padding:8px 14px; font-size:11px; }
+
+  .modal { padding:var(--sp-sm); }
+  .modal-nav { display:none; }
+  .modal-head { flex-wrap:wrap; }
+  .num-big { font-size:11px; padding:4px 8px; }
+
+  .docs-block { padding:var(--sp-md); }
+  .endpoint .ep-head { padding:var(--sp-sm) var(--sp-md); gap:8px; }
+  .endpoint .ep-path { font-size:11px; padding:5px 8px; }
+  .endpoint .method { font-size:9px; padding:3px 7px; }
+  .endpoint .ep-body { padding:0 var(--sp-md); }
+  .endpoint.open .ep-body { padding:var(--sp-sm) var(--sp-md) var(--sp-md); }
+  .param-table { font-size:11px; }
+  .param-table th, .param-table td { padding:6px 8px; }
+
+  .faq-item summary { padding:var(--sp-sm) var(--sp-md); font-size:var(--fs-sm); }
+  .faq-item .faq-body { padding:0 var(--sp-md) var(--sp-md); }
+  .faq-item summary::after { font-size:16px; }
+
+  .cta-banner { padding:var(--sp-lg) var(--sp-md); }
+  .cta-banner h2 { font-size:var(--fs-xl); }
+  .cta-actions { flex-direction:column; }
+  .cta-btn { justify-content:center; }
+
+  #toast { white-space:normal; font-size:11px; padding:10px 16px; }
+}
+
+@media (max-width:400px) {
+  .grid,
+  .grid.density-sm,
+  .grid.density-md,
+  .grid.density-lg { column-count:2; column-gap:8px; }
+  .num-badge { font-size:9px; padding:2px 5px; top:6px; left:6px; }
+  .aspect-badge { font-size:8px; padding:2px 5px; top:6px; right:6px; }
+  .icon-btn { width:30px; height:30px; font-size:12px; }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    animation-duration:.01ms !important;
+    transition-duration:.01ms !important;
+    scroll-behavior:auto !important;
+  }
+}
+
+@supports not (backdrop-filter:blur(1px)) {
+  header { background:var(--paper); }
+  .modal-backdrop { background:rgba(0,0,0,.9); }
+}
+}
+
+/* END INJECTED */ }
+
+/* ── Mode selector ─────────────────────────────────────── */
+.mode-selector {
+  display:flex; gap:6px; flex-wrap:wrap; margin-bottom:var(--sp-sm);
+}
+.mode-btn {
+  display:inline-flex; align-items:center; gap:5px;
+  padding:6px 12px;
+  background:var(--paper); border:var(--bd-1); border-radius:var(--r-pill);
+  color:var(--muted); font-family:var(--f-display); font-weight:600;
+  font-size:var(--fs-xs); text-transform:uppercase; letter-spacing:.05em;
+  box-shadow:var(--sh-1); transition:all var(--t-fast); cursor:pointer;
+}
+.mode-btn:hover { background:var(--paper-2); transform:translate(1px,1px); box-shadow:var(--sh-1); }
+.mode-btn.active { background:var(--yellow); color:var(--ink); box-shadow:var(--sh-2); transform:translate(-1px,-1px); }
+.mode-btn i { font-size:11px; }
+
+/* ── Trending ───────────────────────────────────────────── */
+.trending-wrap {
+  margin-top:var(--sp-md); border:var(--bd-2);
+  border-radius:var(--r-3); box-shadow:var(--sh-2); background:var(--paper); overflow:hidden;
+}
+.trending-toggle-btn {
+  width:100%; display:flex; align-items:center; justify-content:space-between;
+  padding:12px var(--sp-md); background:none; border:none; cursor:pointer;
+  font-family:var(--f-display);
+}
+.trending-toggle-btn:hover { background:var(--paper-2); }
+.trending-title { font-size:var(--fs-sm); font-weight:700; color:var(--ink); display:flex; align-items:center; gap:7px; }
+.trending-title i { color:var(--red); }
+.trending-chevron { font-size:13px; color:var(--muted); transition:transform var(--t-fast); }
+.trending-wrap.open .trending-chevron { transform:rotate(180deg); }
+.trending-body { display:none; padding:var(--sp-sm) var(--sp-md) var(--sp-md); border-top:var(--bd-1); }
+.trending-wrap.open .trending-body { display:block; }
+.trending-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:6px; }
+.trend-chip {
+  display:flex; align-items:center; gap:8px;
+  background:var(--paper-2); border:var(--bd-1); border-radius:var(--r-2);
+  padding:8px 10px; cursor:pointer; transition:all var(--t-fast);
+}
+.trend-chip:hover { background:var(--yellow); transform:translate(1px,1px); box-shadow:none; }
+.trend-num { font-size:10px; font-weight:900; color:var(--red); min-width:16px; font-family:var(--f-display); }
+.trend-text { font-size:var(--fs-sm); font-weight:600; color:var(--ink); font-family:var(--f-display); }
+.trend-cat { font-size:10px; color:var(--muted); font-family:var(--f-display); text-transform:uppercase; letter-spacing:.04em; }
+
+/* ── Bulk bar ───────────────────────────────────────────── */
+.bulk-bar {
+  display:none; align-items:center; gap:8px; flex-wrap:wrap;
+  background:var(--paper); border:var(--bd-2); border-radius:var(--r-2);
+  box-shadow:var(--sh-2); padding:10px var(--sp-md); margin-bottom:var(--sp-sm);
+}
+.bulk-bar.show { display:flex; }
+.bulk-count { font-size:var(--fs-sm); font-weight:700; color:var(--ink); font-family:var(--f-display); flex:1; }
+
+/* ── Card fav btn ───────────────────────────────────────── */
+.card-fav {
+  position:absolute; bottom:8px; left:8px; z-index:5;
+  background:rgba(255,252,242,.92); border:var(--bd-1);
+  border-radius:var(--r-pill); width:28px; height:28px;
+  font-size:12px; display:flex; align-items:center; justify-content:center;
+  opacity:0; transition:all var(--t-fast); cursor:pointer; box-shadow:var(--sh-1);
+}
+.card:hover .card-fav { opacity:1; }
+.card-fav.fav-active { opacity:1; background:var(--red); color:#fff; border-color:var(--red); }
+.card-fav:hover { transform:scale(1.12); }
+
+/* ── Fav panel ──────────────────────────────────────────── */
+.fav-overlay {
+  display:none; position:fixed; inset:0;
+  background:rgba(10,10,10,.45); z-index:450; backdrop-filter:blur(2px);
+}
+.fav-panel {
+  position:fixed; top:0; right:-420px; bottom:0; width:400px;
+  background:var(--paper); border-left:var(--bd-2); box-shadow:var(--sh-4);
+  z-index:460; display:flex; flex-direction:column;
+  transition:right var(--t-slow);
+}
+.fav-panel.open { right:0; }
+.fav-panel-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:var(--sp-md); border-bottom:var(--bd-2); background:var(--yellow);
+}
+.fav-panel-header h3 { font-family:var(--f-display); font-size:var(--fs-md); font-weight:800; color:var(--ink); display:flex; align-items:center; gap:6px; }
+.fav-panel-body { flex:1; overflow-y:auto; padding:var(--sp-md); }
+.fav-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+.fav-item { position:relative; border-radius:var(--r-2); overflow:hidden; aspect-ratio:1; background:var(--paper-2); border:var(--bd-1); box-shadow:var(--sh-1); }
+.fav-item img { width:100%; height:100%; object-fit:cover; }
+.fav-item .fav-rm {
+  position:absolute; top:5px; right:5px;
+  background:var(--red); color:#fff; border:none; border-radius:var(--r-pill);
+  width:22px; height:22px; font-size:11px;
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
+  opacity:0; transition:opacity var(--t-fast);
+}
+.fav-item:hover .fav-rm { opacity:1; }
+.fav-empty { text-align:center; padding:40px 16px; color:var(--muted); font-size:var(--fs-base); font-family:var(--f-display); }
+.fav-empty i { font-size:32px; color:var(--dim); display:block; margin-bottom:10px; }
+
+/* ── Bulk select card ───────────────────────────────────── */
+.card-check {
+  position:absolute; top:8px; right:8px; z-index:5;
+  width:22px; height:22px; background:rgba(255,252,242,.92);
+  border:var(--bd-1); border-radius:var(--r-1);
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; color:var(--ink); opacity:0;
+  transition:opacity var(--t-fast); pointer-events:none;
+}
+.bulk-mode .card-check { opacity:1; pointer-events:auto; cursor:pointer; }
+.bulk-mode .card-fav { display:none; }
+.card.selected .card-check { background:var(--yellow); border-color:var(--ink); }
+
+/* ── Export modal ───────────────────────────────────────── */
+.export-opt {
+  display:flex; align-items:center; gap:12px;
+  background:var(--paper-2); border:var(--bd-1); border-radius:var(--r-2);
+  padding:12px var(--sp-md); cursor:pointer; transition:all var(--t-fast);
+  margin-bottom:8px; width:100%; text-align:left;
+  font-family:var(--f-display);
+}
+.export-opt:hover { background:var(--yellow); transform:translate(2px,2px); box-shadow:0 0 0 var(--ink); }
+.export-opt:last-child { margin-bottom:0; }
+.export-opt i { font-size:18px; color:var(--ink); flex-shrink:0; }
+.export-opt-title { font-size:var(--fs-sm); font-weight:700; color:var(--ink); }
+.export-opt-sub { font-size:var(--fs-xs); color:var(--muted); margin-top:2px; }
+
+@layer motion {
+@keyframes blink { 0%,50%{ opacity:1; } 51%,100%{ opacity:.25; } }
+@keyframes fadeIn { from{ opacity:0; } to{ opacity:1; } }
+@keyframes fadeUp {
+  from{ opacity:0; transform:translateY(10px); }
+  to{ opacity:1; transform:translateY(0); }
+}
+@keyframes stripeSlide { to{ background-position:40px 0; } }
+@keyframes spinSquare { to{ transform:rotate(360deg); } }
+@keyframes modalIn {
+  from{ opacity:0; transform:translateY(10px) scale(.98); }
+  to{ opacity:1; transform:translateY(0) scale(1); }
+}
+}
+
+.unlimited-toggle {
+  display:flex; align-items:center; gap:8px;
+  background:var(--paper); border:var(--b); box-shadow:var(--sh-sm);
+  border-radius:var(--r-sm); padding:0 var(--sp-sm);
+  cursor:pointer; user-select:none; min-height:36px;
+}
+.unlimited-toggle .label { font-size:var(--fs-xs); font-weight:700; color:var(--muted); font-family:var(--f-display); text-transform:uppercase; letter-spacing:.05em; }
+.unlimited-toggle .switch {
+  width:34px; height:18px; border-radius:var(--r-pill);
+  background:var(--paper-2); border:var(--bd-1); position:relative;
+  transition:background var(--t-fast);
+}
+.unlimited-toggle .switch::after {
+  content:""; position:absolute; top:1px; left:1px;
+  width:14px; height:14px; border-radius:50%; background:var(--ink);
+  transition:transform var(--t-fast);
+}
+.unlimited-toggle.active .switch { background:var(--red); border-color:var(--red); }
+.unlimited-toggle.active .switch::after { transform:translateX(16px); background:#fff; }
+
+.scroll-sentinel { height:1px; grid-column:1/-1; }
+.load-more-indicator {
+  display:none; align-items:center; justify-content:center; gap:8px;
+  padding:24px 0; color:var(--muted); font-size:var(--fs-sm); font-family:var(--f-display);
+  grid-column:1/-1;
+}
+.load-more-indicator.show { display:flex; }
+.load-more-indicator .spinner { width:20px; height:20px; border-width:2px; }
+
+.card-desc-overlay {
+  position:absolute; left:0; right:0; bottom:0;
+  padding:20px 10px 8px; pointer-events:none;
+  background:linear-gradient(transparent, rgba(0,0,0,.72));
+  opacity:0; transition:opacity var(--t-fast);
+}
+.card:hover .card-desc-overlay { opacity: var(--has-desc, 0); }
+.card-desc-text {
+  color:#fff; font-size:11px; line-height:1.35; font-family:var(--f-display);
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
+.card-saves {
+  position:absolute; bottom:8px; right:8px; z-index:5;
+  display:flex; align-items:center; gap:4px;
+  background:rgba(0,0,0,.65); color:#fff; font-size:10px; font-weight:700;
+  padding:2px 8px; border-radius:var(--r-pill); font-family:var(--f-display);
+  backdrop-filter:blur(4px);
+}
+
+.detail-panel {
+  border-top:var(--b2); padding:14px var(--sp-md);
+  display:none; max-height:180px; overflow-y:auto;
+}
+.detail-panel.show { display:block; }
+.detail-desc { font-size:var(--fs-sm); color:var(--ink); line-height:1.5; margin-bottom:10px; font-family:var(--f-display); }
+.detail-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+.detail-pinner { display:flex; align-items:center; gap:6px; font-size:var(--fs-xs); color:var(--muted); font-family:var(--f-display); }
+.detail-pinner img { width:22px; height:22px; border-radius:50%; border:var(--bd-1); }
+.detail-stat { display:inline-flex; align-items:center; gap:4px; font-size:11px; color:var(--muted); background:var(--paper-2); border:var(--bd-1); border-radius:var(--r-pill); padding:2px 9px; font-family:var(--f-display); }
+.detail-board { font-size:11px; color:var(--red); font-weight:700; font-family:var(--f-display); }
+.detail-comments { margin-top:10px; padding-top:10px; border-top:1px solid var(--border); }
+.comment-row { font-size:12px; color:var(--muted); padding:5px 0; font-family:var(--f-display); }
+.comment-row b { color:var(--ink); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a class="logo" href="#home">
+      <i class="bi bi-pinterest"></i>
+      Pinterest API
+    </a>
+    <nav class="nav-links">
+      <a href="#home" class="active" data-section="home">Home</a>
+      <a href="#docs" data-section="docs">Docs</a>
+      <a href="#features" data-section="features">Features</a>
+      <a href="#faq" data-section="faq">FAQ</a>
+      <a href="/downloader.html">Downloader</a>
+    </nav>
+    <div class="header-status">
+      <span class="dot" id="status-dot"></span>
+      <span id="status-text">Checking…</span>
+    </div>
+    <a class="header-github" href="https://github.com/raihan07" target="_blank" rel="noopener">
+      <i class="bi bi-github"></i>
+      <span>GitHub</span>
+    </a>
+  </div>
+</header>
+
+<main>
+  <section class="section active" id="section-home">
+    <div class="hero">
+      <div class="eyebrow"><span class="dot"></span> Free · No API key · Instant</div>
+      <h1>Search &amp; download any <span class="accent">Pinterest</span> image</h1>
+      <p class="sub">Numbered results · original-quality downloads · SVG collages · zero setup</p>
+
+      <div class="hero-stats">
+        <div class="hero-stat"><span class="num">11</span><span class="lbl">Endpoints</span></div>
+        <div class="hero-stat"><span class="num">0</span><span class="lbl">Auth</span></div>
+        <div class="hero-stat"><span class="num">200</span><span class="lbl">Max results</span></div>
+        <div class="hero-stat"><span class="num">SVG</span><span class="lbl">Collages</span></div>
+      </div>
+
+      <div class="mode-selector">
+        <button class="mode-btn active" data-mode="search"><i class="bi bi-search"></i> Keyword</button>
+        <button class="mode-btn" data-mode="board"><i class="bi bi-collection"></i> Board URL</button>
+        <button class="mode-btn" data-mode="user"><i class="bi bi-person"></i> Username</button>
+        <button class="mode-btn" data-mode="related"><i class="bi bi-share"></i> Related</button>
+      </div>
+      <div class="search-wrapper">
+        <div class="search-bar" id="searchBar">
+          <div class="collapsed-content">
+            <i class="bi bi-search"></i>
+            <span>Search Pinterest</span>
+          </div>
+          <div class="expanded-content">
+            <span class="search-icon"><i class="bi bi-search"></i></span>
+            <input type="text" id="search-input" placeholder="e.g. cute cat, anime wallpaper..." autocomplete="off" />
+            <button type="submit" id="search-btn">
+              <i class="bi bi-arrow-right"></i>
+              Search
+            </button>
+          </div>
+        </div>
+
+        <div class="recent-wrap" id="recent-wrap">
+          <span class="recent-label"><i class="bi bi-clock-history"></i> Recent</span>
+          <div id="recent-list" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+        </div>
+
+        <div class="controls-panel">
+          <div class="per-page-selector">
+            <span class="label"><i class="bi bi-grid"></i> Per page</span>
+            <button class="per-page-option" data-value="21">21</button>
+            <button class="per-page-option" data-value="30">30</button>
+            <button class="per-page-option active" data-value="50">50</button>
+            <button class="per-page-option" data-value="75">75</button>
+            <button class="per-page-option" data-value="100">100</button>
+          </div>
+
+          <div class="sort-selector">
+            <span class="label"><i class="bi bi-sort-down"></i> Sort</span>
+            <button class="sort-option active" data-sort="default"><i class="bi bi-stars"></i> Default</button>
+            <button class="sort-option" data-sort="asc"><i class="bi bi-sort-numeric-asc"></i> # Asc</button>
+            <button class="sort-option" data-sort="desc"><i class="bi bi-sort-numeric-down"></i> # Desc</button>
+          </div>
+
+          <div class="density-selector">
+            <span class="label"><i class="bi bi-aspect-ratio"></i> Size</span>
+            <button class="density-option" data-density="sm" title="Small"><i class="bi bi-grid-3x3-gap"></i></button>
+            <button class="density-option active" data-density="md" title="Medium"><i class="bi bi-grid"></i></button>
+            <button class="density-option" data-density="lg" title="Large"><i class="bi bi-square"></i></button>
+          </div>
+
+          <div class="unlimited-toggle" id="unlimited-toggle" title="No result cap — pulls every page Pinterest has">
+            <span class="label"><i class="bi bi-infinity"></i> Unlimited</span>
+            <span class="switch"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="suggestions" id="suggestions">
+        <button class="chip" type="button">cute cat</button>
+        <button class="chip" type="button">anime wallpaper</button>
+        <button class="chip" type="button">aesthetic</button>
+        <button class="chip" type="button">nature 4k</button>
+        <button class="chip" type="button">sports cars</button>
+        <button class="chip" type="button">minimalist</button>
+      </div>
+
+      <div class="trending-wrap" id="trending-section">
+        <button class="trending-toggle-btn" id="trending-toggle">
+          <span class="trending-title"><i class="bi bi-graph-up-arrow"></i> Trending</span>
+          <i class="bi bi-chevron-down trending-chevron"></i>
+        </button>
+        <div class="trending-body">
+          <div class="trending-grid" id="trending-grid">
+            <div style="color:var(--muted);font-size:var(--fs-sm);padding:4px 0;grid-column:1/-1;font-family:var(--f-display);">Loading…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="results-wrap" id="results-wrap" hidden>
+      <div class="toolbar">
+        <div class="meta" id="results-meta"></div>
+        <div class="toolbar-actions">
+          <button class="btn-ghost" id="btn-collage" type="button">
+            <i class="bi bi-grid-3x3-gap-fill"></i>
+            Collage
+          </button>
+          <button class="btn-ghost" id="btn-copy-all" type="button">
+            <i class="bi bi-clipboard"></i>
+            Copy All
+          </button>
+          <button class="btn-ghost" id="btn-export" type="button">
+            <i class="bi bi-box-arrow-up-right"></i>
+            Export
+          </button>
+          <button class="btn-ghost" id="bulk-mode-btn" type="button">
+            <i class="bi bi-ui-checks"></i>
+            Select
+          </button>
+          <button class="btn-ghost" id="fav-toggle-btn" type="button">
+            <i class="bi bi-heart"></i>
+            Favs
+          </button>
+          <a class="btn-ghost" id="btn-raw-json" href="#" target="_blank" rel="noopener">
+            <i class="bi bi-braces"></i>
+            Raw JSON
+          </a>
+          <a class="btn-ghost" id="btn-rss" href="#" target="_blank" rel="noopener">
+            <i class="bi bi-rss"></i>
+            RSS
+          </a>
+          <button class="btn-ghost" id="btn-stats" type="button">
+            <i class="bi bi-bar-chart-fill"></i>
+            Stats
+          </button>
+        </div>
+      </div>
+
+      <div class="bulk-bar" id="bulk-bar">
+        <span class="bulk-count" id="bulk-count">0 selected</span>
+        <button class="btn-ghost" id="bulk-zip-btn" type="button"><i class="bi bi-file-zip"></i> ZIP</button>
+        <button class="btn-ghost" id="bulk-copy-btn" type="button"><i class="bi bi-clipboard"></i> Copy</button>
+        <button class="btn-ghost" id="bulk-clear-btn" type="button"><i class="bi bi-x-circle"></i> Clear</button>
+      </div>
+      <div class="grid density-md" id="grid"></div>
+      <div class="load-more-indicator" id="load-more-indicator"><div class="spinner"></div><span>Loading more…</span></div>
+      <div class="scroll-sentinel" id="scroll-sentinel"></div>
+
+      <div class="pager" id="pager" hidden>
+        <button class="btn-page" id="btn-prev" type="button">
+          <i class="bi bi-chevron-left"></i>
+          Previous
+        </button>
+        <span class="pages" id="pager-label"></span>
+        <button class="btn-page" id="btn-next" type="button">
+          Next
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <section class="features" id="features">
+      <div class="features-head">
+        <h2>Why this API</h2>
+        <p>Everything you need in one endpoint</p>
+      </div>
+      <div class="features-grid">
+        <article class="feature-card">
+          <div class="f-icon"><i class="bi bi-lightning-charge-fill"></i></div>
+          <h3>Fast by default</h3>
+          <p>Responses in under 400ms on average. Server-side search and cached thumbnails.</p>
+        </article>
+        <article class="feature-card">
+          <div class="f-icon"><i class="bi bi-shield-lock-fill"></i></div>
+          <h3>No authentication</h3>
+          <p>Zero API keys, zero tokens, zero OAuth. Just hit the endpoints and receive JSON.</p>
+        </article>
+        <article class="feature-card">
+          <div class="f-icon"><i class="bi bi-images"></i></div>
+          <h3>Original quality</h3>
+          <p>Every result exposes the full-resolution original URL alongside thumbnails.</p>
+        </article>
+        <article class="feature-card">
+          <div class="f-icon"><i class="bi bi-filetype-svg"></i></div>
+          <h3>SVG collages</h3>
+          <p>One endpoint turns any search into a numbered collage. Perfect for chat bots.</p>
+        </article>
+        <article class="feature-card">
+          <div class="f-icon"><i class="bi bi-camera-video-fill"></i></div>
+          <h3>Video support</h3>
+          <p>Pinterest videos resolve to direct mp4 streams served with proper content-type.</p>
+        </article>
+        <article class="feature-card">
+          <div class="f-icon"><i class="bi bi-box-seam-fill"></i></div>
+          <h3>Deploy anywhere</h3>
+          <p>Dockerfile and vercel.json included. Runs on Render, Vercel, Railway, and self-hosted.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="faq" id="faq">
+      <div class="faq-head">
+        <h2>Frequently asked</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Is there really no API key needed?</summary>
+          <div class="faq-body">Correct. Every endpoint is public. Rate limits are fair-use only and never require an account.</div>
+        </details>
+        <details class="faq-item">
+          <summary>How many results can I request at once?</summary>
+          <div class="faq-body">Up to 200 per query via the flat <code>num</code> parameter, or up to 100 per page through <code>per_page</code> on the paginated search endpoint.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Can I deploy this on my own server?</summary>
+          <div class="faq-body">Yes. Both a Dockerfile and a vercel.json are provided. Point your environment to any Node.js host and it works.</div>
+        </details>
+        <details class="faq-item">
+          <summary>What about Pinterest videos?</summary>
+          <div class="faq-body">Pass any <code>v.pinimg.com</code> URL to <code>/api/pin/download/video</code> and you'll get an mp4 stream. The endpoint validates the host before making outbound requests.</div>
+        </details>
+        <details class="faq-item">
+          <summary>How do I get an SVG collage?</summary>
+          <div class="faq-body">Hit <code>/api/pin/collage?query=...</code> and you'll receive <code>image/svg+xml</code> with numbered thumbnails for the current page.</div>
+        </details>
+      </div>
+    </section>
+
+    <div class="cta-banner">
+      <h2>Ready to build?</h2>
+      <p>Integrate in 30 seconds. No keys. No signup. Just fetch.</p>
+      <div class="cta-actions">
+        <a class="cta-btn primary" href="#docs" data-section="docs">
+          <i class="bi bi-book"></i>
+          Read the docs
+        </a>
+        <a class="cta-btn ghost" href="https://github.com/raihan07" target="_blank" rel="noopener">
+          <i class="bi bi-github"></i>
+          Star on GitHub
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="section-docs">
+    <div id="docs">
+      <div class="docs-hero">
+        <h1>Developer <span class="hl">Documentation</span></h1>
+        <p>Everything you need to integrate. Seven endpoints. Zero auth. JSON in, JSON out.</p>
+      </div>
+
+      <div class="docs-layout">
+        <aside class="docs-sidebar">
+          <h4><i class="bi bi-list-ul"></i> On this page</h4>
+          <ul id="docs-toc">
+            <li><a href="#doc-quickstart" class="active"><i class="bi bi-rocket-takeoff"></i> Quick Start</a></li>
+            <li><a href="#doc-base"><i class="bi bi-globe"></i> Base URL</a></li>
+            <li><a href="#doc-auth"><i class="bi bi-shield-check"></i> Authentication</a></li>
+            <li><a href="#doc-endpoints"><i class="bi bi-hdd-network"></i> Endpoints</a></li>
+            <li><a href="#doc-status"><i class="bi bi-broadcast"></i> Status Codes</a></li>
+            <li><a href="#doc-errors"><i class="bi bi-exclamation-triangle"></i> Errors</a></li>
+            <li><a href="#doc-ratelimit"><i class="bi bi-speedometer2"></i> Rate Limits</a></li>
+            <li><a href="#doc-examples"><i class="bi bi-code-slash"></i> Integration</a></li>
+            <li><a href="#doc-changelog"><i class="bi bi-journal-text"></i> Changelog</a></li>
+          </ul>
+          <div class="sidebar-footer">
+            <a href="https://github.com/raihan07" target="_blank" rel="noopener">
+              <i class="bi bi-github"></i> Star on GitHub
+            </a>
+            <a href="#home" data-section="home">
+              <i class="bi bi-arrow-left"></i> Back to search
+            </a>
+          </div>
+        </aside>
+
+        <div class="docs-content">
+
+          <section class="docs-block" id="doc-quickstart">
+            <div class="block-head">
+              <div class="block-icon"><i class="bi bi-rocket-takeoff"></i></div>
+              <div>
+                <h3>Quick Start</h3>
+                <p>From zero to your first image in 30 seconds</p>
+              </div>
+            </div>
+            <div class="steps">
+              <div class="step-card">
+                <div class="step-num">01</div>
+                <h5>Pick a query</h5>
+                <p>Any keyword works — "cute cat", "cyberpunk city", whatever you can imagine.</p>
+              </div>
+              <div class="step-card">
+                <div class="step-num">02</div>
+                <h5>Call the API</h5>
+                <p>Hit <code>/api/pin/search</code> with your query. Get back a JSON list.</p>
+              </div>
+              <div class="step-card">
+                <div class="step-num">03</div>
+                <h5>Download</h5>
+                <p>Use the <code>download</code> field of any result, or pass the <code>original</code> URL to the download endpoint.</p>
+              </div>
+            </div>
+            <h4 style="margin-top:18px;"><i class="bi bi-lightning-charge-fill"></i> Simplest possible request</h4>
+            <p>Get original image URLs for a query, limited to five results:</p>
+            <div class="code-tabs">
+              <div class="tabs-head">
+                <button class="tab-btn active" data-tab="qs-curl"><i class="bi bi-terminal"></i> cURL</button>
+                <button class="tab-btn" data-tab="qs-python"><i class="bi bi-filetype-py"></i> Python</button>
+                <button class="tab-btn" data-tab="qs-js"><i class="bi bi-filetype-js"></i> JavaScript</button>
+                <button class="tab-copy" data-code="curl '/api/pin?query=cute%20cat&num=5'">
+                  <i class="bi bi-copy"></i> Copy
+                </button>
+              </div>
+              <div class="tab-panel active" id="qs-curl">
+                <pre><span class="cm"># Get 5 original image URLs</span>
+curl <span class="s">'/api/pin?query=cute%20cat&num=5'</span></pre>
+              </div>
+              <div class="tab-panel" id="qs-python">
+                <pre><span class="k">import</span> <span class="var">requests</span>
+
+r = requests.get(
+    <span class="s">"/api/pin"</span>,
+    params={<span class="s">"query"</span>: <span class="s">"cute cat"</span>, <span class="s">"num"</span>: <span class="n">5</span>}
+)
+data = r.json()
+<span class="k">for</span> url <span class="k">in</span> data[<span class="s">"results"</span>]:
+    <span class="fn">print</span>(url)</pre>
+              </div>
+              <div class="tab-panel" id="qs-js">
+                <pre><span class="k">const</span> res = <span class="k">await</span> <span class="fn">fetch</span>(
+  <span class="s">"/api/pin?query=cute%20cat&num=5"</span>
+);
+<span class="k">const</span> { results } = <span class="k">await</span> res.<span class="fn">json</span>();
+results.<span class="fn">forEach</span>(url =&gt; console.<span class="fn">log</span>(url));</pre>
+              </div>
+            </div>
+          </section>
+
+          <section class="docs-block" id="doc-base">
+            <div class="block-head">
+              <div class="block-icon"><i class="bi bi-globe"></i></div>
+              <div>
+                <h3>Base URL</h3>
+                <p>Where every endpoint lives</p>
+              </div>
+            </div>
+            <p>All endpoints are relative to the deployment origin. Replace with your own after deploying to Render, Vercel, or any other host.</p>
+            <div class="code-tabs" style="margin-top:12px;">
+              <div class="tabs-head">
+                <button class="tab-btn active"><i class="bi bi-link-45deg"></i> Base URL</button>
+                <button class="tab-copy" data-code="/">
+                  <i class="bi bi-copy"></i> Copy
+                </button>
+              </div>
+              <div class="tab-panel active">
+                <pre><span class="cm"># Production — current origin</span>
+/
+
+<span class="cm"># Local development</span>
+http://localhost:8000</pre>
+              </div>
+            </div>
+          </section>
+
+          <section class="docs-block" id="doc-auth">
+            <div class="block-head">
+              <div class="block-icon"><i class="bi bi-shield-check"></i></div>
+              <div>
+                <h3>Authentication</h3>
+                <p>Spoiler: there isn't any</p>
+              </div>
+            </div>
+            <p>No API keys. No tokens. No OAuth dance. Every endpoint is public and unauthenticated.</p>
+            <ul>
+              <li>No headers required</li>
+              <li>No query-string secrets</li>
+              <li>No sign-up, no rate-limit upgrades, no billing</li>
+              <li>Fair-use only — the upstream source may occasionally throttle</li>
+            </ul>
+          </section>
+
+          <section class="docs-block" id="doc-endpoints">
+            <div class="block-head">
+              <div class="block-icon"><i class="bi bi-hdd-network"></i></div>
+              <div>
+                <h3>Endpoints</h3>
+                <p>Seven routes. Click any to expand</p>
+              </div>
+            </div>
+
+            <div class="endpoint open" id="ep-pin">
+              <div class="ep-head" onclick="toggleEndpoint('ep-pin')">
+                <span class="method get">GET</span>
+                <code class="ep-path">/api/pin?query=cute cat&amp;num=90</code>
+                <span class="ep-toggle"><i class="bi bi-chevron-down"></i></span>
+              </div>
+              <div class="ep-body">
+                <p class="ep-desc">Main endpoint. Returns a flat list of <strong>original image URLs</strong> as <code>results</code>. Perfect for simple scripts and bots.</p>
+
+                <h4><i class="bi bi-sliders"></i> Parameters</h4>
+                <table class="param-table">
+                  <thead>
+                    <tr><th style="width:30%">Name</th><th style="width:15%">Type</th><th>Description</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><span class="p-name">query</span><span class="p-req">required</span></td>
+                      <td><span class="p-type">string</span></td>
+                      <td>Search keyword or phrase</td>
+                    </tr>
+                    <tr>
+                      <td><span class="p-name">num</span><span class="p-opt">optional</span></td>
+                      <td><span class="p-type">int</span></td>
+                      <td>Max results to return. <span class="p-default">Default: all, max: 200</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <h4><i class="bi bi-code-square"></i> Example</h4>
+                <div class="code-tabs">
+                  <div class="tabs-head">
+                    <button class="tab-btn active" data-tab="pin-curl"><i class="bi bi-terminal"></i> cURL</button>
+                    <button class="tab-btn" data-tab="pin-python"><i class="bi bi-filetype-py"></i> Python</button>
+                    <button class="tab-copy" data-code="curl '/api/pin?query=cute%20cat&num=5'">
+                      <i class="bi bi-copy"></i> Copy
+                    </button>
+                  </div>
+                  <div class="tab-panel active" id="pin-curl">
+                    <pre>curl <span class="s">'/api/pin?query=cute%20cat&num=5'</span></pre>
+                  </div>
+                  <div class="tab-panel" id="pin-python">
+                    <pre><span class="k">import</span> <span class="var">requests</span>
+r = requests.<span class="fn">get</span>(<span class="s">"/api/pin"</span>, params={<span class="s">"query"</span>: <span class="s">"cute cat"</span>, <span class="s">"num"</span>: <span class="n">5</span>})
+<span class="fn">print</span>(r.<span class="fn">json</span>()[<span class="s">"results"</span>])</pre>
+                  </div>
+                </div>
+
+                <h4><i class="bi bi-arrow-return-right"></i> Response</h4>
+                <div class="code-tabs">
+                  <div class="tabs-head">
+                    <button class="tab-btn active">200 OK</button>
+                    <button class="tab-copy" data-code='{"status":true,"total":96,"count":3,"results":["https://i.pinimg.com/originals/...jpg"]}'>
+                      <i class="bi bi-copy"></i> Copy
+                    </button>
+                  </div>
+                  <div class="tab-panel active">
+                    <pre>{
+  <span class="k">"status"</span>: <span class="n">true</span>,
+  <span class="k">"creator"</span>: <span class="s">"raihan07"</span>,
+  <span class="k">"query"</span>: <span class="s">"cute cat"</span>,
+  <span class="k">"total"</span>: <span class="n">96</span>,
+  <span class="k">"count"</span>: <span class="n">3</span>,
+  <span class="k">"results"</span>: [
+    <span class="s">"https://i.pinimg.com/originals/d5/3b/01/d53b....jpg"</span>,
+    <span class="s">"https://i.pinimg.com/originals/04/02/de/0402....jpg"</span>,
+    <span class="s">"..."</span>
+  ]
+}</pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="endpoint" id="ep-search">
+              <div class="ep-head" onclick="toggleEndpoint('ep-search')">
+                <span class="method get">GET</span>
+                <code class="ep-path">/api/pin/search?query=cute cat&amp;page=1&amp;per_page=21</code>
+                <span class="ep-toggle"><i class="bi bi-chevron-down"></i></span>
+              </div>
+              <div class="ep-body">
+                <p class="ep-desc">Paginated search with rich metadata: thumbnails, medium quality, original URLs, image numbers, and download links. This is what the web UI uses.</p>
+
+                <h4><i class="bi bi-sliders"></i> Parameters</h4>
+                <table class="param-table">
+                  <thead>
+                    <tr><th style="width:30%">Name</th><th style="width:15%">Type</th><th>Description</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><span class="p-name">query</span><span class="p-req">required</span></td>
+                      <td><span class="p-type">string</span></td>
+                      <td>Search keyword</td>
+                    </tr>
+                    <tr>
+                      <td><span class="p-name">page</span><span class="p-opt">optional</span></td>
+                      <td><span class="p-type">int</span></td>
+                      <td>Page number, 1-indexed. <span class="p-default">Default: 1</span></td>
+                    </tr>
+                    <tr>
+                      <td><span class="p-name">per_page</span><span class="p-opt">optional</span></td>
+                      <td><span class="p-type">int</span></td>
+                      <td>Results per page. <span class="p-default">Default: 21, max: 100</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <h4><i class="bi bi-braces"></i> Response shape</h4>
+                <p>Each item in <code>results[]</code> has the following fields:</p>
+                <table class="param-table">
+                  <thead>
+                    <tr><th style="width:30%">Field</th><th style="width:15%">Type</th><th>Description</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><span class="p-name">number</span></td><td><span class="p-type">int</span></td><td>Stable index of this image in the results set</td></tr>
+                    <tr><td><span class="p-name">type</span></td><td><span class="p-type">string</span></td><td><code>image</code> or <code>video</code></td></tr>
+                    <tr><td><span class="p-name">thumb</span></td><td><span class="p-type">string</span></td><td>Small thumbnail URL</td></tr>
+                    <tr><td><span class="p-name">medium</span></td><td><span class="p-type">string</span></td><td>Medium-quality preview URL</td></tr>
+                    <tr><td><span class="p-name">original</span></td><td><span class="p-type">string</span></td><td>Original full-resolution URL</td></tr>
+                    <tr><td><span class="p-name">download</span></td><td><span class="p-type">string</span></td><td>Direct download link served by this API</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="endpoint" id="ep-image">
+              <div class="ep-head" onclick="toggleEndpoint('ep-image')">
+                <span class="method get">GET</span>
+                <code class="ep-path">/api/pin/image?query=cute cat&amp;number=1</code>
+                <span class="ep-toggle"><i class="bi bi-chevron-down"></i></span>
+              </div>
+              <div class="ep-body">
+                <p class="ep-desc">Redirects (302) to the original image at position <code>number</code>. Perfect for previews and direct <code>&lt;img&gt;</code> tags.</p>
+                <h4><i class="bi bi-sliders"></i> Parameters</h4>
+                <table class="param-table">
+                  <thead><tr><th style="width:30%">Name</th><th style="width:15%">Type</th><th>Description</th></tr></thead>
+                  <tbody>
+                    <tr><td><span class="p-name">query</span><span class="p-req">required</span></td><td><span class="p-type">string</span></td><td>Search keyword</td></tr>
+                    <tr><td><span class="p-name">number</span><span class="p-req">required</span></td><td><span class="p-type">int</span></td><td>1-indexed position in the results</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="endpoint" id="ep-download">
+              <div class="ep-head" onclick="toggleEndpoint('ep-download')">
+                <span class="method get">GET</span>
+                <code class="ep-path">/api/pin/download?query=cute cat&amp;number=1</code>
+                <span class="ep-toggle"><i class="bi bi-chevron-down"></i></span>
+              </div>
+              <div class="ep-body">
+                <p class="ep-desc">Downloads the image as a file attachment. Also accepts <code>?url=https://i.pinimg.com/...</code> to fetch any pinimg URL directly, bypassing search.</p>
+                <h4><i class="bi bi-sliders"></i> Parameters</h4>
+                <table class="param-table">
+                  <thead><tr><th style="width:30%">Name</th><th style="width:15%">Type</th><th>Description</th></tr></thead>
+                  <tbody>
+                    <tr><td><span class="p-name">query</span><span class="p-opt">either</span></td><td><span class="p-type">string</span></td><td>Search keyword (used with <code>number</code>)</td></tr>
+                    <tr><td><span class="p-name">number</span><span class="p-opt">either</span></td><td><span class="p-type">int</span></td><td>Position in results (used with <code>query</code>)</td></tr>
+                    <tr><td><span class="p-name">url</span><span class="p-opt">either</span></td><td><span class="p-type">string</span></td><td>Full pinimg URL — overrides query+number</td></tr>
+                  </tbody>
+                </table>
+                <p style="margin-top:10px;"><strong>Tip:</strong> Provide either <code>query</code> + <code>number</code>, <em>or</em> <code>url</code>. Not both.</p>
+              </div>
+            </div>
+
+            <div class="endpoint" id="ep-video">
+              <div class="ep-head" onclick="toggleEndpoint('ep-video')">
+                <span class="method get">GET</span>
+                <code class="ep-path">/api/pin/download/video?url=&lt;v.pinimg.com url&gt;</code>
+                <span class="ep-toggle"><i class="bi bi-chevron-down"></i></span>
+              </div>
+              <div class="ep-body">
+                <p class="ep-desc">Streams a Pinterest video as an <code>mp4</code> attachment. Pass the full <code>v.pinimg.com</code> URL from a search result's <code>original</code> field.</p>
+                <h4><i class="bi bi-sliders"></i> Parameters</h4>
+                <table class="param-table">
+                  <thead><tr><th style="width:30%">Name</th><th style="width:15%">Type</th><th>Description</th></tr></thead>
+                  <tbody>
+                    <tr><td><span class="p-name">url</span><span class="p-req">required</span></td><td><span class="p-type">string</span></td><td>Full <code>v.pinimg.com</code> URL of the video</td></tr>
+                  </tbody>
+                </table>
+                <h4><i class="bi bi-info-circle"></i> Note</h4>
+                <p>This endpoint only accepts URLs from the <code>v.pinimg.com</code> domain. It validates the host before making any outbound request.</p>
+              </div>
+            </div>
+
+            <div class="endpoint" id="ep-collage">
+              <div class="ep-head" onclick="toggleEndpoint('ep-collage')">
+                <span class="method get">GET</span>
+                <code class="ep-path">/api/pin/collage?query=cute cat&amp;page=1</code>
+                <span class="ep-toggle"><i class="bi bi-chevron-down"></i></span>
+              </div>
+              <div class="ep-body">
+                <p class="ep-desc">Returns an SVG collage with numbered thumbnails — one canvas per page of results. Perfect for bots that need a visual summary.</p>
+                <h4><i class="bi bi-sliders"></i> Parameters</h4>
+                <table class="param-table">
+                  <thead><tr><th style="width:30%">Name</th><th style="width:15%">Type</th><th>Description</th></tr></thead>
+                  <tbody>
+                    <tr><td><span class="p-name">query</span><span class="p-req">required</span></td><td><span class="p-type">string</span></td><td>Search keyword</td></tr>
+                    <tr><td><span class="p-name">page</span><span class="p-opt">optional</span></td><td><span class="p-type">int</span></td><td>Results page to render. <span class="p-default">Default: 1</span></td></tr>
+                  </tbody>
+                </table>
+                <p style="margin-top:10px;">Content-Type: <code>image/svg+xml</code>. You can embed it directly in a browser, download it, or send it as a photo in any bot API.</p>
+              </div>
+            </div>
+
+            <div class="endpoint" id="ep-health">
+              <div class="ep-head" onclick="toggleEndpoint('ep-health')">
+                <span class="method get">GET</span>
+                <code class="ep-path">/api/health</code>
+                <span class="ep-toggle"><i class="bi bi-chevron-down"></i></span>
+              </div>
+              <div class="ep-body">
+                <p class="ep-desc">Service health check. Returns status and a list of available endpoints — useful for uptime monitors, load balancers, and CI smoke tests.</p>
+                <div class="code-tabs">
+                  <div class="tabs-head">
+                    <button class="tab-btn active">200 OK</button>
+                    <button class="tab-copy" data-code='{"status":true,"creator":"raihan07","endpoints":["/api/pin","/api/pin/search"]}'>
+                      <i class="bi bi-copy"></i> Copy
+                    </button>
+                  </div>
+                  <div class="tab-panel active">
+                    <pre>{
+  <span class="k">"status"</span>: <span class="n">true</span>,
+  <span class="k">"creator"</span>: <span class="s">"raihan07"</span>,
+  <span class="k">"endpoints"</span>: [
+    <span class="s">"/api/pin"</span>,
+    <span class="s">"/api/pin/search"</span>,
+    <span class="s">"/api/pin/image"</span>,
+    <span class="s">"/api/pin/download"</span>,
+    <span class="s">"/api/pin/collage"</span>,
+    <span class="s">"/api/pin/download/video"</span>
+  ]
+}</pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="docs-block" id="doc-status">
+            <div class="block-head">
+              <div class="block-icon"><i class="bi bi-broadcast"></i></div>
+              <div>
+                <h3>Status Codes</h3>
+                <p>What you might get back, and why</p>
+              </div>
+            </div>
+            <div class="status-grid">
+              <div class="status-card sc-2xx">
+                <div class="sc-head"><span class="sc-code">200</span><span class="sc-name">OK</span></div>
+                <p>Success. Response body contains the requested data.</p>
+              </div>
+              <div class="status-card sc-2xx">
+                <div class="sc-head"><span class="sc-code">302</span><span class="sc-name">Found</span></div>
+                <p>Redirect to the original image. Used by <code>/api/pin/image</code>.</p>
+              </div>
+              <div class="status-card sc-4xx">
+                <div class="sc-head"><span class="sc-code">400</span><span class="sc-name">Bad Request</span></div>
+                <p>Missing required parameter — usually <code>query</code> or <code>number</code>.</p>
+              </div>
+              <div class="status-card sc-4xx">
+                <div class="sc-head"><span class="sc-code">404</span><span class="sc-name">Not Found</span></div>
+                <p>Requested number is outside the results range, or the URL slug is unknown.</p>
+              </div>
+              <div class="status-card sc-4xx">
+                <div class="sc-head"><span class="sc-code">422</span><span class="sc-name">Unprocessable</span></div>
+                <p>Validation failed — e.g. a malformed <code>v.pinimg.com</code> URL.</p>
+              </div>
+              <div class="status-card sc-5xx">
+                <div class="sc-head"><span class="sc-code">500</span><span class="sc-name">Server Error</span></div>
+                <p>Something broke on our side. Retry with backoff — usually transient.</p>
+              </div>
+              <div class="status-card sc-5xx">
+                <div class="sc-head"><span class="sc-code">503</span><span class="sc-name">Unavailable</span></div>
+                <p>Upstream throttling or maintenance. Try again in a few seconds.</p>
+              </div>
+              <div class="status-card sc-5xx">
+                <div class="sc-head"><span class="sc-code">504</span><span class="sc-name">Timeout</span></div>
+                <p>Upstream took too long. Retry with a lower <code>num</code> or a simpler query.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="docs-block" id="doc-errors">
+            <div class="block-head">
+              <div class="block-icon"><i class="bi bi-exclamation-triangle"></i></div>
+              <div>
+                <h3>Errors</h3>
+                <p>Every failure returns a JSON object with an <code>error</code> field</p>
+              </div>
+            </div>
+            <div class="code-tabs">
+              <div class="tabs-head">
+                <button class="tab-btn active">Error shape</button>
+                <button class="tab-copy" data-code='{"status":false,"error":"No query provided"}'>
+                  <i class="bi bi-copy"></i> Copy
+                </button>
+              </div>
+              <div class="tab-panel active">
+                <pre>{
+  <span class="k">"status"</span>: <span class="n">false</span>,
+  <span class="k">"error"</span>: <span class="s">"No query provided"</span>
+}</pre>
+              </div>
+            </div>
+            <h4 style="margin-top:18px;"><i class="bi bi-lightbulb"></i> Handling recommendations</h4>
+            <ul>
+              <li>Always check <code>status === true</code> before reading <code>results</code></li>
+              <li>On 5xx errors, use exponential backoff: 1s → 2s → 4s → 8s</li>
+              <li>Cache successful responses — Pinterest images don't change often</li>
+              <li>Never retry a 400 or 404 — the request itself is wrong</li>
+            </ul>
+          </section>
+
+          <section class="docs-block" id="doc-ratelimit">
+            <div class="block-head">
+              <div class="block-icon"><i class="bi bi-speedometer2"></i></div>
+              <div>
+                <h3>Rate Limits</h3>
+                <p>Fair-use policy — no hard quota</p>
+              </div>
+            </div>
+            <p>There is <strong>no application-level rate limit</strong>. However, the upstream source may throttle aggressive clients, and cloud hosts have their own request ceilings.</p>
+            <h4><i class="bi bi-check-circle"></i> Recommended practice</h4>
+            <ul>
+              <li>Keep queries under <strong>10 requests per second</strong> per IP</li>
+              <li>Cache results client-side — deduplicate by image number</li>
+              <li>Prefer larger <code>per_page</code> values over many small requests</li>
+              <li>Add a descriptive <code>User-Agent</code> header for easier debugging</li>
+            </ul>
+          </section>
+
+          <section class="docs-block" id="doc-examples">
+            <div class="block-head">
+              <div class="block-icon"><i class="bi bi-code-slash"></i></div>
+              <div>
+                <h3>Integration Examples</h3>
+                <p>Real, copy-paste-ready snippets</p>
+              </div>
+            </div>
+
+            <h4><i class="bi bi-filetype-py"></i> Python — download the first result</h4>
+            <div class="code-tabs">
+              <div class="tabs-head">
+                <button class="tab-btn active">Python</button>
+                <button class="tab-copy" data-code='import requests
+
+BASE = ""
+
+def first_image(query: str) -> str:
+    r = requests.get(f"{BASE}/api/pin/search",
+                     params={"query": query, "per_page": 1})
+    r.raise_for_status()
+    return r.json()["results"][0]["original"]
+
+url = first_image("cute cat")
+print(url)'>
+                  <i class="bi bi-copy"></i> Copy
+                </button>
+              </div>
+              <div class="tab-panel active">
+                <pre><span class="k">import</span> <span class="var">requests</span>
+
+BASE = <span class="s">""</span>
+
+<span class="k">def</span> <span class="fn">first_image</span>(query):
+    r = requests.<span class="fn">get</span>(<span class="s">f"{BASE}/api/pin/search"</span>,
+                     params={<span class="s">"query"</span>: query, <span class="s">"per_page"</span>: <span class="n">1</span>})
+    r.<span class="fn">raise_for_status</span>()
+    <span class="k">return</span> r.<span class="fn">json</span>()[<span class="s">"results"</span>][<span class="n">0</span>][<span class="s">"original"</span>]
+
+<span class="fn">print</span>(<span class="fn">first_image</span>(<span class="s">"cute cat"</span>))</pre>
+              </div>
+            </div>
+
+            <h4><i class="bi bi-filetype-js"></i> JavaScript — masonry grid in 15 lines</h4>
+            <div class="code-tabs">
+              <div class="tabs-head">
+                <button class="tab-btn active">JavaScript</button>
+                <button class="tab-copy" data-code='const grid = document.querySelector("#grid");
+const res  = await fetch("/api/pin/search?query=cute%20cat&per_page=30");
+const data = await res.json();
+
+grid.innerHTML = data.results
+  .map(r => `<img src="${r.thumb}" loading="lazy" alt="${data.query}">`)
+  .join("");'>
+                  <i class="bi bi-copy"></i> Copy
+                </button>
+              </div>
+              <div class="tab-panel active">
+                <pre><span class="k">const</span> grid = document.<span class="fn">querySelector</span>(<span class="s">"#grid"</span>);
+<span class="k">const</span> res  = <span class="k">await</span> <span class="fn">fetch</span>(<span class="s">"/api/pin/search?query=cute%20cat&per_page=30"</span>);
+<span class="k">const</span> data = <span class="k">await</span> res.<span class="fn">json</span>();
+
+grid.innerHTML = data.results
+  .<span class="fn">map</span>(r =&gt; <span class="s">`&lt;img src="${r.thumb}" loading="lazy"&gt;`</span>)
+  .<span class="fn">join</span>(<span class="s">""</span>);</pre>
+              </div>
+            </div>
+
+            <h4><i class="bi bi-filetype-js"></i> Node.js — save to disk</h4>
+            <div class="code-tabs">
+              <div class="tabs-head">
+                <button class="tab-btn active">Node.js</button>
+                <button class="tab-copy" data-code='import fs from "node:fs/promises";
+import { pipeline } from "node:stream/promises";
+
+const res = await fetch(
+  "/api/pin/download?query=cute%20cat&number=1"
+);
+await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
+                  <i class="bi bi-copy"></i> Copy
+                </button>
+              </div>
+              <div class="tab-panel active">
+                <pre><span class="k">import</span> fs <span class="k">from</span> <span class="s">"node:fs/promises"</span>;
+<span class="k">import</span> { pipeline } <span class="k">from</span> <span class="s">"node:stream/promises"</span>;
+
+<span class="k">const</span> res = <span class="k">await</span> <span class="fn">fetch</span>(
+  <span class="s">"/api/pin/download?query=cute%20cat&number=1"</span>
+);
+<span class="k">await</span> <span class="fn">pipeline</span>(res.body, (<span class="k">await</span> fs.<span class="fn">open</span>(<span class="s">"cat.jpg"</span>, <span class="s">"w"</span>)).<span class="fn">createWriteStream</span>());</pre>
+              </div>
+            </div>
+          </section>
+
+          <section class="docs-block" id="doc-changelog">
+            <div class="block-head">
+              <div class="block-icon"><i class="bi bi-journal-text"></i></div>
+              <div>
+                <h3>Changelog</h3>
+                <p>What shipped, when</p>
+              </div>
+            </div>
+            <ul>
+              <li><strong>v1.3</strong> — Added <code>/api/pin/download/video</code> for Pinterest video extraction</li>
+              <li><strong>v1.2</strong> — Numbered results + <code>/api/pin/collage</code> SVG generation</li>
+              <li><strong>v1.1</strong> — Pagination via <code>page</code> and <code>per_page</code> parameters</li>
+              <li><strong>v1.0</strong> — Initial release: <code>/api/pin</code>, <code>/api/pin/image</code>, <code>/api/pin/download</code></li>
+            </ul>
+          </section>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="section-features">
+    <div class="features" style="padding-top:var(--sp-xl)">
+      <div class="features-head">
+        <h2>Feature overview</h2>
+        <p>Deep dive into what's inside</p>
+      </div>
+      <div class="features-grid">
+        <article class="feature-card">
+          <div class="f-icon"><i class="bi bi-search"></i></div>
+          <h3>Rich search</h3>
+          <p>Numbered, paginated results with thumb, medium, and original URLs. Stable numbering across pages.</p>
+        </article>
+        <article class="feature-card">
+          <div class="f-icon"><i class="bi bi-cloud-arrow-down-fill"></i></div>
+          <h3>Direct download</h3>
+          <p>Every result ships with a download link served with Content-Disposition attachment headers.</p>
+        </article>
+        <article class="feature-card">
+          <div class="f-icon"><i class="bi bi-filetype-svg"></i></div>
+          <h3>SVG collage engine</h3>
+          <p>Turn any page of results into a numbered SVG grid. Ideal for Telegram, WhatsApp, and Discord bots.</p>
+        </article>
+        <article class="feature-card">
+          <div class="f-icon"><i class="bi bi-play-btn-fill"></i></div>
+          <h3>Video streams</h3>
+          <p>Stream Pinterest videos as mp4 attachments with proper content-type and range support.</p>
+        </article>
+        <article class="feature-card">
+          <div class="f-icon"><i class="bi bi-shield-lock-fill"></i></div>
+          <h3>Host validation</h3>
+          <p>Outbound video requests validate the origin host against an allowlist to prevent SSRF.</p>
+        </article>
+        <article class="feature-card">
+          <div class="f-icon"><i class="bi bi-box-seam-fill"></i></div>
+          <h3>Multi-platform deploy</h3>
+          <p>Ships with Dockerfile, vercel.json, and render.yaml for one-command deployment.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="section-faq">
+    <div class="faq" style="padding-top:var(--sp-xl)">
+      <div class="faq-head">
+        <h2>Frequently asked</h2>
+        <p style="font-family:var(--f-mono); font-size:var(--fs-sm); text-transform:uppercase; letter-spacing:.05em; opacity:.65;">Everything you were about to ask</p>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Is there really no API key needed?</summary>
+          <div class="faq-body">Correct. Every endpoint is public. Rate limits are fair-use only and never require an account.</div>
+        </details>
+        <details class="faq-item">
+          <summary>How many results can I request at once?</summary>
+          <div class="faq-body">Up to 200 per query via the flat <code>num</code> parameter, or up to 100 per page through <code>per_page</code> on the paginated search endpoint.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Can I deploy this on my own server?</summary>
+          <div class="faq-body">Yes. Both a Dockerfile and a vercel.json are provided. Point your environment to any Node.js host and it works.</div>
+        </details>
+        <details class="faq-item">
+          <summary>What about Pinterest videos?</summary>
+          <div class="faq-body">Pass any <code>v.pinimg.com</code> URL to <code>/api/pin/download/video</code> and you'll get an mp4 stream. The endpoint validates the host before making outbound requests.</div>
+        </details>
+        <details class="faq-item">
+          <summary>How do I get an SVG collage?</summary>
+          <div class="faq-body">Hit <code>/api/pin/collage?query=...</code> and you'll receive <code>image/svg+xml</code> with numbered thumbnails for the current page.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Is this affiliated with Pinterest?</summary>
+          <div class="faq-body">No. This is an independent educational project and is not affiliated with, endorsed by, or sponsored by Pinterest, Inc.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-col">
+      <div class="footer-brand">
+        <i class="bi bi-pinterest"></i>
+        Pinterest API
+      </div>
+      <p style="font-family:var(--f-mono); font-size:var(--fs-xs); opacity:.7; line-height:1.7;">Free, public Pinterest image and video search. No keys, no quotas, no signup.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Product</h5>
+      <ul>
+        <li><a href="#home" data-section="home"><i class="bi bi-house"></i> Search</a></li>
+        <li><a href="/downloader.html"><i class="bi bi-download"></i> Downloader</a></li>
+        <li><a href="#docs" data-section="docs"><i class="bi bi-book"></i> Documentation</a></li>
+        <li><a href="#features" data-section="features"><i class="bi bi-star"></i> Features</a></li>
+        <li><a href="#faq" data-section="faq"><i class="bi bi-question-circle"></i> FAQ</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Endpoints</h5>
+      <ul>
+        <li><a href="#doc-endpoints"><i class="bi bi-link"></i> /api/pin</a></li>
+        <li><a href="#doc-endpoints"><i class="bi bi-link"></i> /api/pin/search</a></li>
+        <li><a href="#doc-endpoints"><i class="bi bi-link"></i> /api/pin/download</a></li>
+        <li><a href="#doc-endpoints"><i class="bi bi-link"></i> /api/pin/collage</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Community</h5>
+      <ul>
+        <li><a href="https://github.com/raihan07" target="_blank" rel="noopener"><i class="bi bi-github"></i> GitHub</a></li>
+        <li><a href="https://github.com/raihan07/pinterest-api" target="_blank" rel="noopener"><i class="bi bi-code-slash"></i> Source</a></li>
+        <li><a href="https://github.com/raihan07/pinterest-api/issues" target="_blank" rel="noopener"><i class="bi bi-bug"></i> Issues</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>Built by raihan07 · Educational project</span>
+    <span>Not affiliated with Pinterest, Inc.</span>
+  </div>
+</footer>
+
+<div class="modal-backdrop" id="modal-backdrop">
+  <button class="modal-nav prev" id="modal-prev" type="button" aria-label="Previous"><i class="bi bi-chevron-left"></i></button>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <span class="num-big" id="modal-num"></span>
+      <button class="modal-close" id="modal-close" type="button" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-img-wrap" id="modal-img-wrap"><div class="spinner"></div></div>
+    <div class="detail-panel" id="detail-panel"></div>
+    <div class="modal-actions">
+      <a class="btn-red" id="modal-download" href="#" download>
+        <i class="bi bi-cloud-arrow-down"></i>
+        Download
+      </a>
+      <a class="btn-ghost" id="modal-open" href="#" target="_blank" rel="noopener">
+        <i class="bi bi-box-arrow-up-right"></i>
+        Open Original
+      </a>
+      <button class="btn-ghost" id="modal-copy" type="button">
+        <i class="bi bi-link"></i>
+        Copy URL
+      </button>
+    </div>
+  </div>
+  <button class="modal-nav next" id="modal-next" type="button" aria-label="Next"><i class="bi bi-chevron-right"></i></button>
+</div>
+
+<div class="modal-backdrop" id="collage-backdrop">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <span class="num-big">Collage</span>
+      <button class="modal-close" id="collage-close" type="button" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-img-wrap">
+      <img id="collage-img" alt="Collage of results" style="display:none;" />
+      <div class="error-placeholder" id="collage-error" style="display:none;">
+        <i class="bi bi-image" style="font-size:34px; display:block; margin-bottom:10px;"></i>
+        Failed to load collage. Please try again.
+      </div>
+      <div class="spinner" id="collage-spinner"></div>
+    </div>
+    <div class="modal-actions">
+      <a class="btn-red" id="collage-download" href="#" download style="display:none;">
+        <i class="bi bi-cloud-arrow-down"></i>
+        Download Collage
+      </a>
+      <button class="btn-ghost" id="collage-retry" type="button" style="display:none;">
+        <i class="bi bi-arrow-repeat"></i>
+        Retry
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- Fav overlay -->
+<div class="fav-overlay" id="fav-overlay"></div>
+<!-- Fav panel -->
+<div class="fav-panel" id="fav-panel">
+  <div class="fav-panel-header">
+    <h3><i class="bi bi-heart-fill" style="color:var(--red);"></i> Favorites <span id="fav-count-badge" style="font-size:12px;font-weight:500;"></span></h3>
+    <div style="display:flex;gap:6px;">
+      <button class="btn-ghost" id="fav-clear-btn" style="min-height:28px;padding:4px 10px;"><i class="bi bi-trash"></i></button>
+      <button class="btn-ghost" id="fav-panel-close" style="min-height:28px;padding:4px 10px;"><i class="bi bi-x-lg"></i></button>
+    </div>
+  </div>
+  <div class="fav-panel-body">
+    <div class="fav-grid" id="fav-grid">
+      <div class="fav-empty"><i class="bi bi-heart"></i>No favorites yet</div>
+    </div>
+  </div>
+</div>
+
+<!-- Export modal -->
+<div class="modal-backdrop" id="export-backdrop">
+  <div class="modal-box" style="max-width:340px;">
+    <div class="modal-header">
+      <h3><i class="bi bi-box-arrow-up-right" style="color:var(--violet);margin-right:6px;"></i>Export Results</h3>
+      <button class="modal-close" onclick="document.getElementById('export-backdrop').classList.remove('open');document.body.style.overflow='';" type="button"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div style="padding:var(--sp-md);">
+      <button class="export-opt" id="export-json"><i class="bi bi-braces"></i><div><div class="export-opt-title">Export as JSON</div><div class="export-opt-sub">Full metadata — type, URL, thumb, ID</div></div></button>
+      <button class="export-opt" id="export-csv"><i class="bi bi-file-spreadsheet"></i><div><div class="export-opt-title">Export as CSV</div><div class="export-opt-sub">For spreadsheets and data tools</div></div></button>
+      <button class="export-opt" id="export-txt"><i class="bi bi-file-text"></i><div><div class="export-opt-title">Export as TXT</div><div class="export-opt-sub">Plain list of original image URLs</div></div></button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  const API_BASE = "";
+  let currentMode = "search";
+
+  const state = {
+    query:"", page:1, perPage:50, sort:"default", density:"md",
+    data:null, modalIndex:-1, viewOrder:[], loadStart:0,
+    section:"home", selectedItems:new Set(), bulkMode:false,
+    unlimited:false, feedMode:false, feedItems:[], feedSeen:new Set(),
+    feedTopics:[], feedTopicIdx:0, feedLoading:false, feedExhausted:false
+  };
+
+  const $ = id => document.getElementById(id);
+  const grid = $("grid"), pager = $("pager"), resultsWrap = $("results-wrap");
+
+  // ── Toast ──────────────────────────────────────────────
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c =>
+      ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]||c));
+  }
+
+  // ── Search mode ────────────────────────────────────────
+  const modePlaceholders = {
+    search:  "e.g. cute cat, anime wallpaper...",
+    board:   "https://www.pinterest.com/username/boardname/",
+    user:    "@username or username",
+    related: "Numeric Pinterest pin ID"
+  };
+  const modeIcons = {
+    search:"bi-search", board:"bi-collection", user:"bi-person", related:"bi-share"
+  };
+  document.querySelectorAll(".mode-btn").forEach(btn => {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+      this.classList.add("active");
+      currentMode = this.dataset.mode;
+      $("search-input").placeholder = modePlaceholders[currentMode];
+      const icon = document.querySelector("#searchBar .search-icon i");
+      if (icon) icon.className = "bi " + modeIcons[currentMode];
+    });
+  });
+
+  // ── Recent searches ────────────────────────────────────
+  const RECENT_KEY = "pinapi_recent";
+  const getRecent = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY)||"[]"); } catch { return []; } };
+  function addRecent(q) {
+    if (!q) return;
+    const list = getRecent().filter(x => x !== q);
+    list.unshift(q);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0,8)));
+    renderRecent();
+  }
+  function removeRecent(q) {
+    localStorage.setItem(RECENT_KEY, JSON.stringify(getRecent().filter(x => x !== q)));
+    renderRecent();
+  }
+  function renderRecent() {
+    const list = getRecent();
+    const wrap = $("recent-wrap"), container = $("recent-list");
+    if (!list.length) { wrap.classList.remove("show"); return; }
+    wrap.classList.add("show");
+    container.innerHTML = "";
+    list.forEach(q => {
+      const el = document.createElement("div");
+      el.className = "recent-chip";
+      el.innerHTML = `<span></span><span class="rm">&times;</span>`;
+      el.querySelector("span:first-child").textContent = q;
+      el.querySelector("span:first-child").onclick = ev => { ev.stopPropagation(); $("search-input").value = q; doSearch(q, 1); };
+      el.querySelector(".rm").onclick = ev => { ev.stopPropagation(); removeRecent(q); };
+      container.appendChild(el);
+    });
+  }
+  renderRecent();
+
+  // ── Search bar expand ──────────────────────────────────
+  const searchBar = $("searchBar");
+  searchBar.addEventListener("click", e => {
+    if (e.target.closest("button") || e.target.closest("input")) return;
+    searchBar.classList.add("expanded"); $("search-input").focus();
+  });
+  $("search-input").addEventListener("focus", () => searchBar.classList.add("expanded"));
+
+  // ── API Status ─────────────────────────────────────────
+  function checkApiStatus() {
+    const dot = $("status-dot"), txt = $("status-text");
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+    fetch(API_BASE + "/api/health", ctrl ? {signal:ctrl.signal} : {})
+      .then(r => { if(timer) clearTimeout(timer); return r.json(); })
+      .then(() => { dot.className = "dot online"; txt.textContent = "Online"; })
+      .catch(() => {
+        if(timer) clearTimeout(timer);
+        dot.className = "dot offline"; txt.textContent = "Offline";
+        setTimeout(checkApiStatus, 15000);
+      });
+  }
+  checkApiStatus();
+
+  // ── Per-page ───────────────────────────────────────────
+  document.querySelectorAll(".per-page-option").forEach(btn => {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll(".per-page-option").forEach(b => b.classList.remove("active"));
+      this.classList.add("active");
+      state.perPage = parseInt(this.dataset.value, 10);
+      if (state.query) doSearch(state.query, 1);
+    });
+  });
+
+  // ── Sort ───────────────────────────────────────────────
+  document.querySelectorAll(".sort-option").forEach(btn => {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll(".sort-option").forEach(b => b.classList.remove("active"));
+      this.classList.add("active");
+      state.sort = this.dataset.sort;
+      if (state.data) renderResults();
+    });
+  });
+
+  // ── Density ────────────────────────────────────────────
+  document.querySelectorAll(".density-option").forEach(btn => {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll(".density-option").forEach(b => b.classList.remove("active"));
+      this.classList.add("active");
+      state.density = this.dataset.density;
+      grid.className = "grid density-" + state.density;
+    });
+  });
+
+  // ── Trending ───────────────────────────────────────────
+  let trendingLoaded = false;
+  $("trending-toggle").addEventListener("click", () => {
+    const sec = $("trending-section");
+    sec.classList.toggle("open");
+    if (sec.classList.contains("open") && !trendingLoaded) {
+      trendingLoaded = true;
+      fetch(API_BASE + "/api/pin/trending")
+        .then(r => r.json())
+        .then(j => {
+          if (!j.status || !j.topics.length) throw new Error();
+          $("trending-grid").innerHTML = j.topics.map((t, i) =>
+            `<div class="trend-chip" data-q="${esc(t.topic)}">
+              <span class="trend-num">${i+1}</span>
+              <div><div class="trend-text">${esc(t.topic)}</div>
+              <div class="trend-cat">${esc(t.category)}</div></div>
+            </div>`
+          ).join("");
+          document.querySelectorAll(".trend-chip").forEach(chip => {
+            chip.addEventListener("click", function() {
+              const q = this.dataset.q;
+              $("search-input").value = q;
+              document.querySelector('.mode-btn[data-mode="search"]').click();
+              doSearch(q, 1);
+              $("trending-section").classList.remove("open");
+            });
+          });
+        })
+        .catch(() => {
+          $("trending-grid").innerHTML = `<div style="color:var(--muted);font-size:var(--fs-sm);padding:4px 0;font-family:var(--f-display);">Could not load trending topics.</div>`;
+        });
+    }
+  });
+
+  // ── Favorites ──────────────────────────────────────────
+  const FAV_KEY = "pinapi_favs";
+  const getFavs = () => { try { return JSON.parse(localStorage.getItem(FAV_KEY)||"{}"); } catch { return {}; } };
+  const saveFavs = f => localStorage.setItem(FAV_KEY, JSON.stringify(f));
+  function toggleFav(item) {
+    const favs = getFavs();
+    if (favs[item.id]) { delete favs[item.id]; saveFavs(favs); return false; }
+    favs[item.id] = item; saveFavs(favs); return true;
+  }
+  const isFav = id => !!getFavs()[id];
+
+  function renderFavPanel() {
+    const favs = getFavs(), keys = Object.keys(favs);
+    $("fav-count-badge").textContent = keys.length ? `(${keys.length})` : "";
+    if (!keys.length) { $("fav-grid").innerHTML = `<div class="fav-empty"><i class="bi bi-heart"></i>No favorites yet</div>`; return; }
+    $("fav-grid").innerHTML = keys.map(id => {
+      const item = favs[id];
+      return `<div class="fav-item">
+        ${item.type==="video"
+          ? `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--paper-2)"><i class="bi bi-camera-video" style="font-size:24px;color:var(--dim);"></i></div>`
+          : `<img src="${esc(item.thumb||item.original)}" loading="lazy" />`}
+        <button class="fav-rm" data-id="${esc(id)}">&times;</button>
+      </div>`;
+    }).join("");
+    document.querySelectorAll(".fav-rm").forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        const favs = getFavs(); delete favs[btn.dataset.id]; saveFavs(favs);
+        renderFavPanel();
+        document.querySelectorAll(`.card-fav[data-id="${btn.dataset.id}"]`).forEach(b => {
+          b.classList.remove("fav-active"); b.innerHTML = `<i class="bi bi-heart"></i>`;
+        });
+      });
+    });
+  }
+
+  $("fav-toggle-btn").addEventListener("click", () => {
+    $("fav-panel").classList.toggle("open");
+    $("fav-overlay").style.display = $("fav-panel").classList.contains("open") ? "block" : "none";
+    renderFavPanel();
+  });
+  $("fav-overlay").addEventListener("click", () => {
+    $("fav-panel").classList.remove("open"); $("fav-overlay").style.display = "none";
+  });
+  $("fav-panel-close").addEventListener("click", () => {
+    $("fav-panel").classList.remove("open"); $("fav-overlay").style.display = "none";
+  });
+  $("fav-clear-btn").addEventListener("click", () => { saveFavs({}); renderFavPanel(); toast("Favorites cleared"); });
+
+  // ── Bulk select ────────────────────────────────────────
+  $("bulk-mode-btn").addEventListener("click", function() {
+    state.bulkMode = !state.bulkMode;
+    state.selectedItems.clear();
+    grid.classList.toggle("bulk-mode", state.bulkMode);
+    this.classList.toggle("active", state.bulkMode);
+    $("bulk-bar").classList.toggle("show", state.bulkMode);
+    $("bulk-count").textContent = "0 selected";
+  });
+  $("bulk-clear-btn").addEventListener("click", () => {
+    state.selectedItems.clear();
+    document.querySelectorAll(".card.selected").forEach(c => {
+      c.classList.remove("selected");
+      const chk = c.querySelector(".card-check"); if (chk) chk.innerHTML = "";
+    });
+    $("bulk-count").textContent = "0 selected";
+  });
+  $("bulk-copy-btn").addEventListener("click", () => {
+    const urls = [...state.selectedItems].map(i => state.viewOrder[parseInt(i)].original);
+    navigator.clipboard.writeText(urls.join("\n")).then(() => toast(`Copied ${urls.length} URLs`));
+  });
+  $("bulk-zip-btn").addEventListener("click", () => {
+    if (!state.data || !state.selectedItems.size) return;
+    window.location.href = API_BASE + "/api/pin/bulk?query=" + encodeURIComponent(state.data.query) + "&num=" + state.selectedItems.size;
+    toast("Preparing ZIP…");
+  });
+
+  // ── Export ─────────────────────────────────────────────
+  $("btn-export").addEventListener("click", () => {
+    if (!state.data) return;
+    $("export-backdrop").classList.add("open"); document.body.style.overflow = "hidden";
+  });
+  $("export-backdrop").addEventListener("click", e => {
+    if (e.target === $("export-backdrop")) { $("export-backdrop").classList.remove("open"); document.body.style.overflow = ""; }
+  });
+  function dlFile(content, name, type) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([content], {type})); a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  }
+  $("export-json").addEventListener("click", () => {
+    if (!state.data) return;
+    dlFile(JSON.stringify(state.data, null, 2), `pinterest_${state.data.query.replace(/\s+/g,"_")}.json`, "application/json");
+    $("export-backdrop").classList.remove("open"); document.body.style.overflow = "";
+  });
+  $("export-csv").addEventListener("click", () => {
+    if (!state.data) return;
+    const rows = ["number,type,original,thumb"];
+    state.data.results.forEach(r => rows.push([r.number,r.type,r.original,r.thumb||""].join(",")));
+    dlFile(rows.join("\n"), `pinterest_${state.data.query.replace(/\s+/g,"_")}.csv`, "text/csv");
+    $("export-backdrop").classList.remove("open"); document.body.style.overflow = "";
+  });
+  $("export-txt").addEventListener("click", () => {
+    if (!state.data) return;
+    dlFile(state.data.results.map(r => r.original).join("\n"),
+      `pinterest_${state.data.query.replace(/\s+/g,"_")}.txt`, "text/plain");
+    $("export-backdrop").classList.remove("open"); document.body.style.overflow = "";
+  });
+
+  // ── Skeletons ──────────────────────────────────────────
+  function showSkeletons() {
+    const patterns = ["","sk-tall","sk-short"];
+    grid.innerHTML = Array.from({length:Math.min(state.perPage,21)}, (_,i) =>
+      `<div class="skeleton ${patterns[i%3]}"><div class="skeleton-inner"></div></div>`).join("");
+    pager.hidden = true; resultsWrap.hidden = false;
+  }
+
+  // ── Main search ────────────────────────────────────────
+  function doSearch(query, page) {
+    state.feedMode = false;
+    state.query = query; state.page = page; state.loadStart = performance.now();
+    const activeBtn = document.querySelector(".per-page-option.active");
+    if (activeBtn) state.perPage = parseInt(activeBtn.dataset.value, 10);
+    addRecent(query); showSkeletons(); $("search-btn").disabled = true;
+    $("scroll-sentinel").dataset.exhausted = "";
+
+    const cap = state.unlimited ? 20000 : (state.perPage * 5);
+    let url;
+    if (currentMode === "board")
+      url = API_BASE + "/api/pin/board?url=" + encodeURIComponent(query) + "&num=" + cap;
+    else if (currentMode === "user")
+      url = API_BASE + "/api/pin/user?username=" + encodeURIComponent(query.replace(/^@/,"")) + "&num=" + cap;
+    else if (currentMode === "related")
+      url = API_BASE + "/api/pin/related?id=" + encodeURIComponent(query) + "&num=" + (state.perPage * 2);
+    else {
+      url = API_BASE + "/api/pin/search?query=" + encodeURIComponent(query) + "&page=" + page + "&per_page=" + state.perPage;
+      if (state.unlimited) url += "&unlimited=true&locales=3";
+    }
+
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 35000) : null;
+
+    fetch(url, ctrl ? {signal:ctrl.signal} : {})
+      .then(r => { if(timer) clearTimeout(timer); return r.json().then(j => ({ok:r.ok,json:j})); })
+      .then(res => {
+        $("search-btn").disabled = false;
+        if (!res.ok || !res.json.status) {
+          grid.innerHTML = `<div class="error-state" style="column-span:all;">
+            <div class="icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+            <h3>Search failed</h3><p>${esc(res.json.error||"Unknown error")}</p>
+            <button class="retry-btn" onclick="document.getElementById('search-btn').click()">
+              <i class="bi bi-arrow-repeat"></i> Retry
+            </button></div>`;
+          $("results-meta").innerHTML = ""; return;
+        }
+        if (currentMode !== "search") {
+          const items = res.json.results || [];
+          state.data = {
+            query, total:items.length, page:1,
+            total_pages: Math.max(1, Math.ceil(items.length/state.perPage)),
+            per_page:state.perPage, results:items.slice(0, state.perPage)
+          };
+        } else { state.data = res.json; }
+        renderResults(); checkApiStatus();
+      })
+      .catch(err => {
+        if(timer) clearTimeout(timer);
+        $("search-btn").disabled = false;
+        $("results-meta").innerHTML = "";
+        const isTimeout = err && err.name === "AbortError";
+        grid.innerHTML = `<div class="error-state" style="column-span:all;">
+          <div class="icon"><i class="bi bi-wifi-off"></i></div>
+          <h3>No connection</h3>
+          <p>${isTimeout ? "Server is waking up — please retry in a moment." : "Could not reach the API. Check your network and try again."}</p>
+          <button class="retry-btn" onclick="document.getElementById('search-btn').click()">
+            <i class="bi bi-arrow-repeat"></i> Retry
+          </button></div>`;
+        checkApiStatus();
+      });
+  }
+
+  // ── Render results ─────────────────────────────────────
+  function renderResults() {
+    const d = state.data;
+    const elapsed = Math.max(1, Math.round(performance.now() - state.loadStart));
+    $("results-meta").innerHTML =
+      `<strong>${d.total} results</strong>` +
+      `<span class="stat"><i class="bi bi-search"></i> ${esc(d.query)}</span>` +
+      `<span class="stat"><i class="bi bi-files"></i> page ${d.page} / ${d.total_pages}</span>` +
+      `<span class="stat"><i class="bi bi-lightning-charge-fill"></i> ${elapsed} ms</span>` +
+      (d.partial ? `<span class="stat" style="color:var(--red);border-color:var(--red);"><i class="bi bi-exclamation-triangle-fill"></i> partial — server ran out of time, retry for more</span>` : "");
+    $("btn-raw-json").href = API_BASE + "/api/pin?query=" + encodeURIComponent(d.query) + "&num=" + d.total;
+
+    let items = [...d.results];
+    if (state.sort === "asc") items.sort((a,b) => a.number - b.number);
+    else if (state.sort === "desc") items.sort((a,b) => b.number - a.number);
+
+    grid.innerHTML = items.map((item, i) => {
+      const isVideo = item.type === "video";
+      const hasThumb = isVideo && item.thumb && !/\.mp4$/i.test(item.thumb);
+      const src = isVideo ? null : (item.medium || item.thumb || item.original);
+      const favActive = isFav(item.id) ? " fav-active" : "";
+      const favIcon = isFav(item.id) ? "bi-heart-fill" : "bi-heart";
+      const descSnippet = item.description ? esc(item.description.slice(0,90)) : "";
+      const savesVal = item.saves != null ? item.saves : null;
+      return `<figure class="card" data-index="${i}" style="animation-delay:${i*15}ms; --has-desc:${descSnippet?1:0};">
+        <span class="num-badge">#${item.number}</span>
+        <button class="card-fav${favActive}" data-id="${esc(item.id)}" data-idx="${i}" type="button">
+          <i class="bi ${favIcon}"></i>
+        </button>
+        <div class="card-check"><i class="bi bi-check2"></i></div>
+        ${isVideo ? `<span class="video-badge"><i class="bi bi-play-circle-fill"></i></span>` : ""}
+        ${isVideo
+          ? (hasThumb ? `<img loading="lazy" src="${esc(item.thumb)}" alt="" />` : `<div class="video-placeholder"><i class="bi bi-film"></i></div>`)
+          : `<img loading="lazy" src="${esc(src)}" alt=""
+               onerror="this.onerror=null;if(this.src!=='${esc(item.original)}')this.src='${esc(item.original)}';" />`}
+        ${savesVal ? `<span class="card-saves"><i class="bi bi-bookmark-fill"></i> ${savesVal > 999 ? (savesVal/1000).toFixed(1)+"k" : savesVal}</span>` : ""}
+        ${descSnippet ? `<div class="card-desc-overlay"><div class="card-desc-text">${descSnippet}</div></div>` : ""}
+        <div class="card-overlay">
+          <button class="icon-btn" data-act="copy" type="button" title="Copy URL"><i class="bi bi-link-45deg"></i></button>
+          <button class="icon-btn" data-act="download" type="button" title="Download"><i class="bi bi-cloud-arrow-down"></i></button>
+        </div>
+      </figure>`;
+    }).join("");
+
+    state.viewOrder = items;
+    pager.hidden = d.total_pages <= 1;
+    $("pager-label").textContent = `Page ${d.page} / ${d.total_pages}`;
+    $("btn-prev").disabled = d.page <= 1;
+    $("btn-next").disabled = d.page >= d.total_pages;
+    resultsWrap.hidden = false;
+    resultsWrap.scrollIntoView({behavior:"smooth", block:"start"});
+
+    document.querySelectorAll(".card-fav").forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        const item = state.viewOrder[parseInt(btn.dataset.idx)];
+        const added = toggleFav(item);
+        btn.classList.toggle("fav-active", added);
+        btn.innerHTML = added ? `<i class="bi bi-heart-fill"></i>` : `<i class="bi bi-heart"></i>`;
+        toast(added ? "Saved to favorites" : "Removed from favorites");
+      });
+    });
+  }
+
+  // ── Grid click ─────────────────────────────────────────
+  grid.addEventListener("click", e => {
+    const card = e.target.closest(".card");
+    if (!card) return;
+    const index = parseInt(card.dataset.index, 10);
+    const item = state.viewOrder[index];
+    if (!item) return;
+    const btn = e.target.closest("[data-act]");
+    if (btn) {
+      e.stopPropagation();
+      if (btn.dataset.act === "copy")
+        navigator.clipboard.writeText(item.original).then(() => toast(`URL copied #${item.number}`));
+      else { window.location.href = API_BASE + item.download; toast(`Downloading #${item.number}…`); }
+      return;
+    }
+    if (e.target.closest(".card-fav")) return;
+    if (state.bulkMode) {
+      const k = String(index), chk = card.querySelector(".card-check");
+      if (state.selectedItems.has(k)) {
+        state.selectedItems.delete(k); card.classList.remove("selected"); if(chk) chk.innerHTML="";
+      } else {
+        state.selectedItems.add(k); card.classList.add("selected"); if(chk) chk.innerHTML=`<i class="bi bi-check2"></i>`;
+      }
+      $("bulk-count").textContent = state.selectedItems.size + " selected";
+      return;
+    }
+    openModal(index);
+  });
+
+  // ── Modal ──────────────────────────────────────────────
+  function renderDetailPanel(item, extra) {
+    const panel = $("detail-panel");
+    const desc = extra?.description || item.description;
+    const pinner = extra?.pinner || item.pinner;
+    const board = extra?.board || item.board;
+    const saves = extra?.saves ?? item.saves;
+    const link = extra?.link || item.link;
+    const domain = extra?.domain || item.domain;
+    const comments = extra?.comments || [];
+
+    if (!desc && !pinner && !board && saves == null && !comments.length) {
+      panel.classList.remove("show");
+      panel.innerHTML = "";
+      return;
+    }
+    panel.classList.add("show");
+    panel.innerHTML = `
+      ${desc ? `<div class="detail-desc">${esc(desc)}</div>` : ""}
+      <div class="detail-row">
+        ${pinner ? `<div class="detail-pinner">${pinner.avatar ? `<img src="${esc(pinner.avatar)}" alt="" />` : ""}<span>@${esc(pinner.username || "unknown")}</span></div>` : ""}
+        ${saves != null ? `<span class="detail-stat"><i class="bi bi-bookmark-fill"></i> ${saves} saves</span>` : ""}
+        ${domain ? `<span class="detail-stat"><i class="bi bi-link-45deg"></i> ${esc(domain)}</span>` : ""}
+      </div>
+      ${board ? `<div class="detail-board"><i class="bi bi-kanban-fill"></i> ${esc(board.name || "Board")}</div>` : ""}
+      ${comments.length ? `<div class="detail-comments">${comments.slice(0,3).map(c => `<div class="comment-row"><b>@${esc(c.commenter?.username||"user")}</b> ${esc((c.text||"").slice(0,100))}</div>`).join("")}</div>` : ""}
+    `;
+  }
+
+  function openModal(index) {
+    state.modalIndex = index;
+    const item = state.viewOrder[index];
+    const isVideo = item.type === "video";
+    $("modal-num").innerHTML = `${isVideo?"Video":"Image"} #${item.number} <span class="muted">— ${esc(state.data.query)}</span>`;
+    $("modal-img-wrap").innerHTML = `<div class="spinner"></div>`;
+    if (isVideo) {
+      const vid = document.createElement("video");
+      vid.controls = true; vid.autoplay = true; vid.loop = true;
+      const src = item.original;
+      if ((src.endsWith(".m3u8")||src.includes(".m3u8?")) && typeof Hls!=="undefined" && Hls.isSupported()) {
+        const hls = new Hls(); hls.loadSource(src); hls.attachMedia(vid); vid._hls = hls;
+      } else { vid.src = src; }
+      $("modal-img-wrap").innerHTML = "";
+      $("modal-img-wrap").appendChild(vid);
+    } else {
+      const img = new Image();
+      img.onload = () => { $("modal-img-wrap").innerHTML=""; $("modal-img-wrap").appendChild(img); };
+      img.onerror = () => { img.onerror=null; img.src=item.original; };
+      img.src = item.medium || item.original;
+    }
+    $("modal-download").href = API_BASE + item.download;
+    $("modal-open").href = item.original;
+    $("modal-backdrop").classList.add("open");
+    document.body.style.overflow = "hidden";
+
+    renderDetailPanel(item, null);
+    if (item.id && /^\d+$/.test(String(item.id))) {
+      Promise.all([
+        fetch(API_BASE + "/api/pin/detail?id=" + item.id).then(r => r.ok ? r.json() : null).catch(() => null),
+        fetch(API_BASE + "/api/pin/comments?id=" + item.id + "&num=3").then(r => r.ok ? r.json() : null).catch(() => null),
+      ]).then(([detailRes, commentsRes]) => {
+        if (state.modalIndex !== index) return;
+        const merged = { ...(detailRes?.pin || {}), comments: commentsRes?.comments || [] };
+        renderDetailPanel(item, merged);
+      });
+    }
+  }
+  function closeModal() {
+    const vid = $("modal-img-wrap").querySelector("video");
+    if (vid) { vid.pause(); if(vid._hls){vid._hls.destroy();vid._hls=null;} vid.src=""; }
+    $("modal-backdrop").classList.remove("open");
+    document.body.style.overflow = "";
+  }
+  const modalStep = d => {
+    const next = state.modalIndex + d;
+    if (next >= 0 && next < state.viewOrder.length) openModal(next);
+  };
+
+  $("modal-close").addEventListener("click", closeModal);
+  $("modal-prev").addEventListener("click", () => modalStep(-1));
+  $("modal-next").addEventListener("click", () => modalStep(1));
+  $("modal-backdrop").addEventListener("click", e => { if(e.target===$("modal-backdrop")) closeModal(); });
+  $("modal-copy").addEventListener("click", () => {
+    navigator.clipboard.writeText(state.viewOrder[state.modalIndex].original).then(() => toast("URL copied"));
+  });
+
+  // ── Keyboard ───────────────────────────────────────────
+  document.addEventListener("keydown", e => {
+    if ($("modal-backdrop").classList.contains("open")) {
+      if (e.key==="Escape") closeModal();
+      if (e.key==="ArrowLeft") modalStep(-1);
+      if (e.key==="ArrowRight") modalStep(1);
+      return;
+    }
+    if (e.key==="/" && e.target.tagName!=="INPUT") {
+      e.preventDefault(); $("search-input").focus(); searchBar.classList.add("expanded");
+    }
+  });
+
+  // ── Collage ────────────────────────────────────────────
+  $("btn-collage").addEventListener("click", () => {
+    if (!state.data) return;
+    const url = API_BASE + "/api/pin/collage?query=" + encodeURIComponent(state.data.query) + "&page=" + state.data.page;
+    const img=$("collage-img"),err=$("collage-error"),spin=$("collage-spinner"),dl=$("collage-download"),retry=$("collage-retry");
+    img.style.display="none"; err.style.display="none"; dl.style.display="none"; retry.style.display="none"; spin.style.display="block";
+    img.onload = () => { spin.style.display="none"; img.style.display="block"; dl.style.display="inline-flex"; dl.href=url; };
+    img.onerror = () => { spin.style.display="none"; err.style.display="block"; retry.style.display="inline-flex"; retry.onclick=()=>{closeCollage();setTimeout(()=>$("btn-collage").click(),300);}; };
+    img.src = url;
+    $("collage-backdrop").classList.add("open"); document.body.style.overflow="hidden";
+  });
+  function closeCollage() { $("collage-backdrop").classList.remove("open"); document.body.style.overflow=""; }
+  $("collage-close").addEventListener("click", closeCollage);
+  $("collage-backdrop").addEventListener("click", e => { if(e.target===$("collage-backdrop")) closeCollage(); });
+
+  // ── Copy all ───────────────────────────────────────────
+  $("btn-copy-all").addEventListener("click", () => {
+    if (!state.data) return;
+    fetch(API_BASE + "/api/pin?query=" + encodeURIComponent(state.data.query))
+      .then(r => r.json())
+      .then(j => navigator.clipboard.writeText(j.results.join("\n")))
+      .then(() => toast(`Copied ${state.data.total} links`))
+      .catch(() => toast("Could not copy links"));
+  });
+
+  // ── Pager ──────────────────────────────────────────────
+  $("btn-prev").addEventListener("click", () => { if(state.page>1) doSearch(state.query, state.page-1); });
+  $("btn-next").addEventListener("click", () => doSearch(state.query, state.page+1));
+
+  // ── Search btn ─────────────────────────────────────────
+  $("search-btn").addEventListener("click", e => {
+    e.preventDefault();
+    const q = $("search-input").value.trim();
+    if (!q) { toast("Type a search query first"); return; }
+    const active = document.querySelector(".per-page-option.active");
+    if (active) state.perPage = parseInt(active.dataset.value, 10);
+    doSearch(q, 1);
+  });
+  $("search-input").addEventListener("keypress", e => { if(e.key==="Enter"){e.preventDefault();$("search-btn").click();} });
+
+  // ── Suggestion chips ────────────────────────────────────
+  $("suggestions").addEventListener("click", e => {
+    const chip = e.target.closest(".chip");
+    if (!chip) return;
+    $("search-input").value = chip.textContent.trim();
+    doSearch(chip.textContent.trim(), 1);
+  });
+
+  // ── Nav ────────────────────────────────────────────────
+  const homeSection = $("section-home"), docsSection = $("section-docs");
+  document.querySelectorAll("[data-section]").forEach(link => {
+    link.addEventListener("click", e => {
+      e.preventDefault();
+      document.querySelectorAll("[data-section]").forEach(l => l.classList.remove("active"));
+      link.classList.add("active");
+      const sec = link.dataset.section;
+      homeSection.classList.toggle("active", sec==="home");
+      docsSection.classList.toggle("active", sec==="docs");
+    });
+  });
+
+  // ── Docs tabs & copy ───────────────────────────────────
+  window.toggleEndpoint = id => { const el=$(id); if(el) el.classList.toggle("open"); };
+  document.querySelectorAll(".code-tabs").forEach(box => {
+    const btns = box.querySelectorAll(".tab-btn[data-tab]");
+    btns.forEach(btn => btn.addEventListener("click", function() {
+      btns.forEach(b => b.classList.remove("active")); this.classList.add("active");
+      box.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      const panel = box.querySelector("#" + this.dataset.tab); if(panel) panel.classList.add("active");
+    }));
+  });
+  document.querySelectorAll(".tab-copy").forEach(btn => {
+    btn.addEventListener("click", function() {
+      const code = this.dataset.code || (this.closest(".code-tabs").querySelector("pre")||{}).innerText||"";
+      navigator.clipboard.writeText(code).then(() => {
+        this.innerHTML=`<i class="bi bi-check2"></i> Copied`; this.classList.add("copied");
+        setTimeout(()=>{this.innerHTML=`<i class="bi bi-clipboard"></i> Copy`;this.classList.remove("copied");},1800);
+      });
+    });
+  });
+  const tocLinks = document.querySelectorAll("#docs-toc a");
+  const sections = [...tocLinks].map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  if (sections.length && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          tocLinks.forEach(a => a.classList.remove("active"));
+          const active = document.querySelector(`#docs-toc a[href="#${entry.target.id}"]`);
+          if (active) active.classList.add("active");
+        }
+      });
+    }, { rootMargin:"-100px 0px -70% 0px", threshold:0 });
+    sections.forEach(s => io.observe(s));
+  }
+
+
+  $("unlimited-toggle").addEventListener("click", function() {
+    state.unlimited = !state.unlimited;
+    this.classList.toggle("active", state.unlimited);
+    toast(state.unlimited ? "Unlimited mode on — pulls every page Pinterest has" : "Unlimited mode off");
+    if (state.query) doSearch(state.query, 1);
+  });
+
+  $("btn-rss").addEventListener("click", function(e) {
+    if (!state.data) { e.preventDefault(); toast("Search something first"); return; }
+    this.href = API_BASE + "/api/pin/rss?query=" + encodeURIComponent(state.data.query) + "&num=" + Math.min(state.data.total, 200);
+  });
+
+  $("btn-stats").addEventListener("click", () => {
+    if (!state.data) { toast("Search something first"); return; }
+    fetch(API_BASE + "/api/pin/stats?query=" + encodeURIComponent(state.data.query))
+      .then(r => r.json())
+      .then(s => {
+        if (!s.status) throw new Error(s.error);
+        const colorsHtml = s.top_dominant_colors.map(c =>
+          `<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;margin-right:8px;">
+             <span style="width:10px;height:10px;border-radius:2px;background:${esc(c.color)};display:inline-block;border:1px solid var(--border);"></span>${c.count}
+           </span>`).join("");
+        const domainsHtml = s.top_linked_domains.slice(0,5).map(d => `<div style="font-size:12px;color:var(--muted);">${esc(d.domain)} — ${d.count}</div>`).join("");
+        alert(
+          `Stats for "${state.data.query}"\n\n` +
+          `Sample size: ${s.sample_size}\n` +
+          `Images: ${s.image_count} | Videos: ${s.video_count} (${(s.video_ratio*100).toFixed(1)}%)\n` +
+          `Avg saves/pin: ${s.avg_saves_per_pin}\n` +
+          `Top domains: ${s.top_linked_domains.slice(0,3).map(d=>d.domain).join(", ") || "n/a"}`
+        );
+      })
+      .catch(() => toast("Could not load stats"));
+  });
+
+  function feedTopicPool() {
+    return [
+      "aesthetic wallpaper","nature photography","minimalist interior","street fashion",
+      "digital art","food photography","travel destinations","home decor ideas",
+      "abstract art","anime art","cozy bedroom","luxury cars"
+    ];
+  }
+
+  function renderFeedGrid(append) {
+    const html = state.feedItems.map((item, i) => {
+      const isVideo = item.type === "video";
+      const hasThumb = isVideo && item.thumb && !/\.mp4$/i.test(item.thumb);
+      const src = isVideo ? null : (item.medium || item.thumb || item.original);
+      const favActive = isFav(item.id) ? " fav-active" : "";
+      const favIcon = isFav(item.id) ? "bi-heart-fill" : "bi-heart";
+      const descSnippet = item.description ? esc(item.description.slice(0,90)) : "";
+      const savesVal = item.saves != null ? item.saves : null;
+      return `<figure class="card" data-index="${i}" style="--has-desc:${descSnippet?1:0};">
+        <button class="card-fav${favActive}" data-id="${esc(item.id)}" data-idx="${i}" type="button"><i class="bi ${favIcon}"></i></button>
+        ${isVideo ? `<span class="video-badge"><i class="bi bi-play-circle-fill"></i></span>` : ""}
+        ${isVideo
+          ? (hasThumb ? `<img loading="lazy" src="${esc(item.thumb)}" alt="" />` : `<div class="video-placeholder"><i class="bi bi-film"></i></div>`)
+          : `<img loading="lazy" src="${esc(src)}" alt="" onerror="this.onerror=null;if(this.src!=='${esc(item.original)}')this.src='${esc(item.original)}';" />`}
+        ${savesVal ? `<span class="card-saves"><i class="bi bi-bookmark-fill"></i> ${savesVal > 999 ? (savesVal/1000).toFixed(1)+"k" : savesVal}</span>` : ""}
+        ${descSnippet ? `<div class="card-desc-overlay"><div class="card-desc-text">${descSnippet}</div></div>` : ""}
+        <div class="card-overlay">
+          <button class="icon-btn" data-act="copy" type="button" title="Copy URL"><i class="bi bi-link-45deg"></i></button>
+          <button class="icon-btn" data-act="download" type="button" title="Download"><i class="bi bi-cloud-arrow-down"></i></button>
+        </div>
+      </figure>`;
+    }).join("");
+    grid.innerHTML = html;
+    state.viewOrder = state.feedItems;
+    document.querySelectorAll(".card-fav").forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        const item = state.viewOrder[parseInt(btn.dataset.idx)];
+        const added = toggleFav(item);
+        btn.classList.toggle("fav-active", added);
+        btn.innerHTML = added ? `<i class="bi bi-heart-fill"></i>` : `<i class="bi bi-heart"></i>`;
+        toast(added ? "Saved to favorites" : "Removed from favorites");
+      });
+    });
+  }
+
+  async function loadFeedBatch() {
+    if (state.feedLoading || state.feedExhausted) return;
+    state.feedLoading = true;
+    $("load-more-indicator").classList.add("show");
+
+    const pool = state.feedTopics.length ? state.feedTopics : feedTopicPool();
+    if (!state.feedTopics.length) state.feedTopics = pool;
+    const topic = pool[state.feedTopicIdx % pool.length];
+    state.feedTopicIdx++;
+
+    try {
+      const r = await fetch(API_BASE + "/api/pin/search?query=" + encodeURIComponent(topic) + "&per_page=24&page=1");
+      const j = await r.json();
+      if (j.status && j.results?.length) {
+        let added = 0;
+        for (const item of j.results) {
+          if (!state.feedSeen.has(item.id)) {
+            state.feedSeen.add(item.id);
+            state.feedItems.push(item);
+            added++;
+          }
+        }
+        if (added > 0) renderFeedGrid(true);
+        if (state.feedTopicIdx > pool.length * 3) state.feedExhausted = true;
+      }
+    } catch {}
+
+    state.feedLoading = false;
+    $("load-more-indicator").classList.remove("show");
+  }
+
+  async function startAutoFeed() {
+    if (state.data) return;
+    state.feedMode = true;
+    resultsWrap.hidden = false;
+    $("results-meta").innerHTML = `<strong><i class="bi bi-stars"></i> For you</strong><span class="stat">Auto-curated, like your Pinterest home feed</span>`;
+    $("pager").hidden = true;
+    showSkeletons();
+    await loadFeedBatch();
+    await loadFeedBatch();
+  }
+
+  const scrollObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      if (state.feedMode && !state.data) {
+        loadFeedBatch();
+      } else if (state.data && state.unlimited && !state.feedMode) {
+        if (state.page < state.data.total_pages && !state.feedLoading) {
+          state.feedLoading = true;
+          const nextPage = state.page + 1;
+          fetch(API_BASE + "/api/pin/search?query=" + encodeURIComponent(state.query) + "&page=" + nextPage + "&per_page=" + state.perPage + "&unlimited=true")
+            .then(r => r.json())
+            .then(j => {
+              if (j.status && j.results?.length) {
+                state.page = nextPage;
+                state.data.page = nextPage;
+                state.viewOrder = state.viewOrder.concat(j.results.map((item, i) => item));
+                const startIdx = state.viewOrder.length - j.results.length;
+                const html = j.results.map((item, i) => cardHtml(item, startIdx + i)).join("");
+                grid.insertAdjacentHTML("beforeend", html);
+                wireCardFavButtons();
+              }
+              state.feedLoading = false;
+            })
+            .catch(() => { state.feedLoading = false; });
+        }
+      }
+    });
+  }, { rootMargin: "600px" });
+  scrollObserver.observe($("scroll-sentinel"));
+
+  function cardHtml(item, i) {
+    const isVideo = item.type === "video";
+    const hasThumb = isVideo && item.thumb && !/\.mp4$/i.test(item.thumb);
+    const src = isVideo ? null : (item.medium || item.thumb || item.original);
+    const favActive = isFav(item.id) ? " fav-active" : "";
+    const favIcon = isFav(item.id) ? "bi-heart-fill" : "bi-heart";
+    return `<figure class="card" data-index="${i}">
+      <span class="num-badge">#${item.number}</span>
+      <button class="card-fav${favActive}" data-id="${esc(item.id)}" data-idx="${i}" type="button"><i class="bi ${favIcon}"></i></button>
+      ${isVideo ? `<span class="video-badge"><i class="bi bi-play-circle-fill"></i></span>` : ""}
+      ${isVideo
+        ? (hasThumb ? `<img loading="lazy" src="${esc(item.thumb)}" alt="" />` : `<div class="video-placeholder"><i class="bi bi-film"></i></div>`)
+        : `<img loading="lazy" src="${esc(src)}" alt="" onerror="this.onerror=null;if(this.src!=='${esc(item.original)}')this.src='${esc(item.original)}';" />`}
+      <div class="card-overlay">
+        <button class="icon-btn" data-act="copy" type="button" title="Copy URL"><i class="bi bi-link-45deg"></i></button>
+        <button class="icon-btn" data-act="download" type="button" title="Download"><i class="bi bi-cloud-arrow-down"></i></button>
+      </div>
+    </figure>`;
+  }
+  function wireCardFavButtons() {
+    document.querySelectorAll(".card-fav").forEach(btn => {
+      if (btn._wired) return;
+      btn._wired = true;
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        const item = state.viewOrder[parseInt(btn.dataset.idx)];
+        const added = toggleFav(item);
+        btn.classList.toggle("fav-active", added);
+        btn.innerHTML = added ? `<i class="bi bi-heart-fill"></i>` : `<i class="bi bi-heart"></i>`;
+        toast(added ? "Saved to favorites" : "Removed from favorites");
+      });
+    });
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    if (!state.data) startAutoFeed();
+  });
+
+})();
+</script>
+
+
+</body>
+</html>

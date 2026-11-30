@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: pinterest-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: ENABLE_RATE_LIMIT
+        value: "false"
+      - key: RATE_LIMIT_PER_MIN
+        value: "60"
+      - key: REDIS_URL
+        sync: false
+      - key: PROXY_LIST
+        sync: false

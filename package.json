@@ -1,0 +1,23 @@
+{
+  "name": "pinterest-api",
+  "version": "5.0.0",
+  "description": "Pinterest API \u2014 merged PinterestAPI v4 + Pinterest-Scraper + PinterestDownloader: unlimited search, boards, users, detail, comments, related, stats, RSS, webhooks, downloader page, CSV export, SSE jobs. No API key.",
+  "main": "server.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node --test test/pinterest.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "compression": "^1.7.4",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "undici": "^6.19.8",
+    "ioredis": "^5.4.1",
+    "sharp": "^0.33.5"
+  }
+}
