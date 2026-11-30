@@ -142,3 +142,11 @@ public/
 test/pinterest.test.js    live tests (node:test, 14 tests)
 render.yaml  Dockerfile  vercel.json  api/
 ```
+
+## 8. v5.1.0 → v5.2.0 (2026-11-30 evening)
+
+**v5.1.0 — soft UI:** neo-brutalist cream/yellow theme replaced with Sfile-style soft UI + real Pinterest colors (`#E60023` red, white bg, `#EFEFEF` search pill, `#111` ink, DM Sans). Floating glass header bar (fixed pill, blur 18px) + floating action bar at the bottom (Home / Search / Random / Downloader / Top). Footer was still black — fixed to light in v5.2.0.
+
+**v5.2.0 — downloader merged into the main UI:** the separate `/downloader.html` page is deleted. Nav **Downloader**, the footer link and the FAB now open a Downloader section in the same page and theme: paste pin URL / pin.it / bare id / board / profile / keyword → `POST /api/resolve` → grid with per-pin Download (`/api/download`) + Open pin, title captions, video badges, Load more via resolve bookmark, example chips for search/board/profile. Also fixed the broken Features/FAQ nav (the old switch only toggled Home/Docs, so Features/FAQ showed a blank page — now generic). Verified: `npm test` 14/14, Playwright desktop+mobile — nav downloader, resolve "cats" 25 cards, card download 200 (video/mp4, 579,617 B), board + profile chips 25 cards each, FAB downloader, Features/FAQ nav, 0 page errors.
+
+**Render "NO CONNECTION" fix (https://pinterestapiii.onrender.com):** diagnosed live — the service is healthy and fast when warm (home 200 in 1.4s, search 50 results in ~1s). The error only happens on a **cold start**: Render's free tier sleeps when idle and takes 30–60s+ to wake, while the UI aborted every search after 35s. Fix: search/resolve now wait **120s** and **auto-retry once** with a "Server is waking up — retrying automatically" state instead of the error page. The status pill already re-checks `/api/health` every 15s until it shows Online.
