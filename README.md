@@ -1,12 +1,20 @@
 <div align="center">
 
-<img src="public/preview/preview.png" alt="Pinterest API Preview" width="100%" style="border-radius:12px;" />
+<img src="public/preview/preview.png" alt="Pinterest API — home" width="100%" style="border-radius:12px;" />
+
+| Search (desktop) | Downloader (desktop) |
+| --- | --- |
+| <img src="public/preview/search.png" alt="Search results" width="100%" style="border-radius:12px;" /> | <img src="public/preview/downloader.png" alt="Downloader section" width="100%" style="border-radius:12px;" /> |
+
+| Mobile home | Mobile search |
+| --- | --- |
+| <img src="public/preview/mobile-hero.png" alt="Mobile home" width="100%" style="border-radius:12px;" /> | <img src="public/preview/mobile-search.png" alt="Mobile search" width="100%" style="border-radius:12px;" /> |
 
 <br /><br />
 
-# Pinterest API v5.2
+# Pinterest API v5.2.1
 
-**Unlimited Pinterest search + a full downloader — merged from PinterestAPI v4, Pinterest-Scraper and PinterestDownloader. Boards, users, pin detail, comments, related, live stats, RSS, webhooks, CSV export, SSE job events, and a separate Downloader page. No API key.**
+**Unlimited Pinterest search + a full downloader — merged from PinterestAPI v4, Pinterest-Scraper and PinterestDownloader. Boards, users, pin detail, comments, related, live stats, RSS, webhooks, CSV export, SSE job events, and the Downloader merged into the main UI. No API key.**
 
 [![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org)
 [![Express](https://img.shields.io/badge/Express-4.x-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com)
@@ -30,6 +38,12 @@
 </div>
 
 ---
+
+## 🆕 What's New in v5.2.1 — real screenshots in the README + proxy crash fix
+
+- **README now shows real screenshots** — the old `preview.png` (old UI) is gone. New shots taken live from the running v5.2 UI: home hero, desktop search (real cat pins), merged Downloader section, mobile home + mobile search — all in `public/preview/`.
+- **Fixed a server crash in the image proxy** — when Pinterest dropped an upstream socket mid-stream, `Readable.fromWeb(...).pipe(res)` threw an uncaught error and killed the whole Node process (the server died mid-screenshot run). All 4 stream sites in `src/app.js` now destroy the response on stream error instead of crashing.
+- No API changes. Verified: `npm test` 14/14, Playwright desktop+mobile, 0 page errors.
 
 ## 🆕 What's New in v5.2 — downloader merged into the main UI + Render cold-start fix
 
@@ -384,7 +398,12 @@ pinterest-api/
     ├── index.html            web UI — auto-feed, infinite scroll, unlimited toggle
     ├── 404.html
     ├── 500.html
-    └── preview/preview.png
+    └── preview/               README screenshots (real UI, live)
+        ├── preview.png         home hero (also the og:image)
+        ├── search.png          desktop search
+        ├── downloader.png      merged Downloader section
+        ├── mobile-hero.png     mobile home
+        └── mobile-search.png   mobile search
 ```
 
 ---

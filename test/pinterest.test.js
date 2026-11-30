@@ -60,7 +60,7 @@ test("health reports v5.0.0 and the merged endpoints", async () => {
   const { res, json } = await getJson("/api/health");
   assert.equal(res.status, 200);
   assert.equal(json.status, "healthy");
-  assert.equal(json.version, "5.2.0");
+  assert.equal(json.version, "5.2.1");
   for (const ep of ["/api/resolve", "/api/download", "/api/pin/export/csv", "/api/pin/job/events"]) {
     assert.ok(json.endpoints && json.endpoints[ep], `missing endpoint ${ep}`);
   }

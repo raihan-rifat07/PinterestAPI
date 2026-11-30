@@ -169,7 +169,7 @@ app.get(["/api", "/api/health"], (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   res.json({
     status: "healthy",
-    version: "5.2.0",
+    version: "5.2.1",
     creator: CREATOR,
     message: "All systems operational",
     features: {
@@ -638,7 +638,7 @@ app.get("/api/pin/proxy", async (req, res) => {
     res.setHeader("Access-Control-Allow-Origin", "*");
     res.setHeader("Cache-Control", "public, max-age=2592000");
     if (cl) res.setHeader("Content-Length", cl);
-    Readable.fromWeb(upstream.body).pipe(res);
+    Readable.fromWeb(upstream.body).on("error", () => { try { res.destroy(); } catch {} }).pipe(res);
   } catch {
     res.status(502).json({ status: false, creator: CREATOR, error: "Proxy request failed." });
   }
@@ -672,7 +672,7 @@ app.get("/api/pin/download", async (req, res) => {
     if (cl) res.setHeader("Content-Length", cl);
     res.setHeader("Cache-Control", "public, max-age=2592000");
     res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-    Readable.fromWeb(upstream.body).pipe(res);
+    Readable.fromWeb(upstream.body).on("error", () => { try { res.destroy(); } catch {} }).pipe(res);
   } catch {
     res.status(502).json({ status: false, creator: CREATOR, error: "Image download failed." });
   }
@@ -692,7 +692,7 @@ app.get("/api/pin/download/video", async (req, res) => {
     const cl = upstream.headers.get("content-length");
     if (cl) res.setHeader("Content-Length", cl);
     res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-    Readable.fromWeb(upstream.body).pipe(res);
+    Readable.fromWeb(upstream.body).on("error", () => { try { res.destroy(); } catch {} }).pipe(res);
   } catch {
     res.status(502).json({ status: false, creator: CREATOR, error: "Video download failed." });
   }
@@ -843,7 +843,7 @@ app.get("/api/download", async (req, res) => {
   const cl = upstream.headers.get("content-length");
   if (cl) res.setHeader("Content-Length", cl);
   res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-  Readable.fromWeb(upstream.body).pipe(res);
+  Readable.fromWeb(upstream.body).on("error", () => { try { res.destroy(); } catch {} }).pipe(res);
 });
 
 function uint32LE(n) { const b = Buffer.allocUnsafe(4); b.writeUInt32LE(n); return b; }

@@ -1,6 +1,6 @@
 {
   "name": "pinterest-api",
-  "version": "5.2.0",
+  "version": "5.2.1",
   "description": "Pinterest API \u2014 merged PinterestAPI v4 + Pinterest-Scraper + PinterestDownloader: unlimited search, boards, users, detail, comments, related, stats, RSS, webhooks, downloader page, CSV export, SSE jobs. No API key.",
   "main": "server.js",
   "license": "MIT",
