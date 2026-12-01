@@ -26,6 +26,8 @@
 <link rel="canonical" href="https://raihan07-pinterestapi.vercel.app/" />
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+<link rel="stylesheet" href="/vendor/sileo-toast.css" />
+<link rel="stylesheet" href="/vendor/gooey-search-tabs.css" />
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.7/dist/hls.min.js" defer></script>
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23E60023'/%3E%3Cpath d='M8 0a8 8 0 0 0-2.915 15.452c-.07-.633-.134-1.606.027-2.297.146-.625.938-3.977.938-3.977s-.239-.479-.239-1.187c0-1.113.645-1.943 1.448-1.943.682 0 1.012.512 1.012 1.127 0 .686-.437 1.712-.663 2.663-.188.796.4 1.446 1.185 1.446 1.422 0 2.515-1.5 2.515-3.664 0-1.915-1.377-3.254-3.342-3.254-2.276 0-3.612 1.707-3.612 3.471 0 .688.265 1.425.595 1.826a.24.24 0 0 1 .056.23c-.061.252-.196.796-.222.907-.035.146-.116.177-.268.107-1-.465-1.624-1.926-1.624-3.1 0-2.523 1.834-4.84 5.286-4.84 2.775 0 4.932 1.977 4.932 4.62 0 2.757-1.739 4.976-4.151 4.976-.811 0-1.573-.421-1.834-.919l-.498 1.902c-.181.695-.669 1.566-.995 2.097A8 8 0 1 0 8 0' fill='%23FFFFFF'/%3E%3C/svg%3E" />
@@ -2395,6 +2397,32 @@ footer { border-top:1px solid #EFEFEF; background:#F7F6F5; color:#111; }
   .dl-bar button { padding:10px 16px; }
 }
 
+/* ── Gooey search tabs (Pinterest theme) ─────────────── */
+/* Vars must sit on the wrapper itself — it declares its own defaults,
+   which beat values inherited from #gooey-search. */
+#gooey-search {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  font-family: var(--f-display);
+}
+#gooey-search .gooey-search-tabs-wrapper {
+  --gst-bg: #FFFFFF;
+  --gst-text: #111111;
+  --gst-input-text: #111111;
+  --gst-placeholder: #767676;
+  --gst-shadow: 0 8px 28px rgba(17,17,17,.14);
+  --gst-hover: #F7F6F5;
+  --gst-focus-ring: rgba(230,0,35,.35);
+  --gst-tab-indicator-bg: #E60023;
+  --gst-tab-active-text: #FFFFFF;
+  --gst-bridge-bg: #FFFFFF;
+}
+#gooey-search .gooey-search-tabs-tab { color: #767676; }
+#gooey-search .gooey-search-tabs-tab[aria-selected="true"] { color: #FFFFFF; }
+
 </style>
 </head>
 <body>
@@ -2437,27 +2465,8 @@ footer { border-top:1px solid #EFEFEF; background:#F7F6F5; color:#111; }
         <div class="hero-stat"><span class="num">SVG</span><span class="lbl">Collages</span></div>
       </div>
 
-      <div class="mode-selector">
-        <button class="mode-btn active" data-mode="search"><i class="bi bi-search"></i> Keyword</button>
-        <button class="mode-btn" data-mode="board"><i class="bi bi-collection"></i> Board URL</button>
-        <button class="mode-btn" data-mode="user"><i class="bi bi-person"></i> Username</button>
-        <button class="mode-btn" data-mode="related"><i class="bi bi-share"></i> Related</button>
-      </div>
       <div class="search-wrapper">
-        <div class="search-bar" id="searchBar">
-          <div class="collapsed-content">
-            <i class="bi bi-search"></i>
-            <span>Search Pinterest</span>
-          </div>
-          <div class="expanded-content">
-            <span class="search-icon"><i class="bi bi-search"></i></span>
-            <input type="text" id="search-input" placeholder="e.g. cute cat, anime wallpaper..." autocomplete="off" />
-            <button type="submit" id="search-btn">
-              <i class="bi bi-arrow-right"></i>
-              Search
-            </button>
-          </div>
-        </div>
+        <div id="gooey-search"></div>
 
         <div class="recent-wrap" id="recent-wrap">
           <span class="recent-label"><i class="bi bi-clock-history"></i> Recent</span>
@@ -3485,6 +3494,8 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
   </div>
 </div>
 
+<script src="/vendor/sileo-toast.js"></script>
+<script src="/vendor/gooey-search-tabs.js"></script>
 <script>
 (function() {
   "use strict";
@@ -3503,10 +3514,22 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
   const $ = id => document.getElementById(id);
   const grid = $("grid"), pager = $("pager"), resultsWrap = $("results-wrap");
 
-  // ── Toast ──────────────────────────────────────────────
-  function toast(msg) {
+  // ── Toast (sileo) ──────────────────────────────────────
+  // Every toast gets a unique id — sileo defaults all ids to
+  // 'sileo-default', which would update/replace instead of stacking.
+  let __toastSeq = 0;
+  const __toastId = () => "toast-" + (++__toastSeq) + "-" + Date.now();
+  function toast(msg) { sileoToast("success", msg); }
+  function toastInfo(msg) { sileoToast("info", msg); }
+  function toastError(msg, desc) { sileoToast("error", msg, desc); }
+  function sileoToast(type, title, description) {
+    if (window.sileo) {
+      const fn = sileo[type] || sileo.success;
+      fn.call(sileo, { title, description, id: __toastId(), duration: 4000 });
+      return;
+    }
     const t = $("toast");
-    t.textContent = msg; t.classList.add("show");
+    t.textContent = title; t.classList.add("show");
     clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 2600);
   }
   function esc(s) {
@@ -3521,19 +3544,51 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     user:    "@username or username",
     related: "Numeric Pinterest pin ID"
   };
-  const modeIcons = {
-    search:"bi-search", board:"bi-collection", user:"bi-person", related:"bi-share"
-  };
-  document.querySelectorAll(".mode-btn").forEach(btn => {
-    btn.addEventListener("click", function() {
-      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
-      this.classList.add("active");
-      currentMode = this.dataset.mode;
-      $("search-input").placeholder = modePlaceholders[currentMode];
-      const icon = document.querySelector("#searchBar .search-icon i");
-      if (icon) icon.className = "bi " + modeIcons[currentMode];
+  function setMode(mode, fromGooey) {
+    if (!modePlaceholders[mode]) mode = "search";
+    currentMode = mode;
+    const input = gooeySearchInput();
+    if (input) input.placeholder = modePlaceholders[mode];
+    if (!fromGooey && window.__gooeySearch) window.__gooeySearch.setActiveTab(mode);
+  }
+
+  // ── Gooey search tabs ──────────────────────────────────
+  // Tabs = the real search scopes; onSearch fires the real search.
+  const gooeySearchInput = () => document.querySelector("#gooey-search input");
+  function focusGooeySearch() {
+    if (window.__gooeySearch) window.__gooeySearch.expand();
+    const input = gooeySearchInput();
+    if (input) input.focus();
+  }
+  function setGooeyValue(q) {
+    if (window.__gooeySearch) window.__gooeySearch.setValue(q);
+  }
+  if (window.GooeySearchTabs) {
+    // Sileo: fixed light theme so the pill is the same on every machine.
+    if (window.sileo) sileo.init({ position: "top-right", theme: "light" });
+    window.__gooeySearch = GooeySearchTabs.mount("#gooey-search", {
+      tabs: [
+        { label: "Keyword", value: "search" },
+        { label: "Board", value: "board" },
+        { label: "Profile", value: "user" },
+        { label: "Related", value: "related" },
+      ],
+      placeholder: modePlaceholders.search,
+      preset: "smooth",
+      gooey: true,
+      gooeyIntensity: 0.5,
+      theme: "light",
+      searchPosition: "left",
+      onSearch: value => {
+        const q = (value || "").trim();
+        if (!q) { toast("Type a search query first"); return; }
+        doSearch(q, 1);
+      },
+      onTabChange: value => setMode(value, true),
     });
-  });
+  }
+  // Retry from the inline error-state buttons (no #search-btn any more).
+  window.__pinRetry = () => { if (state.query) doSearch(state.query, state.page); };
 
   // ── Recent searches ────────────────────────────────────
   const RECENT_KEY = "pinapi_recent";
@@ -3560,20 +3615,15 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       el.className = "recent-chip";
       el.innerHTML = `<span></span><span class="rm">&times;</span>`;
       el.querySelector("span:first-child").textContent = q;
-      el.querySelector("span:first-child").onclick = ev => { ev.stopPropagation(); $("search-input").value = q; doSearch(q, 1); };
+      el.querySelector("span:first-child").onclick = ev => { ev.stopPropagation(); setGooeyValue(q); doSearch(q, 1); };
       el.querySelector(".rm").onclick = ev => { ev.stopPropagation(); removeRecent(q); };
       container.appendChild(el);
     });
   }
   renderRecent();
 
-  // ── Search bar expand ──────────────────────────────────
-  const searchBar = $("searchBar");
-  searchBar.addEventListener("click", e => {
-    if (e.target.closest("button") || e.target.closest("input")) return;
-    searchBar.classList.add("expanded"); $("search-input").focus();
-  });
-  $("search-input").addEventListener("focus", () => searchBar.classList.add("expanded"));
+  // ── Search bar focus (gooey bar owns its input) ────────
+  // (expand/focus is handled by GooeySearchTabs; "/" focuses it — see below)
 
   // ── API Status ─────────────────────────────────────────
   function checkApiStatus() {
@@ -3642,8 +3692,8 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
           document.querySelectorAll(".trend-chip").forEach(chip => {
             chip.addEventListener("click", function() {
               const q = this.dataset.q;
-              $("search-input").value = q;
-              document.querySelector('.mode-btn[data-mode="search"]').click();
+              setGooeyValue(q);
+              setMode("search");
               doSearch(q, 1);
               $("trending-section").classList.remove("open");
             });
@@ -3777,8 +3827,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     state.query = query; state.page = page; state.loadStart = performance.now();
     const activeBtn = document.querySelector(".per-page-option.active");
     if (activeBtn) state.perPage = parseInt(activeBtn.dataset.value, 10);
-    addRecent(query); showSkeletons(); $("search-btn").disabled = true;
-    $("scroll-sentinel").dataset.exhausted = "";
+    addRecent(query); showSkeletons(); $("scroll-sentinel").dataset.exhausted = "";
 
     const cap = state.unlimited ? 20000 : (state.perPage * 5);
     let url;
@@ -3799,12 +3848,12 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     fetch(url, ctrl ? {signal:ctrl.signal} : {})
       .then(r => { if(timer) clearTimeout(timer); return r.json().then(j => ({ok:r.ok,json:j})); })
       .then(res => {
-        $("search-btn").disabled = false;
         if (!res.ok || !res.json.status) {
+          toastError("Search failed", res.json.error || "Unknown error");
           grid.innerHTML = `<div class="error-state" style="column-span:all;">
             <div class="icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
             <h3>Search failed</h3><p>${esc(res.json.error||"Unknown error")}</p>
-            <button class="retry-btn" onclick="document.getElementById('search-btn').click()">
+            <button class="retry-btn" onclick="window.__pinRetry()">
               <i class="bi bi-arrow-repeat"></i> Retry
             </button></div>`;
           $("results-meta").innerHTML = ""; return;
@@ -3821,21 +3870,22 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       })
       .catch(err => {
         if(timer) clearTimeout(timer);
-        $("search-btn").disabled = false;
         const isTimeout = err && err.name === "AbortError";
         const isNet = err instanceof TypeError;
         if ((isTimeout || isNet) && !_retried) {
+          toastInfo("Server is waking up…", "Retrying automatically");
           $("results-meta").innerHTML = `<strong><i class="bi bi-cloud-arrow-down"></i> Server is waking up…</strong><span class="stat">Retrying automatically</span>`;
           grid.innerHTML = `<div class="empty-state" style="column-span:all;"><div class="icon"><i class="bi bi-cloud-arrow-down"></i></div><h3>Server is waking up…</h3><p>Render sleeps when idle — retrying automatically.</p></div>`;
           setTimeout(() => doSearch(query, page, true), 3000);
           return;
         }
+        toastError("No connection", isTimeout ? "Server is waking up — please retry in a moment." : "Could not reach the API. Check your network and try again.");
         $("results-meta").innerHTML = "";
         grid.innerHTML = `<div class="error-state" style="column-span:all;">
           <div class="icon"><i class="bi bi-wifi-off"></i></div>
           <h3>No connection</h3>
           <p>${isTimeout ? "Server is waking up — please retry in a moment." : "Could not reach the API. Check your network and try again."}</p>
-          <button class="retry-btn" onclick="document.getElementById('search-btn').click()">
+          <button class="retry-btn" onclick="window.__pinRetry()">
             <i class="bi bi-arrow-repeat"></i> Retry
           </button></div>`;
         checkApiStatus();
@@ -3918,7 +3968,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       e.stopPropagation();
       if (btn.dataset.act === "copy")
         navigator.clipboard.writeText(item.original).then(() => toast(`URL copied #${item.number}`));
-      else { window.location.href = API_BASE + item.download; toast(`Downloading #${item.number}…`); }
+      else { window.location.href = API_BASE + item.download; toastInfo(`Download started #${item.number}`); }
       return;
     }
     if (e.target.closest(".card-fav")) return;
@@ -4014,6 +4064,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
   };
 
   $("modal-close").addEventListener("click", closeModal);
+  $("modal-download").addEventListener("click", () => toastInfo("Download started")); // sileo
   $("modal-prev").addEventListener("click", () => modalStep(-1));
   $("modal-next").addEventListener("click", () => modalStep(1));
   $("modal-backdrop").addEventListener("click", e => { if(e.target===$("modal-backdrop")) closeModal(); });
@@ -4030,7 +4081,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       return;
     }
     if (e.key==="/" && e.target.tagName!=="INPUT") {
-      e.preventDefault(); $("search-input").focus(); searchBar.classList.add("expanded");
+      e.preventDefault(); focusGooeySearch();
     }
   });
 
@@ -4063,22 +4114,14 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
   $("btn-prev").addEventListener("click", () => { if(state.page>1) doSearch(state.query, state.page-1); });
   $("btn-next").addEventListener("click", () => doSearch(state.query, state.page+1));
 
-  // ── Search btn ─────────────────────────────────────────
-  $("search-btn").addEventListener("click", e => {
-    e.preventDefault();
-    const q = $("search-input").value.trim();
-    if (!q) { toast("Type a search query first"); return; }
-    const active = document.querySelector(".per-page-option.active");
-    if (active) state.perPage = parseInt(active.dataset.value, 10);
-    doSearch(q, 1);
-  });
-  $("search-input").addEventListener("keypress", e => { if(e.key==="Enter"){e.preventDefault();$("search-btn").click();} });
+  // ── Search submit (gooey bar's onSearch fires doSearch) ───
+  // (old #search-btn / #search-input handlers removed with the old bar)
 
   // ── Suggestion chips ────────────────────────────────────
   $("suggestions").addEventListener("click", e => {
     const chip = e.target.closest(".chip");
     if (!chip) return;
-    $("search-input").value = chip.textContent.trim();
+    setGooeyValue(chip.textContent.trim());
     doSearch(chip.textContent.trim(), 1);
   });
 
@@ -4136,6 +4179,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       const j = await res.json();
       if (!res.ok || !j.ok) throw new Error(j.error || ("Resolve failed (" + res.status + ")"));
       dlShowStatus("");
+      if (!bookmark) toast(`Resolved ${j.pins.length} pin${j.pins.length === 1 ? "" : "s"}`);
       dlState.bookmark = j.bookmark || null;
       const meta = $("dl-meta");
       meta.hidden = false;
@@ -4147,12 +4191,14 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       const isTimeout = err && err.name === "AbortError";
       const isNet = err instanceof TypeError;
       if ((isTimeout || isNet) && !_retried) {
+        toastInfo("Server is waking up…", "Retrying automatically");
         dlShowStatus(`<div class="empty-state" style="column-span:all;"><div class="icon"><i class="bi bi-cloud-arrow-down"></i></div><h3>Server is waking up…</h3><p>Render sleeps when idle — retrying automatically.</p></div>`);
         dlState.busy = false; btn.disabled = false;
         setTimeout(() => dlResolve(input, bookmark, true), 3000);
         return;
       }
       dlShowStatus(`<div class="error-state" style="column-span:all;"><div class="icon"><i class="bi bi-exclamation-triangle-fill"></i></div><h3>Could not resolve that</h3><p>${esc(err.message || "Unknown error")}</p></div>`);
+      toastError("Could not resolve that", err.message || "Unknown error");
     } finally {
       dlState.busy = false; btn.disabled = false;
     }
@@ -4165,6 +4211,11 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     dlResolve(v, null);
   });
   $("dl-more-btn").addEventListener("click", () => { if (dlState.bookmark) dlResolve(dlState.input, dlState.bookmark); });
+  // Downloader card download links → sileo "download started" toast.
+  dlGrid.addEventListener("click", e => {
+    const a = e.target.closest("a.icon-btn[href*='/api/download']");
+    if (a) toastInfo("Download started");
+  });
   document.querySelectorAll("#dl-examples .chip").forEach(chip => {
     chip.addEventListener("click", () => {
       const v = chip.dataset.dl;
@@ -4227,20 +4278,12 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       .then(r => r.json())
       .then(s => {
         if (!s.status) throw new Error(s.error);
-        const colorsHtml = s.top_dominant_colors.map(c =>
-          `<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;margin-right:8px;">
-             <span style="width:10px;height:10px;border-radius:2px;background:${esc(c.color)};display:inline-block;border:1px solid var(--border);"></span>${c.count}
-           </span>`).join("");
-        const domainsHtml = s.top_linked_domains.slice(0,5).map(d => `<div style="font-size:12px;color:var(--muted);">${esc(d.domain)} — ${d.count}</div>`).join("");
-        alert(
-          `Stats for "${state.data.query}"\n\n` +
-          `Sample size: ${s.sample_size}\n` +
-          `Images: ${s.image_count} | Videos: ${s.video_count} (${(s.video_ratio*100).toFixed(1)}%)\n` +
-          `Avg saves/pin: ${s.avg_saves_per_pin}\n` +
-          `Top domains: ${s.top_linked_domains.slice(0,3).map(d=>d.domain).join(", ") || "n/a"}`
+        toastInfo(
+          `Stats for "${state.data.query}"`,
+          `Sample ${s.sample_size} · Images ${s.image_count} · Videos ${s.video_count} (${(s.video_ratio*100).toFixed(1)}%) · Avg saves/pin ${s.avg_saves_per_pin}`
         );
       })
-      .catch(() => toast("Could not load stats"));
+      .catch(() => toastError("Could not load stats"));
   });
 
   function feedTopicPool() {
@@ -4417,8 +4460,10 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
   document.getElementById('fab-home').addEventListener('click', function(){ showHome(); window.scrollTo({top:0,behavior:'smooth'}); });
   document.getElementById('fab-search').addEventListener('click', function(){
     showHome();
-    var bar = document.getElementById('searchBar'), input = document.getElementById('search-input');
-    if (bar) { bar.classList.add('expanded'); bar.scrollIntoView({behavior:'smooth', block:'center'}); }
+    var input = document.querySelector('#gooey-search input');
+    var bar = document.getElementById('gooey-search');
+    if (bar) { bar.scrollIntoView({behavior:'smooth', block:'center'}); }
+    if (window.__gooeySearch) window.__gooeySearch.expand();
     if (input) { setTimeout(function(){ input.focus({preventScroll:true}); }, 350); }
   });
   document.getElementById('fab-random').addEventListener('click', function(){
