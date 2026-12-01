@@ -1,22 +1,34 @@
-# Pinterest API
-
-**An unlimited Pinterest search engine and media downloader — all in one.**
-
-A powerful, self-hostable Pinterest search and download platform built with Node.js and Express. Combines PinterestAPI v4, Pinterest-Scraper, and PinterestDownloader into one unified application.
-
-Search public Pins, explore boards and profiles, retrieve metadata, download images and videos, export results, generate RSS feeds, and run large background jobs — without requiring a Pinterest API key.
-
 <p align="center">
-  <img src="public/preview/preview.png" alt="Pinterest API Homepage" width="100%">
+  <img src="docs/banner.png" alt="Pinterest API — unlimited Pinterest search, boards, users and downloads" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://github.com/raihan-rifat07/PinterestAPI">Repository</a> ·
+  <img src="https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js&logoColor=white" alt="Node.js 18+">
+  <img src="https://img.shields.io/badge/Express-4.21-000000?logo=express&logoColor=white" alt="Express">
+  <img src="https://img.shields.io/badge/Version-5.2.1-E60023" alt="Version 5.2.1">
+  <img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License">
+  <img src="https://img.shields.io/badge/No_API_Key-Required-E60023" alt="No API key required">
+  <img src="https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white" alt="Docker ready">
+</p>
+
+<p align="center">
+  <strong>An unlimited Pinterest search engine and media downloader — all in one.</strong><br>
+  Search public Pins, explore boards and profiles, retrieve metadata, download images and videos, export results, generate RSS feeds, and run large background jobs — without requiring a Pinterest API key.
+</p>
+
+<p align="center">
+  <a href="#api-reference">API Docs</a> ·
+  <a href="#quick-start">Self-host</a> ·
+  <a href="#visual-showcase">Showcase</a> ·
   <a href="#features">Features</a> ·
-  <a href="#quick-start">Quick Start</a> ·
-  <a href="#api-reference">API Reference</a> ·
   <a href="#deployment">Deployment</a>
 </p>
+
+<p align="center">
+  <img src="public/preview/preview.png" alt="Pinterest API homepage — search the web interface" width="100%">
+</p>
+
+> **Live demo:** not linked here — the Render service was returning HTTP 503 when last checked (2026-12-01), so no live URL is claimed. Run it locally or deploy your own instance with the steps in [Deployment](#deployment).
 
 ---
 
@@ -24,8 +36,9 @@ Search public Pins, explore boards and profiles, retrieve metadata, download ima
 
 - [Overview](#overview)
 - [What's New](#whats-new)
+- [Changelog](#changelog)
 - [Features](#features)
-- [Screenshots](#screenshots)
+- [Visual Showcase](#visual-showcase)
 - [Quick Start](#quick-start)
 - [Environment Variables](#environment-variables)
 - [API Reference](#api-reference)
@@ -47,6 +60,7 @@ Search public Pins, explore boards and profiles, retrieve metadata, download ima
 - [Deployment](#deployment)
 - [Project Structure](#project-structure)
 - [Limitations](#limitations)
+- [Roadmap](#roadmap)
 - [Contributing](#contributing)
 - [License](#license)
 
@@ -85,6 +99,8 @@ The result is a single Node.js application with a web interface and a collection
 ---
 
 ## What's New
+
+<a id="changelog"></a>
 
 ### v5.2.1 — Stability and Documentation
 
@@ -132,71 +148,65 @@ Additional improvements included:
 
 ### Search Engine
 
-- Search by keyword.
-- Search using board URLs.
-- Search using usernames.
-- Retrieve related Pins.
-- Search image and video content.
-- Support pagination and large result collections.
-- Optional multi-locale result merging.
+| Capability | Detail |
+|---|---|
+| Keyword search | Search by keyword, with pagination and large result collections |
+| Board / profile search | Search using board URLs and usernames |
+| Related Pins | Retrieve Pins related to a given Pin |
+| Media types | Search image and video content |
+| Multi-locale merge | Optionally merge results across up to 4 Pinterest locales |
+| Unlimited mode | `unlimited=true` paginates until Pinterest's bookmark is exhausted |
 
 ### Rich Pin Metadata
 
-Search results can include:
-
-- Pin ID
-- Title and description
-- Image URLs
-- Pin type
-- Dominant color
-- Save count
-- Comment count
-- Creator information
-- Board information
-- Linked domain
-- Shopping-related fields
+| Field | Included |
+|---|---|
+| Identity | Pin ID, title, description, Pin type |
+| Media | Image URLs, dominant color |
+| Engagement | Save count, comment count |
+| Context | Creator information, board information, linked domain |
+| Commerce | Shopping-related fields where Pinterest provides them |
 
 ### Media Downloader
 
-- Download individual images.
-- Download video content.
-- Resolve Pinterest URLs automatically.
-- Support short `pin.it` links.
-- Download results from board and profile URLs.
-- Search and download using plain keywords.
-- Download multiple images as a ZIP archive.
+| Capability | Detail |
+|---|---|
+| Single media | Download individual images and videos |
+| URL resolution | Resolve Pin URLs, `pin.it` short links, bare Pin IDs, board and profile URLs, plain search terms |
+| Search download | Download results from a search, board, or profile |
+| Bulk ZIP | Download multiple images as one ZIP archive |
+| Video | Dedicated video download flow via the Downloader interface |
 
 ### Data and Automation
 
-- CSV export.
-- RSS 2.0 feed generation.
-- Background search jobs.
-- Webhook callbacks.
-- Server-Sent Events progress.
-- NDJSON result streaming.
-- Batch queries.
-- Live search statistics.
+| Capability | Detail |
+|---|---|
+| CSV export | Export search results as CSV |
+| RSS 2.0 | Generate an RSS feed from any search query |
+| Background jobs | Long searches as jobs, with webhook callbacks |
+| Progress | Server-Sent Events job progress, NDJSON result streaming |
+| Batch | Multiple queries in a single request |
+| Statistics | Live search statistics (image/video ratio, colors, domains, saves) |
 
 ### Infrastructure
 
-- In-memory caching.
-- Optional Redis caching.
-- Optional proxy rotation.
-- Optional API-key rate limiting.
-- Image proxy support.
-- Perceptual duplicate detection.
-- Health endpoint.
-- Prometheus-style metrics endpoint.
+| Capability | Detail |
+|---|---|
+| Caching | In-memory cache, optional Redis cache |
+| Proxies | Optional outgoing proxy rotation |
+| Rate limiting | Optional API-key rate limiting |
+| Media proxy | Image proxy for Pinterest image/video hosts |
+| Deduplication | Perceptual duplicate detection (optional, via `sharp` + perceptual hash) |
+| Observability | Health endpoint (`/api/health`) and Prometheus-style `/metrics` |
 
----
+## Visual Showcase
 
-## Screenshots
+Real screenshots of the current interface — no mockups.
+
 
 ### Desktop
 
-| Homepage | Search Results |
-|---|---|
-| ![Homepage](public/preview/preview.png) | ![Search](public/preview/search.png) |
+![Search results](public/preview/search.png)
 
 ### Downloader
 
@@ -305,6 +315,65 @@ http://localhost:3000
 ```
 
 All endpoints are served by the same application. The scraping endpoints do not require a Pinterest API key.
+
+### All Endpoints at a Glance
+
+29 endpoints, all served from the same Express app (`src/app.js`).
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/health` | Health check |
+| `GET` | `/metrics` | Prometheus-style metrics (uptime, requests, errors, cache, memory) |
+| `GET` | `/api/pin` | Single Pin lookup |
+| `GET` | `/api/pin/search` | Search Pins by keyword |
+| `GET` | `/api/pin/detail` | Metadata for one Pin |
+| `GET` | `/api/pin/comments` | Public comment thread (best-effort) |
+| `GET` | `/api/pin/board` | Pins from a board URL |
+| `GET` | `/api/pin/user` | Pins from a username |
+| `GET` | `/api/board/list` | List a user's boards |
+| `GET` | `/api/pin/trending` | Trending Pins |
+| `GET` | `/api/pin/autocomplete` | Typeahead suggestions |
+| `GET` | `/api/pin/related` | Pins related to a Pin |
+| `GET` | `/api/pin/batch` | Multiple queries in one request |
+| `GET` | `/api/pin/stream` | NDJSON streaming results |
+| `GET` | `/api/pin/stats` | Statistics for a search query |
+| `GET` | `/api/pin/rss` | RSS 2.0 feed from a search |
+| `POST` | `/api/pin/job` | Start a background search job |
+| `GET` | `/api/pin/job/:id` | Job status |
+| `GET` | `/api/pin/job/:id/events` | SSE job progress |
+| `GET` | `/api/pin/image` | Image fetch |
+| `GET` | `/api/pin/proxy` | Image/video proxy |
+| `GET` | `/api/pin/download` | Search-based download |
+| `GET` | `/api/pin/download/video` | Video download |
+| `GET` | `/api/pin/bulk` | Bulk ZIP download |
+| `GET` | `/api/pin/collage` | SVG collage |
+| `GET` | `/api/pin/export/csv` | CSV export |
+| `GET` | `/api/resolve` | Resolve a Pinterest URL / ID / term (GET form) |
+| `POST` | `/api/resolve` | Resolve a Pinterest URL / ID / term (JSON) |
+| `GET` | `/api/download` | Download resolved media by URL |
+
+### HTTP Status Codes
+
+| Status | Meaning |
+|---|---|
+| `200` | Success |
+| `400` | Missing or invalid parameter (e.g. no `query`, no `id`) |
+| `404` | Pin, board, or job not found — or Pinterest refused guest access for that item |
+| `429` | Rate limit hit (only when `ENABLE_RATE_LIMIT=true`) |
+| `500` | Upstream or server error (e.g. Pinterest terminated the connection) |
+| `502` | Upstream Pinterest request failed |
+
+### Error Response Format
+
+Errors are JSON with a `status: false` flag and a message, for example:
+
+```json
+{
+  "status": false,
+  "error": "query parameter is required"
+}
+```
+
 
 ## 1. Search Pins
 
@@ -903,6 +972,18 @@ Pinterest can change its internal web resources, response formats, and access re
 
 ---
 
+## Roadmap
+
+No feature promises — the maintenance direction is:
+
+- Keep the scraping engine working as Pinterest changes its public web resources.
+- Keep the Render / Docker / Vercel deploy paths working.
+- Fix upstream breakage (empty pages, 403s, changed formats) as it is found and verified.
+
+Feature requests and bug reports go in [GitHub Issues](https://github.com/raihan-rifat07/PinterestAPI/issues).
+
+---
+
 ## Contributing
 
 Contributions, bug reports, and suggestions are welcome.
@@ -930,7 +1011,7 @@ Contributions, bug reports, and suggestions are welcome.
 
 This project is licensed under the MIT License.
 
-See the [LICENSE](LICENSE) file for details.
+MIT License, as declared in `package.json`. There is no separate `LICENSE` file in this repository yet.
 
 > PinterestAPI is an independent, unofficial project and is not affiliated with, endorsed by, or sponsored by Pinterest, Inc. Pinterest and its associated trademarks belong to their respective owners. Images and other media remain the property of their respective owners.
 
