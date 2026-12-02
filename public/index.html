@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#FFFFFF" />
+<meta name="theme-color" content="#000000" />
 <title>Pinterest API — Search & download any image or video</title>
 <meta name="description" content="Free Pinterest image and video search with numbered results, collages, and original-quality downloads. No API key required." />
 
@@ -2424,6 +2424,353 @@ footer { border-top:1px solid #EFEFEF; background:#F7F6F5; color:#111; }
 #gooey-search .gooey-search-tabs-tab[aria-selected="true"] { color: #FFFFFF; }
 
 </style>
+<style id="v6-theme">
+/* v6.0.0 — 2026 Pinterest UI. Fresh CSS, Gestalt tokens from REA (rounding 16px,
+   motion 300ms cubic-bezier(.05,.7,.1,1), skeleton pulse 1.6s, brand red #E60023). */
+:root{
+  --bg:#000000; --paper:#000000; --paper-2:#181816; --paper-3:#242421;
+  --ink:#ffffff; --ink-2:#f6f6f3; --muted:#91918c; --dim:#74746c;
+  --red:#E60023; --red-deep:#AD081B;
+  --yellow:#242421; --yellow-deep:#E60023;
+  --bd-1:1px solid #2b2b2b; --bd-2:1px solid #2b2b2b; --bd-3:1px solid #3a3a38;
+  --sh-1:0 1px 2px rgba(0,0,0,.5); --sh-2:0 2px 8px rgba(0,0,0,.5);
+  --sh-3:0 8px 24px rgba(0,0,0,.6); --sh-4:0 16px 48px rgba(0,0,0,.7);
+  --t-fast:150ms cubic-bezier(.05,.7,.1,1); --t-base:300ms cubic-bezier(.05,.7,.1,1);
+  --t-slow:500ms cubic-bezier(.8,0,.2,1);
+}
+html{background:#000}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink)}
+a{color:inherit}
+
+/* Header (desktop): dark glass bar */
+header{background:rgba(0,0,0,.86)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #1c1c1a}
+.logo{color:#fff}
+.logo i{color:var(--red)}
+.nav-links a{color:#fff}
+.nav-links a.active{background:#fff;color:#000;border-radius:999px}
+.header-status{color:var(--muted)}
+.header-github{background:#242421!important;border-color:#2b2b2b!important;color:#fff!important}
+.header-github:hover{background:#3a3a38!important}
+.header-search{display:none}
+.header-avatar{display:none}
+@media(min-width:901px){
+  .header-search{display:flex;align-items:center;gap:8px;flex:1;max-width:520px;background:#242421;border-radius:999px;padding:9px 14px;margin:0 12px}
+  .header-search input{flex:1;color:#fff;font-size:14px;min-width:0}
+  .header-search input::placeholder{color:#91918c}
+  .header-search i{color:#91918c;font-size:15px}
+  .header-search button{color:#91918c;font-size:16px;display:grid;place-items:center}
+  .header-avatar{width:36px;height:36px;border-radius:50%;background:#7A1FA2;color:#fff;font-weight:700;display:grid;place-items:center;flex:0 0 auto;font-size:15px}
+}
+
+/* Hero / controls / docs — dark surfaces */
+.hero-stat{background:#181816;border-color:#2b2b2b}
+.hero-stat .num{color:#fff!important}
+.eyebrow{background:#242421!important;color:#fff!important;border-color:#2b2b2b!important}
+.mode-btn{background:#242421;border-color:#2b2b2b;color:#fff}
+.mode-btn:hover{background:#3a3a38}
+.per-page-selector,.sort-selector,.density-selector{background:#181816;border-color:#2b2b2b}
+.chip{background:#242421;border-color:#2b2b2b;color:#fff}
+.chip:hover{background:#3a3a38;color:#fff}
+.recent-chip{background:#242421;border-color:#2b2b2b;color:#fff}
+.trend-chip{background:#181816;border-color:#2b2b2b;color:#fff}
+.trend-chip:hover{background:#242421}
+.trending-toggle-btn{background:#181816;border-color:#2b2b2b;color:#fff}
+.btn-ghost{background:#242421;border-color:#2b2b2b;color:#fff}
+.btn-ghost:hover{background:#3a3a38}
+.btn-page{background:#242421;border-color:#2b2b2b;color:#fff}
+.btn-page:not(:disabled):hover{background:#3a3a38}
+.feature-card,.faq-item{background:#181816;border-color:#2b2b2b}
+.code-tabs pre{background:#000;color:#f6f6f3}
+.docs-block,.step-card,.endpoint{background:#181816;border-color:#2b2b2b}
+.endpoint .tab-panel pre{background:#000}
+.dl-bar{background:#181816;border-color:#2b2b2b}
+.dl-bar input{color:#fff}
+.export-opt{background:#181816;border-color:#2b2b2b;color:#fff}
+.fav-panel{background:#181816;border-color:#2b2b2b}
+.fav-item{background:#242421}
+
+/* Masonry: 2 cols mobile / 5 desktop, 16px cards, 8px mobile gap */
+.grid{column-count:5}
+.grid.density-sm{column-count:7;column-gap:12px}
+.grid.density-md{column-count:5;column-gap:16px}
+.grid.density-lg{column-count:4;column-gap:16px}
+.grid .card{border:none;border-radius:16px;box-shadow:none;background:#181816;margin-bottom:16px}
+.grid .card:hover{transform:none;box-shadow:none}
+.grid .card img{border-radius:16px}
+.num-badge{background:rgba(0,0,0,.55);color:#fff;border:none}
+.card-overlay{background:linear-gradient(to top,rgba(0,0,0,.72) 0%,transparent 55%)}
+.card-fav{display:none}
+.card-save{position:absolute;top:10px;right:10px;z-index:3;background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:9px 15px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity var(--t-fast)}
+@media(hover:hover) and (min-width:901px){.grid .card:hover .card-save{opacity:1;pointer-events:auto}}
+.card-foot{position:relative;z-index:2;display:flex;align-items:center;gap:8px;padding:8px 4px 2px}
+.card-creator{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);min-width:0}
+.card-creator img{width:24px;height:24px;border-radius:50%;object-fit:cover}
+.card-creator span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-foot em{font-style:normal;font-size:11px;font-weight:700;color:var(--muted);margin-left:auto;white-space:nowrap}
+.card-menu{color:#fff;font-size:18px;padding:4px 6px;display:grid;place-items:center;flex:0 0 auto}
+.card-saves{background:rgba(0,0,0,.55);color:#fff;border:none}
+.video-placeholder{background:#242421}
+.video-badge{color:#fff;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
+
+/* Skeleton: grey #8a8a8a pulse, 1.6s (Gestalt) */
+@keyframes skPulse{0%,100%{opacity:.45}50%{opacity:1}}
+.skeleton{background:transparent;border:none;box-shadow:none}
+.skeleton-inner{background:#8a8a8a!important;border-radius:16px;animation:skPulse 1.6s ease-in-out infinite}
+.chip-sk{display:inline-block;width:120px;height:44px;border-radius:16px;background:#8a8a8a;animation:skPulse 1.6s ease-in-out infinite;flex:0 0 auto}
+
+/* Mobile header + bottom glass pill */
+.pin-header{display:none}
+.pin-pill{display:none}
+@media(max-width:900px){
+  header{display:none}
+  .pin-header{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + var(--safe-t)) 16px 10px;position:sticky;top:0;z-index:60;background:#000}
+  .pin-wordmark{display:flex;align-items:center;gap:6px;color:#fff;font-weight:700;font-size:26px;letter-spacing:-.02em}
+  .pin-wordmark i{color:var(--red);font-size:30px}
+  .pin-header-actions{display:flex;gap:22px;align-items:center}
+  .pin-header-actions button{color:#fff;font-size:26px;position:relative;display:grid;place-items:center}
+  .msg-dot{position:absolute;top:1px;right:-1px;width:9px;height:9px;border-radius:50%;background:var(--red);border:2px solid #000}
+  main{padding:0 8px 120px}
+  .hero{display:none}
+  #section-home .features,#section-home .faq,#section-home .cta-banner{display:none}
+  .grid{column-count:2;column-gap:8px}
+  .grid.density-sm,.grid.density-md,.grid.density-lg{column-count:2;column-gap:8px}
+  .grid .card{margin-bottom:8px}
+  .toolbar{display:none}
+  .fab-bar{display:none!important}
+  .pin-pill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + var(--safe-b));z-index:70;display:flex;gap:10px}
+  .pin-pill button{width:56px;height:56px;border-radius:50%;background:rgba(36,36,33,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#fff;display:grid;place-items:center;font-size:24px;border:1px solid rgba(255,255,255,.08)}
+  .pin-pill button.active{background:rgba(70,70,66,.9)}
+  .modal-backdrop.open{align-items:flex-end;padding:0}
+  .modal.pin-detail{max-width:100%;max-height:94vh;border-radius:24px 24px 0 0}
+  .modal-head{display:none}
+  .modal-nav{display:none}
+  .modal-actions{flex-wrap:wrap}
+}
+
+/* Pin detail modal (screenshot 7) */
+.modal.pin-detail{max-width:520px;padding:0 0 16px;border-color:#2b2b2b;background:#000}
+.modal.pin-detail .modal-head{padding:14px 16px 0;margin:0;border:none}
+.pin-media-wrap{position:relative}
+.pin-detail .modal-img-wrap{background:#181816;border:none;border-radius:24px;padding:0;min-height:0;box-shadow:none}
+.pin-detail .modal-img-wrap img,.pin-detail .modal-img-wrap video{max-height:70vh;border:none;border-radius:24px}
+.pin-back,.pin-visual{position:absolute;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center;font-size:20px;backdrop-filter:blur(4px);z-index:3}
+.pin-back{top:12px;left:12px}
+.pin-visual{right:12px;bottom:12px}
+.pin-actions{display:flex;align-items:center;gap:2px;padding:12px 10px 0}
+.pin-act{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:21px;color:#fff}
+.pin-act:hover{background:#242421}
+.pin-act.liked{color:var(--red)}
+.pin-save{margin-left:auto;background:var(--red);color:#fff;font-weight:700;font-size:15px;padding:12px 22px;border-radius:999px}
+.pin-save.saved{background:#242421;color:#fff}
+.detail-panel{padding:4px 16px 0}
+.detail-panel.show{display:block}
+.detail-creator{display:flex;align-items:center;gap:10px;padding:8px 0}
+.detail-creator img{width:36px;height:36px;border-radius:50%;object-fit:cover}
+.detail-avatar-fallback{width:36px;height:36px;border-radius:50%;background:#7A1FA2;color:#fff;display:grid;place-items:center;font-weight:700}
+.detail-creator-meta{display:flex;flex-direction:column;line-height:1.3}
+.detail-creator-meta b{font-size:15px}
+.detail-creator-meta span{font-size:12px;color:var(--muted)}
+.detail-title-row{display:flex;align-items:flex-start;gap:8px;padding:6px 0}
+.detail-title{font-size:19px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.detail-title.expanded{-webkit-line-clamp:unset;display:block}
+.detail-chevron{flex:0 0 auto;width:32px;height:32px;border-radius:50%;background:#242421;color:#fff;display:grid;place-items:center;font-size:15px;margin-top:2px}
+.detail-chevron.open i{transform:rotate(180deg)}
+.detail-meta-row{display:flex;gap:14px;flex-wrap:wrap;padding:4px 0}
+.detail-stat{font-size:13px;color:var(--muted)}
+.detail-comments{padding-top:10px}
+.detail-comments h4{font-size:15px;margin-bottom:8px}
+.comment-row{font-size:14px;color:#e5e5e0;padding:6px 0;border-top:1px solid #242421}
+.pin-visit{display:block;margin:14px 16px 0;background:#242421;color:#fff;text-align:center;font-weight:700;font-size:15px;padding:14px;border-radius:999px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pin-visit:hover{background:#3a3a38}
+.pin-related{padding:18px 16px 0}
+.pin-related h3{font-size:16px;margin-bottom:12px}
+.rel-grid{column-count:2;column-gap:8px}
+.rel-grid img{width:100%;border-radius:16px;margin-bottom:8px;cursor:pointer}
+.modal.pin-detail .modal-actions{padding:14px 16px 0}
+
+/* Results top bar + topic chips (screenshot 4) */
+.results-topbar{position:sticky;top:0;z-index:55;display:flex;align-items:center;gap:10px;padding:10px 4px;background:#000}
+@media(min-width:901px){.results-topbar{position:relative}}
+.topbar-back{font-size:24px;color:#fff;width:40px;height:40px;display:grid;place-items:center;flex:0 0 auto}
+.topbar-query{flex:1;border:1px solid #555;border-radius:999px;padding:11px 16px;text-align:left;color:#fff;font-size:15px;background:#000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.topbar-filter{font-size:22px;color:#fff;width:40px;height:40px;display:grid;place-items:center;flex:0 0 auto}
+.topbar-menu{position:absolute;top:56px;right:8px;background:#242421;border:1px solid #3a3a38;border-radius:16px;padding:8px;z-index:80;display:flex;flex-direction:column;gap:4px;min-width:210px;box-shadow:var(--sh-3)}
+.topbar-menu button{text-align:left;padding:10px 12px;border-radius:10px;color:#fff;font-size:14px}
+.topbar-menu button:hover{background:#3a3a38}
+.topic-chips{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 12px;scrollbar-width:none}
+.topic-chips::-webkit-scrollbar{display:none}
+.topic-chip{flex:0 0 auto;border-radius:16px;padding:11px 16px;color:#fff;font-weight:600;font-size:14px;background:#7A1FA2;white-space:nowrap}
+.topic-chip.less-ai{background:#3a3a38}
+.topic-chip.less-ai.on{background:#fff;color:#000}
+
+/* Search view (screenshot 3) */
+.pin-search-view{max-width:720px;margin:0 auto;padding:16px 12px 120px}
+.pin-search-pill{display:flex;align-items:center;gap:10px;border:1px solid #555;border-radius:999px;padding:12px 16px;background:#000}
+.pin-search-pill input{flex:1;color:#fff;font-size:16px;min-width:0}
+.pin-search-pill input::placeholder{color:#91918c}
+.pin-search-pill>i,.pin-search-pill button{color:#fff;font-size:20px;display:grid;place-items:center}
+.pin-search-h{text-align:center;font-size:20px;font-weight:700;margin:28px 0 16px}
+.idea-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(min-width:901px){.idea-tiles{grid-template-columns:repeat(4,1fr);gap:16px}}
+.idea-tile{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:4/3;cursor:pointer;background:#242421}
+.idea-tile img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.idea-tile::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.28)}
+.idea-tile span{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:17px;text-align:center;padding:8px;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.idea-tile.idea-sk{background:#8a8a8a;animation:skPulse 1.6s ease-in-out infinite}
+.idea-tile.idea-sk::after{display:none}
+.pin-surprise{display:flex;margin:28px auto 0;gap:8px;background:#242421;color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;align-items:center}
+.pin-surprise:hover{background:#3a3a38}
+.search-recent{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+.search-recent .chip{font-size:13px}
+
+/* Profile view (screenshot 6) */
+.pin-profile{max-width:720px;margin:0 auto;padding:8px 12px 120px}
+.prof-head{display:flex;align-items:center;gap:14px;padding:12px 4px}
+.prof-avatar{width:64px;height:64px;border-radius:50%;background:#7A1FA2;color:#fff;display:grid;place-items:center;font-size:28px;font-weight:700;flex:0 0 auto}
+.prof-name h2{font-size:22px;line-height:1.2}
+.prof-name span{color:var(--muted);font-size:14px}
+.prof-icons{margin-left:auto;display:flex;gap:22px}
+.prof-icons button{color:#fff;font-size:24px;display:grid;place-items:center}
+.prof-tabs{display:flex;justify-content:center;gap:44px;margin:8px 0 4px}
+.prof-tabs button{font-size:18px;font-weight:600;color:#fff;padding:10px 2px;position:relative}
+.prof-tabs button.active::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:56px;height:2px;background:#fff}
+.prof-search-row{display:flex;align-items:center;gap:12px;margin:14px 0}
+.prof-search-row .pin-search-pill{flex:1;padding:10px 16px}
+.prof-plus{font-size:30px;color:#fff;width:44px;height:44px;display:grid;place-items:center;flex:0 0 auto}
+.prof-chips{display:flex;gap:10px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.prof-chips::-webkit-scrollbar{display:none}
+.prof-chips button{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:#3a3a38;color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px}
+.prof-chips button.active{background:#fff;color:#000}
+.prof-chips button.icon-only{padding:10px 13px}
+.prof-body h3{font-size:20px;margin:16px 0 12px}
+.board-sugg-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.board-sugg-row::-webkit-scrollbar{display:none}
+.board-sugg{flex:0 0 220px}
+.board-sugg-cover{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:4/3;background:#242421}
+.board-sugg-cover img{width:100%;height:100%;object-fit:cover}
+.board-sugg-cover>button{position:absolute;inset:0;margin:auto;width:fit-content;height:fit-content;background:rgba(36,36,33,.88);color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;z-index:2}
+.board-sugg-name{font-weight:700;margin-top:8px}
+.board-sugg-count{color:var(--muted);font-size:13px}
+.prof-count{text-align:center;color:#fff;font-weight:600;padding:20px 0 8px}
+.boards-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(min-width:901px){.boards-grid{grid-template-columns:repeat(3,1fr)}}
+.board-card{cursor:pointer}
+.board-card .board-sugg-cover{aspect-ratio:4/3}
+.board-empty{display:grid;place-items:center;height:100%;color:var(--dim);font-size:32px}
+.board-del{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center;font-size:13px;z-index:3}
+.board-create{display:flex;gap:8px;margin:12px 0}
+.board-create input{flex:1;background:#242421;border:1px solid #3a3a38;border-radius:999px;padding:11px 16px;color:#fff;font-size:14px;min-width:0}
+.board-create button{background:var(--red);color:#fff;font-weight:700;padding:11px 18px;border-radius:999px}
+.board-back{display:flex;align-items:center;gap:4px;color:#fff;font-size:16px;font-weight:700;padding:6px 0 12px}
+.board-back i{font-size:20px}
+.collage-actions{margin:12px 0}
+.collage-actions button{display:flex;align-items:center;gap:8px;background:#242421;color:#fff;padding:12px 18px;border-radius:999px;font-weight:600}
+.collage-actions button:disabled{opacity:.45}
+.prof-fav-grid .card{cursor:zoom-in}
+
+/* Pin bottom sheet (screenshot 2) */
+.sheet-backdrop{position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+.sheet-backdrop.open{display:flex}
+.pin-sheet{width:100%;max-width:560px;background:#2b2b2b;border-radius:24px 24px 0 0;padding:0 20px 28px;position:relative;animation:sheetUp 300ms cubic-bezier(.05,.7,.1,1) both;max-height:88vh;overflow-y:auto}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet-close{position:absolute;top:16px;left:16px;font-size:24px;color:#fff;width:40px;height:40px;display:grid;place-items:center;z-index:2}
+.sheet-thumb{width:120px;height:120px;border-radius:24px;overflow:hidden;margin:-40px auto 0;box-shadow:var(--sh-3);background:#fff;position:relative}
+.sheet-thumb img{width:100%;height:100%;object-fit:cover}
+.sheet-note{text-align:center;color:#fff;margin:18px 0;font-size:15px}
+.sheet-more-less{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:8px}
+.sheet-more-less button{background:#3f3f3f;border-radius:16px;padding:16px 8px;color:#fff;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:15px}
+.sheet-more-less button i{font-size:22px}
+.sheet-rows button{display:flex;align-items:center;gap:18px;width:100%;padding:15px 6px;color:#fff;font-size:17px;text-align:left}
+.sheet-rows button i{font-size:22px;flex:0 0 auto}
+
+/* ── Gooey search bar: dark theme ──────────────────────────
+   The app's own light override (#gooey-search .gooey-search-tabs-wrapper,
+   ID specificity) beats the vendor's dark rule — re-assert dark vars here. */
+#gooey-search .gooey-search-tabs-wrapper[data-theme="dark"]{
+  --gst-bg:#1e1e1e; --gst-text:#d1d5db; --gst-input-text:#e5e7eb; --gst-placeholder:#6b7280;
+  --gst-shadow:0 2px 8px rgba(0,0,0,.3),0 1px 3px rgba(0,0,0,.2);
+  --gst-hover:rgba(255,255,255,.08); --gst-focus-ring:#818cf8;
+  --gst-tab-indicator-bg:#E60023; --gst-tab-active-text:#FFFFFF; --gst-bridge-bg:#1e1e1e;
+}
+#gooey-search .gooey-search-tabs-tab{color:#d1d5db}
+#gooey-search .gooey-search-tabs-tab[aria-selected="true"]{color:#FFFFFF}
+
+/* ── Video player (Binje-style behaviour, fresh CSS) ─────── */
+.vp-wrap{position:relative;width:100%;background:#000;border-radius:24px;overflow:hidden;outline:none}
+.vp-wrap.vp-idle{cursor:none}
+.vp-video{display:block;width:100%;max-height:70vh;background:#000}
+.vp-wrap:fullscreen{border-radius:0;max-height:none;height:100%;display:flex;align-items:center;justify-content:center}
+.vp-wrap:fullscreen .vp-video{max-height:100vh;max-height:100dvh}
+.vp-surface{position:absolute;inset:0;z-index:3;touch-action:manipulation}
+.vp-scrim{position:absolute;left:0;right:0;height:84px;pointer-events:none;z-index:4}
+.vp-scrim-top{top:0;background:linear-gradient(to bottom,rgba(0,0,0,.55),transparent)}
+.vp-scrim-bot{bottom:0;height:112px;background:linear-gradient(to top,rgba(0,0,0,.8),transparent)}
+.vp-controls{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:10px 12px 12px;pointer-events:none;transition:opacity .25s}
+.vp-wrap.vp-idle .vp-controls{opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+.vp-centre{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:36px;pointer-events:none}
+.vp-centre-play{display:none;width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:26px;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto}
+.vp-wrap.vp-paused .vp-centre-play{display:inline-flex}
+.vp-skip{display:none;width:56px;height:56px;border-radius:50%;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.15);color:#fff;cursor:pointer;pointer-events:auto;position:relative;align-items:center;justify-content:center;font-size:22px}
+.vp-skip b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;padding-top:1px}
+@media (hover:none){.vp-wrap:not(.vp-idle) .vp-skip{display:inline-flex}}
+.vp-seek{display:flex;align-items:center;gap:10px;color:#fff;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;pointer-events:auto;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.vp-tcur,.vp-tdur{min-width:38px}
+.vp-track{position:relative;flex:1;height:22px;display:flex;align-items:center}
+.vp-track-bg{position:relative;height:4px;width:100%;border-radius:999px;background:rgba(255,255,255,.25);transition:height .15s}
+.vp-seek:hover .vp-track-bg{height:6px}
+.vp-buf{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.35);border-radius:999px}
+.vp-prog{position:absolute;left:0;top:0;bottom:0;width:0;background:#E60023;border-radius:999px}
+.vp-knob{position:absolute;top:50%;left:0;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.6);transform:translate(-50%,-50%) scale(0);transition:transform .15s;pointer-events:none}
+.vp-seek:hover .vp-knob,.vp-seek.vp-scrubbing .vp-knob{transform:translate(-50%,-50%) scale(1)}
+.vp-tip{position:absolute;bottom:100%;left:0;transform:translateX(-50%);background:rgba(0,0,0,.85);border:1px solid rgba(255,255,255,.2);color:#fff;padding:2px 8px;border-radius:999px;font-size:11px;margin-bottom:8px;white-space:nowrap;pointer-events:none}
+.vp-range{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none;margin:0}
+.vp-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:auto}
+.vp-group{display:flex;align-items:center;gap:1px;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:2px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.vp-btn{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:transparent;border:0;cursor:pointer;font-size:17px;flex:0 0 auto}
+.vp-btn:hover{background:rgba(255,255,255,.15)}
+.vp-btn[aria-pressed="true"]{background:rgba(255,255,255,.2)}
+.vp-btn-txt{width:auto;padding:0 12px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;border-radius:999px}
+.vp-vol{display:flex;align-items:center}
+.vp-vol input[type=range]{width:72px;accent-color:#fff;cursor:pointer}
+@media (max-width:900px){.vp-vol input[type=range]{display:none}}
+.vp-menu{position:absolute;right:12px;bottom:112px;z-index:8;min-width:150px;background:#242421;border:1px solid #3a3a38;border-radius:14px;padding:4px;box-shadow:0 10px 28px rgba(0,0,0,.55)}
+.vp-menu button{display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;background:transparent;border:0;color:#d8d8d2;font-size:14px;font-weight:600;text-align:left;border-radius:9px;cursor:pointer}
+.vp-menu button:hover{background:rgba(255,255,255,.08)}
+.vp-menu button.on{color:#fff}
+.vp-menu button .bi{font-size:14px}
+.vp-spin{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.vp-spinner{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:#E60023;animation:vp-spin .8s linear infinite}
+@keyframes vp-spin{to{transform:rotate(360deg)}}
+.vp-hint{position:absolute;top:50%;transform:translateY(-50%);z-index:6;width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:24px}
+.vp-hint b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.vp-hint-back{left:12%}.vp-hint-fwd{right:12%}
+.vp-error{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:rgba(0,0,0,.75);color:#fff;text-align:center;padding:20px}
+.vp-error button{background:#E60023;color:#fff;border:0;border-radius:999px;padding:10px 20px;font-weight:700;cursor:pointer}
+</style>
+<style id="v6-deep">
+/* v6.0.0 deep pass — video duration + shopping price badges, detail desc,
+   board cover grids, image zoom, sheet board picker. Fresh CSS. */
+.card-duration{position:absolute;right:8px;bottom:46px;z-index:2;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:600;padding:3px 7px;border-radius:6px;font-family:var(--f-mono)}
+.card-price{position:absolute;left:8px;bottom:46px;z-index:2;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px}
+.detail-desc{font-size:15px;line-height:1.5;color:#e5e5e0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:2px 0 4px}
+.detail-desc.expanded{-webkit-line-clamp:unset;display:block}
+.detail-price{font-size:17px;font-weight:700;color:#fff;padding:6px 0 2px}
+.detail-more-comments{margin-top:10px;background:#242421;color:#fff;font-weight:600;padding:10px 16px;border-radius:999px;font-size:14px}
+.detail-more-comments:hover{background:#3a3a38}
+.modal-img-wrap.zoomed{overflow:auto}
+.modal-img-wrap.zoomed img{max-height:none!important;max-width:none!important}
+.board-cover-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;height:100%}
+.board-cover-grid img{width:100%;height:100%;object-fit:cover}
+.board-cover-grid img:only-child{grid-column:1/-1;grid-row:1/-1}
+.sheet-picker{border-top:1px solid #3f3f3f;margin-top:6px;padding-top:6px}
+.sheet-picker h4{color:#fff;font-size:14px;margin:8px 6px}
+.sheet-picker .sheet-rows button{font-size:16px}
+.sheet-picker .board-create{margin:10px 0 4px}
+.sheet-picker .board-create input{background:#3f3f3f;border-color:#555}
+</style>
+
+
 </head>
 <body>
 
@@ -2440,16 +2787,30 @@ footer { border-top:1px solid #EFEFEF; background:#F7F6F5; color:#111; }
       <a href="#faq" data-section="faq">FAQ</a>
       <a href="#downloader" data-section="downloader">Downloader</a>
     </nav>
+    <div class="header-search">
+      <i class="bi bi-search"></i>
+      <input id="header-search-input" type="text" placeholder="Search for ideas" autocomplete="off" spellcheck="false" />
+      <button id="header-search-cam" type="button" title="Visual search"><i class="bi bi-camera"></i></button>
+    </div>
     <div class="header-status">
       <span class="dot" id="status-dot"></span>
       <span id="status-text">Checking…</span>
     </div>
+    <button class="header-avatar" id="header-avatar" type="button" title="Profile">R</button>
     <a class="header-github" href="https://github.com/raihan07" target="_blank" rel="noopener">
       <i class="bi bi-github"></i>
       <span>GitHub</span>
     </a>
   </div>
 </header>
+
+<div class="pin-header">
+  <a class="pin-wordmark" href="#home" data-section="home"><i class="bi bi-pinterest"></i><span>Pinterest</span></a>
+  <div class="pin-header-actions">
+    <button id="pin-create" type="button" title="Create" aria-label="Create"><i class="bi bi-plus-lg"></i></button>
+    <button id="pin-messages" type="button" title="Messages" aria-label="Messages"><i class="bi bi-chat-dots"></i><span class="msg-dot"></span></button>
+  </div>
+</div>
 
 <main>
   <section class="section active" id="section-home">
@@ -2527,6 +2888,24 @@ footer { border-top:1px solid #EFEFEF; background:#F7F6F5; color:#111; }
     </div>
 
     <div class="results-wrap" id="results-wrap" hidden>
+      <div class="results-topbar" id="results-topbar" hidden>
+        <button class="topbar-back" id="topbar-back" type="button" aria-label="Back to search"><i class="bi bi-chevron-left"></i></button>
+        <button class="topbar-query" id="topbar-query" type="button"><span id="topbar-query-text"></span></button>
+        <button class="topbar-filter" id="topbar-filter" type="button" aria-label="Sort and size"><i class="bi bi-sliders"></i></button>
+        <div class="topbar-menu" id="topbar-menu" hidden>
+          <button type="button" data-sort="default">Default sort</button>
+          <button type="button" data-sort="asc">Number ascending</button>
+          <button type="button" data-sort="desc">Number descending</button>
+          <button type="button" data-density="sm">Small cards</button>
+          <button type="button" data-density="md">Medium cards</button>
+          <button type="button" data-density="lg">Large cards</button>
+          <button type="button" data-mtype="all">All pins</button>
+          <button type="button" data-mtype="image">Images only</button>
+          <button type="button" data-mtype="video">Videos only</button>
+          <button type="button" id="menu-shop-only">Shopping only</button>
+        </div>
+      </div>
+      <div class="topic-chips" id="topic-chips" hidden></div>
       <div class="toolbar">
         <div class="meta" id="results-meta"></div>
         <div class="toolbar-actions">
@@ -2667,6 +3046,77 @@ footer { border-top:1px solid #EFEFEF; background:#F7F6F5; color:#111; }
           <i class="bi bi-github"></i>
           Star on GitHub
         </a>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="section" id="section-search">
+    <div class="pin-search-view">
+      <div class="pin-search-pill">
+        <i class="bi bi-search"></i>
+        <input id="pin-search-input" type="text" placeholder="Search for ideas" autocomplete="off" spellcheck="false" />
+        <button id="pin-search-cam" type="button" title="Visual search"><i class="bi bi-camera"></i></button>
+      </div>
+      <div class="search-recent" id="search-recent"></div>
+      <h2 class="pin-search-h">Ideas for you</h2>
+      <div class="idea-tiles" id="ideas-grid"></div>
+      <h2 class="pin-search-h">Popular on Pinterest</h2>
+      <div class="idea-tiles" id="popular-grid"></div>
+      <button class="pin-surprise" id="pin-surprise" type="button"><i class="bi bi-shuffle"></i> Surprise me</button>
+    </div>
+  </section>
+
+  <section class="section" id="section-profile">
+    <div class="pin-profile">
+      <div class="prof-head">
+        <div class="prof-avatar">R</div>
+        <div class="prof-name"><h2>Raihan Rifat</h2><span>View profile</span></div>
+        <div class="prof-icons">
+          <button id="prof-share" type="button" title="Share profile"><i class="bi bi-box-arrow-up"></i></button>
+          <button id="prof-settings" type="button" title="Settings"><i class="bi bi-gear"></i></button>
+        </div>
+      </div>
+      <div class="prof-tabs">
+        <button type="button" data-ptab="pins" class="active">Pins</button>
+        <button type="button" data-ptab="boards">Boards</button>
+        <button type="button" data-ptab="collages">Collages</button>
+      </div>
+      <div class="prof-search-row">
+        <div class="pin-search-pill">
+          <i class="bi bi-search"></i>
+          <input id="prof-search-input" type="text" placeholder="Search your Pins" autocomplete="off" spellcheck="false" />
+        </div>
+        <button class="prof-plus" id="prof-plus" type="button" title="Create board"><i class="bi bi-plus-lg"></i></button>
+      </div>
+      <div class="prof-chips">
+        <button type="button" id="prof-density" class="icon-only" title="Toggle card size"><i class="bi bi-grid-3x3-gap-fill"></i></button>
+        <button type="button" id="prof-chip-favs" class="active"><i class="bi bi-star-fill"></i> Favorites</button>
+        <button type="button" id="prof-chip-created">Created by you</button>
+      </div>
+      <div class="prof-body">
+        <div class="prof-pane" id="prof-pane-pins">
+          <h3>Board suggestions</h3>
+          <div class="board-sugg-row" id="board-sugg-row"></div>
+          <h3>Your saved Pins</h3>
+          <div class="grid density-md prof-fav-grid" id="prof-fav-grid"></div>
+          <p class="prof-count" id="prof-fav-count"></p>
+        </div>
+        <div class="prof-pane" id="prof-pane-boards" hidden>
+          <div class="board-create" id="board-create" hidden>
+            <input id="board-name-input" type="text" placeholder="Board name" maxlength="60" autocomplete="off" />
+            <button id="board-create-btn" type="button">Create</button>
+          </div>
+          <div class="boards-grid" id="boards-grid"></div>
+          <div class="board-detail" id="board-detail" hidden>
+            <button class="board-back" id="board-back" type="button"><i class="bi bi-chevron-left"></i><span id="board-detail-name"></span></button>
+            <div class="grid density-md" id="board-detail-grid"></div>
+          </div>
+        </div>
+        <div class="prof-pane" id="prof-pane-collages" hidden>
+          <div class="collage-actions"><button id="open-tray-collage" type="button"><i class="bi bi-grid-3x3-gap"></i> Open my collage tray</button></div>
+          <div class="boards-grid" id="collages-grid"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -3251,6 +3701,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
               </div>
             </div>
             <ul>
+              <li><strong>v6.0.0</strong> — 2026 Pinterest UI rebuild: dark mobile-first feed, floating glass nav pill, pin bottom sheet, search ideas, local profile, rebuilt pin detail</li>
               <li><strong>v1.3</strong> — Added <code>/api/pin/download/video</code> for Pinterest video extraction</li>
               <li><strong>v1.2</strong> — Numbered results + <code>/api/pin/collage</code> SVG generation</li>
               <li><strong>v1.1</strong> — Pagination via <code>page</code> and <code>per_page</code> parameters</li>
@@ -3401,19 +3852,74 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
   </div>
   <div class="footer-bottom">
     <span>Built by raihan07 · Educational project</span>
+    <span>v6.0.0</span>
     <span>Not affiliated with Pinterest, Inc.</span>
   </div>
 </footer>
 
+
+<div class="sheet-backdrop" id="pin-sheet-backdrop">
+  <div class="pin-sheet" role="dialog" aria-modal="true">
+    <button class="sheet-close" id="pin-sheet-close" type="button" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+    <div class="sheet-thumb"><img id="pin-sheet-img" alt="" /></div>
+    <p class="sheet-note">This Pin is inspired by your recent activity</p>
+    <div class="sheet-more-less">
+      <button type="button" id="sheet-more"><i class="bi bi-heart"></i>See more</button>
+      <button type="button" id="sheet-less"><i class="bi bi-heartbreak"></i>See less</button>
+    </div>
+    <div class="sheet-rows">
+      <button type="button" id="sheet-save"><i class="bi bi-pin-angle"></i><span id="sheet-save-label">Save</span></button>
+      <button type="button" id="sheet-share"><i class="bi bi-share"></i>Share</button>
+      <button type="button" id="sheet-download"><i class="bi bi-download"></i>Download image</button>
+      <button type="button" id="sheet-collage"><i class="bi bi-grid-3x3-gap"></i>Add to collage</button>
+      <button type="button" id="sheet-report"><i class="bi bi-flag"></i>Report</button>
+    </div>
+    <div class="sheet-picker" id="sheet-picker" hidden>
+      <h4>Save to board</h4>
+      <div class="sheet-rows" id="sheet-picker-rows"></div>
+      <div class="board-create" id="sheet-board-create">
+        <input id="sheet-board-name" type="text" placeholder="New board name" maxlength="60" autocomplete="off" />
+        <button id="sheet-board-create-btn" type="button">Create</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="settings-sheet-backdrop">
+  <div class="pin-sheet" role="dialog" aria-modal="true">
+    <button class="sheet-close" id="settings-sheet-close" type="button" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+    <p class="sheet-note" style="margin-top:32px;">Settings</p>
+    <div class="sheet-rows">
+      <button type="button" id="set-clear-favs"><i class="bi bi-heart"></i>Clear favorites</button>
+      <button type="button" id="set-clear-recent"><i class="bi bi-clock-history"></i>Clear recent searches</button>
+      <button type="button" id="set-clear-tray"><i class="bi bi-grid-3x3-gap"></i>Clear collage tray</button>
+      <button type="button" id="set-about"><i class="bi bi-info-circle"></i>About this demo</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="modal-backdrop">
   <button class="modal-nav prev" id="modal-prev" type="button" aria-label="Previous"><i class="bi bi-chevron-left"></i></button>
-  <div class="modal" role="dialog" aria-modal="true">
+  <div class="modal pin-detail" role="dialog" aria-modal="true">
     <div class="modal-head">
       <span class="num-big" id="modal-num"></span>
       <button class="modal-close" id="modal-close" type="button" aria-label="Close"><i class="bi bi-x-lg"></i></button>
     </div>
-    <div class="modal-img-wrap" id="modal-img-wrap"><div class="spinner"></div></div>
+    <div class="pin-media-wrap">
+      <div class="modal-img-wrap" id="modal-img-wrap"><div class="spinner"></div></div>
+      <button class="pin-back" id="modal-back" type="button" aria-label="Back"><i class="bi bi-chevron-left"></i></button>
+      <button class="pin-visual" id="modal-visual" type="button" title="Find similar pins"><i class="bi bi-upc-scan"></i></button>
+    </div>
+    <div class="pin-actions">
+      <button class="pin-act" id="pin-like" type="button" title="Save"><i class="bi bi-heart"></i></button>
+      <button class="pin-act" id="pin-comment" type="button" title="Comments"><i class="bi bi-chat"></i></button>
+      <button class="pin-act" id="pin-share" type="button" title="Share"><i class="bi bi-share"></i></button>
+      <button class="pin-act" id="pin-more" type="button" title="More options"><i class="bi bi-three-dots"></i></button>
+      <button class="pin-save" id="modal-save" type="button">Save</button>
+    </div>
     <div class="detail-panel" id="detail-panel"></div>
+    <a class="pin-visit" id="modal-visit" href="#" target="_blank" rel="noopener" style="display:none;">Visit site</a>
+    <div class="pin-related" id="pin-related"></div>
     <div class="modal-actions">
       <a class="btn-red" id="modal-download" href="#" download>
         <i class="bi bi-cloud-arrow-down"></i>
@@ -3508,6 +4014,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     data:null, modalIndex:-1, viewOrder:[], loadStart:0,
     section:"home", selectedItems:new Set(), bulkMode:false,
     unlimited:false, feedMode:false, feedItems:[], feedSeen:new Set(),
+    lessAI:false, hiddenIds:new Set(), searchType:"all", shopOnly:false,
     feedTopics:[], feedTopicIdx:0, feedLoading:false, feedExhausted:false
   };
 
@@ -3565,7 +4072,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
   }
   if (window.GooeySearchTabs) {
     // Sileo: fixed light theme so the pill is the same on every machine.
-    if (window.sileo) sileo.init({ position: "top-right", theme: "light" });
+    if (window.sileo) sileo.init({ position: "top-right", theme: "dark" });
     window.__gooeySearch = GooeySearchTabs.mount("#gooey-search", {
       tabs: [
         { label: "Keyword", value: "search" },
@@ -3577,7 +4084,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       preset: "smooth",
       gooey: true,
       gooeyIntensity: 0.5,
-      theme: "light",
+      theme: "dark",
       searchPosition: "left",
       onSearch: value => {
         const q = (value || "").trim();
@@ -3819,15 +4326,18 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     grid.innerHTML = Array.from({length:Math.min(state.perPage,21)}, (_,i) =>
       `<div class="skeleton ${patterns[i%3]}"><div class="skeleton-inner"></div></div>`).join("");
     pager.hidden = true; resultsWrap.hidden = false;
+    const chips = $("topic-chips");
+    if (chips) { chips.hidden = false; chips.innerHTML = Array.from({length:4}, () => `<span class="chip-sk"></span>`).join(""); }
   }
 
   // ── Main search ────────────────────────────────────────
   function doSearch(query, page, _retried) {
+    tileThumbAbortAll(); // don't let decorative thumb fetches throttle the real search
     state.feedMode = false;
     state.query = query; state.page = page; state.loadStart = performance.now();
     const activeBtn = document.querySelector(".per-page-option.active");
     if (activeBtn) state.perPage = parseInt(activeBtn.dataset.value, 10);
-    addRecent(query); showSkeletons(); $("scroll-sentinel").dataset.exhausted = "";
+    addRecent(query); showSkeletons(); showResultsTopbar(query); $("scroll-sentinel").dataset.exhausted = "";
 
     const cap = state.unlimited ? 20000 : (state.perPage * 5);
     let url;
@@ -3839,6 +4349,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       url = API_BASE + "/api/pin/related?id=" + encodeURIComponent(query) + "&num=" + (state.perPage * 2);
     else {
       url = API_BASE + "/api/pin/search?query=" + encodeURIComponent(query) + "&page=" + page + "&per_page=" + state.perPage;
+      if (state.searchType === "image" || state.searchType === "video") url += "&type=" + state.searchType;
       if (state.unlimited) url += "&unlimited=true&locales=3";
     }
 
@@ -3850,6 +4361,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       .then(res => {
         if (!res.ok || !res.json.status) {
           toastError("Search failed", res.json.error || "Unknown error");
+          loadTopicChips(query);
           grid.innerHTML = `<div class="error-state" style="column-span:all;">
             <div class="icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
             <h3>Search failed</h3><p>${esc(res.json.error||"Unknown error")}</p>
@@ -3866,7 +4378,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
             per_page:state.perPage, results:items.slice(0, state.perPage)
           };
         } else { state.data = res.json; }
-        renderResults(); checkApiStatus();
+        renderResults(); loadTopicChips(query); checkApiStatus();
       })
       .catch(err => {
         if(timer) clearTimeout(timer);
@@ -3880,6 +4392,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
           return;
         }
         toastError("No connection", isTimeout ? "Server is waking up — please retry in a moment." : "Could not reach the API. Check your network and try again.");
+        loadTopicChips(query);
         $("results-meta").innerHTML = "";
         grid.innerHTML = `<div class="error-state" style="column-span:all;">
           <div class="icon"><i class="bi bi-wifi-off"></i></div>
@@ -3904,7 +4417,9 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       (d.partial ? `<span class="stat" style="color:var(--red);border-color:var(--red);"><i class="bi bi-exclamation-triangle-fill"></i> partial — server ran out of time, retry for more</span>` : "");
     $("btn-raw-json").href = API_BASE + "/api/pin?query=" + encodeURIComponent(d.query) + "&num=" + d.total;
 
-    let items = [...d.results];
+    let items = [...d.results].filter(it => !state.hiddenIds.has(String(it.id)));
+    if (state.lessAI) items = items.filter(it => !/(\bai\b|midjourney|dall.?e|stable diffusion|ai generated|ai art|generated by ai)/i.test(it.description || ""));
+    if (state.shopOnly) items = items.filter(it => it.is_shopping);
     if (state.sort === "asc") items.sort((a,b) => a.number - b.number);
     else if (state.sort === "desc") items.sort((a,b) => b.number - a.number);
 
@@ -3923,9 +4438,11 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
         </button>
         <div class="card-check"><i class="bi bi-check2"></i></div>
         ${isVideo ? `<span class="video-badge"><i class="bi bi-play-circle-fill"></i></span>` : ""}
+        ${item.type === "video" && item.duration ? `<span class="card-duration">${fmtDur(item.duration)}</span>` : ""}
+        ${item.is_shopping && item.price != null ? `<span class="card-price">${fmtPrice(item)}</span>` : ""}
         ${isVideo
           ? (hasThumb ? `<img loading="lazy" src="${esc(item.thumb)}" alt="" />` : `<div class="video-placeholder"><i class="bi bi-film"></i></div>`)
-          : `<img loading="lazy" src="${esc(src)}" alt=""
+          : `<img loading="lazy" src="${esc(src)}" alt=""${(item.width && item.height) ? ` style="aspect-ratio:${item.width}/${item.height};${item.dominant_color ? `background:${esc(item.dominant_color)};` : ""}"` : ""}
                onerror="this.onerror=null;if(this.src!=='${esc(item.original)}')this.src='${esc(item.original)}';" />`}
         ${savesVal ? `<span class="card-saves"><i class="bi bi-bookmark-fill"></i> ${savesVal > 999 ? (savesVal/1000).toFixed(1)+"k" : savesVal}</span>` : ""}
         ${descSnippet ? `<div class="card-desc-overlay"><div class="card-desc-text">${descSnippet}</div></div>` : ""}
@@ -3933,9 +4450,15 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
           <button class="icon-btn" data-act="copy" type="button" title="Copy URL"><i class="bi bi-link-45deg"></i></button>
           <button class="icon-btn" data-act="download" type="button" title="Download"><i class="bi bi-cloud-arrow-down"></i></button>
         </div>
+        <button class="card-save" data-idx="${i}" type="button">Save</button>
+        <div class="card-foot">
+          ${item.pinner ? `<span class="card-creator">${item.pinner.avatar ? `<img src="${esc(item.pinner.avatar)}" alt="" />` : ""}<span>${esc(item.pinner.username || "")}</span></span><em>SAVE for LATER</em>` : `<span></span>`}
+          <button class="card-menu" data-idx="${i}" type="button" aria-label="More options"><i class="bi bi-three-dots"></i></button>
+        </div>
       </figure>`;
     }).join("");
 
+    if (!items.length) grid.innerHTML = `<div class="empty-state" style="column-span:all;"><div class="icon"><i class="bi bi-search"></i></div><h3>No pins match these filters</h3><p>Try turning off Less AI or Shopping only.</p></div>`;
     state.viewOrder = items;
     pager.hidden = d.total_pages <= 1;
     $("pager-label").textContent = `Page ${d.page} / ${d.total_pages}`;
@@ -3963,6 +4486,10 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     const index = parseInt(card.dataset.index, 10);
     const item = state.viewOrder[index];
     if (!item) return;
+    const menuBtn = e.target.closest(".card-menu");
+    if (menuBtn) { e.stopPropagation(); openPinSheet(item, card); return; }
+    const saveBtn = e.target.closest(".card-save");
+    if (saveBtn) { e.stopPropagation(); favToggle(item); return; }
     const btn = e.target.closest("[data-act]");
     if (btn) {
       e.stopPropagation();
@@ -3988,50 +4515,81 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
   // ── Modal ──────────────────────────────────────────────
   function renderDetailPanel(item, extra) {
     const panel = $("detail-panel");
+    const title = extra?.title || item.title;
     const desc = extra?.description || item.description;
     const pinner = extra?.pinner || item.pinner;
     const board = extra?.board || item.board;
     const saves = extra?.saves ?? item.saves;
-    const link = extra?.link || item.link;
     const domain = extra?.domain || item.domain;
     const comments = extra?.comments || [];
+    const commentCount = extra?.comment_count ?? item.comment_count ?? comments.length;
+    const price = extra?.price ?? item.price;
+    const isShopping = extra?.is_shopping ?? item.is_shopping;
+    const reactions = extra?.reaction_count ?? item.reaction_count;
 
-    if (!desc && !pinner && !board && saves == null && !comments.length) {
+    if (!title && !desc && !pinner && !board && saves == null && !comments.length && price == null) {
       panel.classList.remove("show");
       panel.innerHTML = "";
       return;
     }
     panel.classList.add("show");
+    const head = title || desc || "";
+    const showDesc = !!desc && desc !== head;
     panel.innerHTML = `
-      ${desc ? `<div class="detail-desc">${esc(desc)}</div>` : ""}
-      <div class="detail-row">
-        ${pinner ? `<div class="detail-pinner">${pinner.avatar ? `<img src="${esc(pinner.avatar)}" alt="" />` : ""}<span>@${esc(pinner.username || "unknown")}</span></div>` : ""}
+      ${pinner ? `<div class="detail-creator">${pinner.avatar ? `<img src="${esc(pinner.avatar)}" alt="" />` : `<span class="detail-avatar-fallback">${esc((pinner.username||"P").slice(0,1).toUpperCase())}</span>`}<div class="detail-creator-meta"><b>${esc(pinner.username || "unknown")}</b>${board ? `<span>${esc(board.name || "")}</span>` : ""}</div></div>` : ""}
+      ${head ? `<div class="detail-title-row"><h2 class="detail-title" id="detail-title-text">${esc(head)}</h2>${showDesc ? `<button class="detail-chevron" id="detail-chevron" type="button" aria-label="Show full description"><i class="bi bi-chevron-down"></i></button>` : ""}</div>` : ""}
+      ${showDesc ? `<p class="detail-desc" id="detail-desc-text">${esc(desc)}</p>` : ""}
+      ${isShopping && price != null ? `<div class="detail-price">${fmtPrice(item)}${domain ? ` · ${esc(domain)}` : ""}</div>` : ""}
+      <div class="detail-meta-row">
         ${saves != null ? `<span class="detail-stat"><i class="bi bi-bookmark-fill"></i> ${saves} saves</span>` : ""}
-        ${domain ? `<span class="detail-stat"><i class="bi bi-link-45deg"></i> ${esc(domain)}</span>` : ""}
+        ${reactions ? `<span class="detail-stat"><i class="bi bi-heart-fill"></i> ${reactions}</span>` : ""}
+        ${commentCount ? `<span class="detail-stat"><i class="bi bi-chat"></i> ${commentCount} comment${commentCount === 1 ? "" : "s"}</span>` : ""}
+        ${domain && !(isShopping && price != null) ? `<span class="detail-stat"><i class="bi bi-link-45deg"></i> ${esc(domain)}</span>` : ""}
       </div>
-      ${board ? `<div class="detail-board"><i class="bi bi-kanban-fill"></i> ${esc(board.name || "Board")}</div>` : ""}
-      ${comments.length ? `<div class="detail-comments">${comments.slice(0,3).map(c => `<div class="comment-row"><b>@${esc(c.commenter?.username||"user")}</b> ${esc((c.text||"").slice(0,100))}</div>`).join("")}</div>` : ""}
+      ${comments.length ? `<div class="detail-comments"><h4>Comments</h4>${comments.map(c => `<div class="comment-row"><b>@${esc(c.commenter?.username||"user")}</b> ${esc((c.text||"").slice(0,100))}</div>`).join("")}${commentCount > comments.length ? `<button class="detail-more-comments" id="detail-more-comments" type="button">Show all ${commentCount} comments</button>` : ""}</div>` : ""}
     `;
+    const chev = $("detail-chevron");
+    if (chev) chev.addEventListener("click", () => {
+      const d = $("detail-desc-text");
+      if (!d) return;
+      d.classList.toggle("expanded");
+      chev.classList.toggle("open", d.classList.contains("expanded"));
+    });
+    const more = $("detail-more-comments");
+    if (more) more.addEventListener("click", () => {
+      more.textContent = "Loading…";
+      fetch(API_BASE + "/api/pin/comments?id=" + item.id + "&num=10").then(r => r.ok ? r.json() : null).catch(() => null)
+        .then(j => {
+          if (j && j.comments) renderDetailPanel(item, { ...(extra || {}), comments: j.comments });
+          else more.textContent = "Could not load comments";
+        });
+    });
   }
 
-  function openModal(index) {
+  function openModal(index, items) {
+    if (items) state.viewOrder = items;
     state.modalIndex = index;
     const item = state.viewOrder[index];
+    if (!item) return;
     const isVideo = item.type === "video";
-    $("modal-num").innerHTML = `${isVideo?"Video":"Image"} #${item.number} <span class="muted">— ${esc(state.data.query)}</span>`;
+    $("modal-num").innerHTML = `${isVideo?"Video":"Image"} #${item.number||""} <span class="muted">— ${esc((state.data && state.data.query) || "")}</span>`;
     $("modal-img-wrap").innerHTML = `<div class="spinner"></div>`;
     if (isVideo) {
-      const vid = document.createElement("video");
-      vid.controls = true; vid.autoplay = true; vid.loop = true;
-      const src = item.original;
-      if ((src.endsWith(".m3u8")||src.includes(".m3u8?")) && typeof Hls!=="undefined" && Hls.isSupported()) {
-        const hls = new Hls(); hls.loadSource(src); hls.attachMedia(vid); vid._hls = hls;
-      } else { vid.src = src; }
       $("modal-img-wrap").innerHTML = "";
-      $("modal-img-wrap").appendChild(vid);
+      $("modal-img-wrap").classList.remove("zoomed");
+      $("modal-img-wrap").appendChild(vpBuild(item));
     } else {
       const img = new Image();
-      img.onload = () => { $("modal-img-wrap").innerHTML=""; $("modal-img-wrap").appendChild(img); };
+      img.onload = () => {
+        $("modal-img-wrap").innerHTML=""; $("modal-img-wrap").appendChild(img);
+        $("modal-img-wrap").classList.remove("zoomed");
+        img.style.cursor = "zoom-in";
+        img.addEventListener("click", () => {
+          const w = $("modal-img-wrap");
+          w.classList.toggle("zoomed");
+          img.style.cursor = w.classList.contains("zoomed") ? "zoom-out" : "zoom-in";
+        });
+      };
       img.onerror = () => { img.onerror=null; img.src=item.original; };
       img.src = item.medium || item.original;
     }
@@ -4039,6 +4597,21 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     $("modal-open").href = item.original;
     $("modal-backdrop").classList.add("open");
     document.body.style.overflow = "hidden";
+
+    syncModalFav(item);
+    setVisitLink(item.link || "");
+    const rel = $("pin-related");
+    rel.innerHTML = "";
+    if (item.id && /^\d+$/.test(String(item.id))) {
+      fetch(API_BASE + "/api/pin/related?id=" + item.id + "&num=12").then(r => r.ok ? r.json() : null).catch(() => null)
+        .then(j => {
+          if (state.modalIndex !== index || !j || !j.results || !j.results.length) return;
+          const relItems = j.results;
+          rel.innerHTML = `<h3>More to explore</h3><div class="rel-grid">` +
+            relItems.map((r2, i2) => `<img loading="lazy" data-ri="${i2}" src="${esc(r2.medium || r2.thumb || r2.original)}" alt="" />`).join("") + `</div>`;
+          rel.querySelectorAll("img").forEach(img => img.addEventListener("click", () => openModal(parseInt(img.dataset.ri, 10), relItems)));
+        });
+    }
 
     renderDetailPanel(item, null);
     if (item.id && /^\d+$/.test(String(item.id))) {
@@ -4049,10 +4622,404 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
         if (state.modalIndex !== index) return;
         const merged = { ...(detailRes?.pin || {}), comments: commentsRes?.comments || [] };
         renderDetailPanel(item, merged);
+        if (merged.link) setVisitLink(merged.link);
       });
     }
   }
+  function setVisitLink(link) {
+    const a = $("modal-visit");
+    if (!link) { a.style.display = "none"; return; }
+    a.style.display = "block";
+    a.href = link;
+    try { a.textContent = "Visit site — " + new URL(link).hostname; } catch { a.textContent = "Visit site"; }
+  }
+  function syncModalFav(item) {
+    const saved = isFav(item.id);
+    const save = $("modal-save");
+    if (save) { save.textContent = saved ? "Saved" : "Save"; save.classList.toggle("saved", saved); }
+    const like = $("pin-like");
+    if (like) { like.classList.toggle("liked", saved); like.innerHTML = saved ? `<i class="bi bi-heart-fill"></i>` : `<i class="bi bi-heart"></i>`; }
+  }
+
+  // ── Video player (Binje-style behaviour, fresh implementation) ──
+  // Only one modal video exists at a time; `vp` is the active player state.
+  let vp = null;
+  let vpHover = false;
+  const VP_VOL_KEY = "pinapi_volume";
+  const VP_RESUME_KEY = "pinapi_resume";
+  const VP_SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
+
+  function vpFmt(s) { if (!Number.isFinite(s) || s < 0) s = 0; s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = String(s % 60).padStart(2, "0"); return h > 0 ? h + ":" + String(m).padStart(2, "0") + ":" + ss : m + ":" + ss; }
+  function vpIsHls(url) { return /\.m3u8(\?|$)/i.test(url || ""); }
+  function vpQualityLabel(q) {
+    if (!q) return "Original";
+    if (/hls/i.test(q)) return "Auto";
+    const m = String(q).match(/(\d{3,4})\s*p/i);
+    if (m) return m[1] + "p";
+    return String(q).replace(/^V_?/i, "");
+  }
+  function vpSources(item) {
+    const list = Array.isArray(item.video_formats) ? item.video_formats.filter(f => f && f.url) : [];
+    if (list.length) return list.map(f => ({ quality: f.quality || "Original", url: f.url, height: f.height || 0, isHls: vpIsHls(f.url) }));
+    return [{ quality: "Original", url: item.original, height: 0, isHls: vpIsHls(item.original) }];
+  }
+  function vpReadVol() { try { const v = JSON.parse(localStorage.getItem(VP_VOL_KEY) || "null"); if (v && typeof v.volume === "number") return v; } catch {} return { volume: 1, muted: false }; }
+  function vpReadResume() { try { return JSON.parse(localStorage.getItem(VP_RESUME_KEY) || "{}"); } catch { return {}; } }
+  function vpClearResume(id) { if (!id) return; const map = vpReadResume(); if (map[id]) { delete map[id]; try { localStorage.setItem(VP_RESUME_KEY, JSON.stringify(map)); } catch {} } }
+
+  function vpDestroy() {
+    if (!vp) return;
+    const st = vp; vp = null; vpHover = false;
+    cancelAnimationFrame(st.raf);
+    clearTimeout(st.idleTimer); clearTimeout(st.hintTimer);
+    if (st.hls) { try { st.hls.destroy(); } catch {} st.hls = null; }
+    if (st.docClick) document.removeEventListener("click", st.docClick);
+    if (st.video) { try { st.video.pause(); } catch {} }
+    if (st.video && Number.isFinite(st.video.duration) && st.video.duration && st.video.currentTime > st.video.duration - 10) vpClearResume(st.itemId);
+    if ("mediaSession" in navigator) { try { ["play", "pause", "seekbackward", "seekforward", "seekto"].forEach(a => navigator.mediaSession.setActionHandler(a, null)); navigator.mediaSession.metadata = null; } catch {} }
+  }
+
+  function vpBuild(item) {
+    vpDestroy();
+    const wrap = document.createElement("div");
+    wrap.className = "vp-wrap vp-paused";
+    wrap.tabIndex = -1;
+    const sources = vpSources(item);
+    const mp4s = sources.filter(s => !s.isHls);
+    const poster = item.medium || item.thumb || "";
+    const bestLabel = vpQualityLabel((mp4s[0] || sources[0]).quality);
+    wrap.innerHTML = `
+      <video class="vp-video" playsinline preload="metadata" loop${poster ? ` poster="${esc(poster)}"` : ""}></video>
+      <div class="vp-surface"></div>
+      <div class="vp-spin"><span class="vp-spinner"></span></div>
+      <div class="vp-hint vp-hint-back" hidden><i class="bi bi-arrow-counterclockwise"></i><b>10</b></div>
+      <div class="vp-hint vp-hint-fwd" hidden><i class="bi bi-arrow-clockwise"></i><b>10</b></div>
+      <div class="vp-controls">
+        <div class="vp-scrim vp-scrim-top"></div>
+        <div class="vp-scrim vp-scrim-bot"></div>
+        <div class="vp-centre">
+          <button type="button" class="vp-skip" data-vpskip="-10" aria-label="Back 10 seconds"><i class="bi bi-arrow-counterclockwise"></i><b>10</b></button>
+          <button type="button" class="vp-centre-play" aria-label="Play"><i class="bi bi-play-fill"></i></button>
+          <button type="button" class="vp-skip" data-vpskip="10" aria-label="Forward 10 seconds"><i class="bi bi-arrow-clockwise"></i><b>10</b></button>
+        </div>
+        <div class="vp-seek">
+          <span class="vp-tcur">0:00</span>
+          <div class="vp-track">
+            <div class="vp-track-bg"><div class="vp-buf"></div><div class="vp-prog"></div></div>
+            <div class="vp-knob"></div>
+            <div class="vp-tip" hidden>0:00</div>
+            <input type="range" class="vp-range" min="0" max="0" step="any" value="0" aria-label="Seek">
+          </div>
+          <span class="vp-tdur">0:00</span>
+        </div>
+        <div class="vp-tools">
+          <div class="vp-group">
+            <button type="button" class="vp-btn vp-play" aria-label="Play"><i class="bi bi-play-fill"></i></button>
+            <button type="button" class="vp-btn vp-back10" aria-label="Back 10 seconds"><i class="bi bi-arrow-counterclockwise"></i></button>
+            <button type="button" class="vp-btn vp-fwd10" aria-label="Forward 10 seconds"><i class="bi bi-arrow-clockwise"></i></button>
+            <span class="vp-vol">
+              <button type="button" class="vp-btn vp-mute" aria-label="Mute"><i class="bi bi-volume-up-fill"></i></button>
+              <input type="range" class="vp-vol-range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+            </span>
+          </div>
+          <div class="vp-group">
+            <button type="button" class="vp-btn vp-btn-txt vp-speed" aria-label="Playback speed">1&times;</button>
+            <button type="button" class="vp-btn vp-btn-txt vp-quality" aria-label="Quality">${esc(bestLabel)}</button>
+            <button type="button" class="vp-btn vp-pip" aria-label="Picture-in-picture"><i class="bi bi-pip"></i></button>
+            <button type="button" class="vp-btn vp-fs" aria-label="Fullscreen"><i class="bi bi-arrows-fullscreen"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="vp-menu vp-menu-speed" hidden></div>
+      <div class="vp-menu vp-menu-quality" hidden></div>
+      <div class="vp-error" hidden><p>This video failed to load.</p><button type="button" class="vp-retry">Try again</button></div>`;
+    const q = s => wrap.querySelector(s);
+    const st = {
+      wrap, item, itemId: String(item.id || ""),
+      video: q(".vp-video"), sources, mp4s,
+      currentSrc: null, hls: null, hlsLevels: [], qualityMode: "auto",
+      raf: 0, idleTimer: 0, hintTimer: 0, scrubbing: false, lastTap: 0, lastSaved: 0,
+      pendingTime: null, pendingPlay: false,
+      spin: q(".vp-spin"), hintBack: q(".vp-hint-back"), hintFwd: q(".vp-hint-fwd"),
+      seekEl: q(".vp-seek"), track: q(".vp-track"), prog: q(".vp-prog"), buf: q(".vp-buf"),
+      knob: q(".vp-knob"), tip: q(".vp-tip"), range: q(".vp-range"),
+      tcur: q(".vp-tcur"), tdur: q(".vp-tdur"),
+      playBtn: q(".vp-play"), muteBtn: q(".vp-mute"), volRange: q(".vp-vol-range"),
+      speedBtn: q(".vp-speed"), qualityBtn: q(".vp-quality"), pipBtn: q(".vp-pip"), fsBtn: q(".vp-fs"),
+      speedMenu: q(".vp-menu-speed"), qualityMenu: q(".vp-menu-quality"),
+      errEl: q(".vp-error"), docClick: null,
+    };
+    vp = st;
+    const video = st.video;
+
+    // ── seek UI ──
+    function vpPaintSeek() {
+      const d = Number.isFinite(video.duration) ? video.duration : 0;
+      const pos = st.scrubbing ? parseFloat(st.range.value) || 0 : video.currentTime;
+      const pct = d ? Math.min(100, (pos / d) * 100) : 0;
+      st.prog.style.width = pct + "%";
+      st.knob.style.left = pct + "%";
+      st.tip.style.left = pct + "%";
+      st.tcur.textContent = vpFmt(pos);
+      if (!st.scrubbing) st.range.value = pos;
+      let end = 0;
+      try { const b = video.buffered; for (let i = 0; i < b.length; i++) { if (b.start(i) <= video.currentTime + 0.5) end = Math.max(end, b.end(i)); } } catch {}
+      st.buf.style.width = (d ? Math.min(100, (end / d) * 100) : 0) + "%";
+    }
+    function vpTick() {
+      if (vp !== st) return;
+      if (!st.scrubbing) vpPaintSeek();
+      st.raf = requestAnimationFrame(vpTick);
+    }
+    function vpSaveResume() {
+      if (!st.itemId || !Number.isFinite(video.duration) || !video.duration || video.currentTime < 5) return;
+      const now = Date.now();
+      if (now - st.lastSaved < 5000) return;
+      st.lastSaved = now;
+      const map = vpReadResume();
+      map[st.itemId] = { pos: Math.floor(video.currentTime), dur: Math.floor(video.duration), at: now };
+      const keys = Object.keys(map);
+      if (keys.length > 50) keys.sort((a, b) => (map[a].at || 0) - (map[b].at || 0)).slice(0, keys.length - 50).forEach(k => delete map[k]);
+      try { localStorage.setItem(VP_RESUME_KEY, JSON.stringify(map)); } catch {}
+    }
+
+    // ── idle / auto-hide ──
+    function vpReveal() {
+      wrap.classList.remove("vp-idle");
+      clearTimeout(st.idleTimer);
+      if (!video.paused) st.idleTimer = setTimeout(() => {
+        if (wrap.querySelector(".vp-menu:not([hidden])")) { vpReveal(); return; }
+        wrap.classList.add("vp-idle");
+      }, 3000);
+    }
+    function vpHideNow() { if (!video.paused) { clearTimeout(st.idleTimer); wrap.classList.add("vp-idle"); } }
+
+    // ── playback ──
+    function vpToggle() { if (video.paused || video.ended) video.play().catch(() => {}); else video.pause(); }
+    function vpSeekBy(d) {
+      const end = Number.isFinite(video.duration) ? video.duration : Infinity;
+      video.currentTime = Math.min(Math.max(video.currentTime + d, 0), end);
+      const hint = d > 0 ? st.hintFwd : st.hintBack;
+      hint.hidden = false;
+      clearTimeout(st.hintTimer);
+      st.hintTimer = setTimeout(() => { st.hintBack.hidden = true; st.hintFwd.hidden = true; }, 600);
+      vpReveal();
+    }
+    function vpToggleFullscreen() {
+      if (document.fullscreenElement === wrap) { document.exitFullscreen().catch(() => {}); return; }
+      if (wrap.requestFullscreen) wrap.requestFullscreen().catch(() => toast("Fullscreen unavailable"));
+      else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+    }
+    function vpShowError() { st.errEl.hidden = false; st.spin.hidden = true; }
+    function vpSyncPlayIcon() { const ic = st.playBtn.querySelector("i"); if (ic) ic.className = video.paused ? "bi bi-play-fill" : "bi bi-pause-fill"; st.playBtn.setAttribute("aria-label", video.paused ? "Play" : "Pause"); }
+    function vpSyncMuteIcon() {
+      const silent = video.muted || video.volume === 0;
+      const ic = st.muteBtn.querySelector("i");
+      if (ic) ic.className = silent ? "bi bi-volume-mute-fill" : video.volume < 0.5 ? "bi bi-volume-down-fill" : "bi bi-volume-up-fill";
+      st.muteBtn.setAttribute("aria-label", silent ? "Unmute" : "Mute");
+      st.volRange.value = silent ? 0 : video.volume;
+    }
+    st.toggle = vpToggle; st.seekBy = vpSeekBy; st.reveal = vpReveal; st.toggleFullscreen = vpToggleFullscreen;
+
+    // ── source / quality ──
+    function setSource(srcObj) {
+      if (st.hls) { try { st.hls.destroy(); } catch {} st.hls = null; }
+      st.hlsLevels = [];
+      st.currentSrc = srcObj;
+      if (srcObj.isHls && typeof Hls !== "undefined" && Hls.isSupported()) {
+        const hls = new Hls();
+        st.hls = hls;
+        hls.loadSource(srcObj.url);
+        hls.attachMedia(video);
+        hls.on(Hls.Events.MANIFEST_PARSED, (ev, data) => {
+          const seen = new Map();
+          (data.levels || []).forEach((lv, i) => { if (!lv.height) return; const label = lv.height + "p"; if (!seen.has(label) || lv.bitrate > seen.get(label).bitrate) seen.set(label, { index: i, height: lv.height, bitrate: lv.bitrate }); });
+          st.hlsLevels = [...seen.values()].sort((a, b) => b.height - a.height);
+          if (st.hlsLevels.length) { hls.currentLevel = st.hlsLevels[0].index; st.qualityMode = st.hlsLevels[0].index; st.qualityBtn.textContent = st.hlsLevels[0].height + "p"; }
+          vpRenderQualityMenu();
+        });
+        hls.on(Hls.Events.ERROR, (ev, data) => { if (data && data.fatal) vpShowError(); });
+      } else {
+        video.src = srcObj.url;
+      }
+      vpRenderQualityMenu();
+    }
+    function vpRenderQualityMenu() {
+      const m = st.qualityMenu;
+      const check = '<i class="bi bi-check"></i>';
+      if (st.currentSrc && st.currentSrc.isHls && st.hlsLevels.length) {
+        m.innerHTML = `<button type="button" data-q="auto" class="${st.qualityMode === "auto" ? "on" : ""}">Auto${st.qualityMode === "auto" ? " " + check : ""}</button>` +
+          st.hlsLevels.map(lv => `<button type="button" data-q="${lv.index}" class="${st.qualityMode === lv.index ? "on" : ""}">${lv.height}p${st.qualityMode === lv.index ? " " + check : ""}</button>`).join("");
+      } else {
+        const opts = st.mp4s.length ? st.mp4s : st.sources;
+        m.innerHTML = opts.map((s, i) => `<button type="button" data-q="${i}" data-mp4="1" class="${st.currentSrc === s ? "on" : ""}">${esc(vpQualityLabel(s.quality))}${st.currentSrc === s ? " " + check : ""}</button>`).join("");
+      }
+      m.querySelectorAll("[data-q]").forEach(btn => btn.addEventListener("click", () => {
+        if (btn.dataset.mp4) {
+          const opts = st.mp4s.length ? st.mp4s : st.sources;
+          const chosen = opts[parseInt(btn.dataset.q, 10)];
+          if (chosen && chosen !== st.currentSrc) {
+            st.pendingTime = video.currentTime; st.pendingPlay = !video.paused;
+            setSource(chosen);
+            st.qualityBtn.textContent = vpQualityLabel(chosen.quality);
+          }
+        } else if (btn.dataset.q === "auto") {
+          st.qualityMode = "auto"; if (st.hls) st.hls.currentLevel = -1;
+          st.qualityBtn.textContent = "Auto";
+        } else {
+          const idx = parseInt(btn.dataset.q, 10);
+          st.qualityMode = idx; if (st.hls) st.hls.currentLevel = idx;
+          const lv = st.hlsLevels.find(l => l.index === idx);
+          st.qualityBtn.textContent = lv ? lv.height + "p" : "Auto";
+        }
+        m.hidden = true; vpRenderQualityMenu(); vpReveal();
+      }));
+    }
+
+    // ── menus ──
+    st.speedBtn.addEventListener("click", () => {
+      st.qualityMenu.hidden = true;
+      st.speedMenu.innerHTML = VP_SPEEDS.map(r => `<button type="button" data-speed="${r}" class="${video.playbackRate === r ? "on" : ""}">${r === 1 ? "Normal" : r + "&times;"}${video.playbackRate === r ? ' <i class="bi bi-check"></i>' : ""}</button>`).join("");
+      st.speedMenu.querySelectorAll("[data-speed]").forEach(b => b.addEventListener("click", () => {
+        video.playbackRate = parseFloat(b.dataset.speed);
+        st.speedBtn.innerHTML = video.playbackRate === 1 ? "1&times;" : video.playbackRate + "&times;";
+        st.speedMenu.hidden = true; vpReveal();
+      }));
+      st.speedMenu.hidden = !st.speedMenu.hidden;
+      vpReveal();
+    });
+    st.qualityBtn.addEventListener("click", () => {
+      st.speedMenu.hidden = true;
+      vpRenderQualityMenu();
+      st.qualityMenu.hidden = !st.qualityMenu.hidden;
+      vpReveal();
+    });
+    st.docClick = e => { if (!wrap.contains(e.target)) { st.speedMenu.hidden = true; st.qualityMenu.hidden = true; } };
+    document.addEventListener("click", st.docClick);
+
+    // ── video events ──
+    video.addEventListener("loadedmetadata", () => {
+      st.tdur.textContent = vpFmt(video.duration);
+      st.range.max = Number.isFinite(video.duration) ? video.duration : 0;
+      vpPaintSeek();
+      if (st.pendingTime != null) {
+        try { video.currentTime = st.pendingTime; } catch {}
+        st.pendingTime = null;
+        if (st.pendingPlay) { st.pendingPlay = false; video.play().catch(() => {}); }
+        return;
+      }
+      const r = vpReadResume()[st.itemId];
+      if (r && r.pos > 5 && r.dur && r.pos < r.dur - 10 && video.currentTime <= 1) {
+        video.currentTime = r.pos;
+        toast("Resumed from " + vpFmt(r.pos));
+      }
+    });
+    video.addEventListener("play", () => { wrap.classList.remove("vp-paused"); vpSyncPlayIcon(); cancelAnimationFrame(st.raf); st.raf = requestAnimationFrame(vpTick); vpReveal(); });
+    video.addEventListener("pause", () => { wrap.classList.add("vp-paused"); vpSyncPlayIcon(); cancelAnimationFrame(st.raf); clearTimeout(st.idleTimer); wrap.classList.remove("vp-idle"); });
+    video.addEventListener("waiting", () => { st.spin.hidden = false; });
+    video.addEventListener("playing", () => { st.spin.hidden = true; });
+    video.addEventListener("canplay", () => { st.spin.hidden = true; });
+    video.addEventListener("progress", vpPaintSeek);
+    video.addEventListener("timeupdate", () => { vpSaveResume(); if (video.paused && !st.scrubbing) vpPaintSeek(); });
+    video.addEventListener("seeking", vpPaintSeek);
+    video.addEventListener("ended", () => vpClearResume(st.itemId));
+    video.addEventListener("error", () => { if (video.error) vpShowError(); });
+    video.addEventListener("volumechange", () => {
+      vpSyncMuteIcon();
+      try { localStorage.setItem(VP_VOL_KEY, JSON.stringify({ volume: video.volume, muted: video.muted })); } catch {}
+    });
+
+    // ── seek bar ──
+    st.range.addEventListener("input", () => {
+      st.scrubbing = true;
+      st.seekEl.classList.add("vp-scrubbing");
+      const val = parseFloat(st.range.value) || 0;
+      st.tip.hidden = false; st.tip.textContent = vpFmt(val);
+      vpPaintSeek();
+      vpReveal();
+    });
+    st.range.addEventListener("change", () => {
+      video.currentTime = parseFloat(st.range.value) || 0;
+      st.scrubbing = false;
+      st.seekEl.classList.remove("vp-scrubbing");
+      st.tip.hidden = true;
+      vpPaintSeek();
+    });
+
+    // ── buttons ──
+    st.playBtn.addEventListener("click", () => { vpToggle(); vpReveal(); });
+    q(".vp-centre-play").addEventListener("click", () => { vpToggle(); vpReveal(); });
+    st.wrap.querySelectorAll("[data-vpskip]").forEach(b => b.addEventListener("click", () => vpSeekBy(parseInt(b.dataset.vpskip, 10))));
+    q(".vp-back10").addEventListener("click", () => vpSeekBy(-10));
+    q(".vp-fwd10").addEventListener("click", () => vpSeekBy(10));
+    st.muteBtn.addEventListener("click", () => {
+      if (video.muted || video.volume === 0) { video.muted = false; if (video.volume === 0) video.volume = 1; }
+      else video.muted = true;
+      vpReveal();
+    });
+    st.volRange.addEventListener("input", () => { video.volume = parseFloat(st.volRange.value); video.muted = video.volume === 0; });
+    st.fsBtn.addEventListener("click", () => { vpToggleFullscreen(); vpReveal(); });
+    if (!document.pictureInPictureEnabled || !video.requestPictureInPicture) st.pipBtn.style.display = "none";
+    st.pipBtn.addEventListener("click", async () => {
+      try { if (document.pictureInPictureElement) await document.exitPictureInPicture(); else await video.requestPictureInPicture(); }
+      catch { toast("Picture-in-picture unavailable"); }
+    });
+    video.addEventListener("enterpictureinpicture", () => st.pipBtn.setAttribute("aria-pressed", "true"));
+    video.addEventListener("leavepictureinpicture", () => st.pipBtn.setAttribute("aria-pressed", "false"));
+    q(".vp-retry").addEventListener("click", () => {
+      st.errEl.hidden = true; st.spin.hidden = false;
+      st.pendingTime = 0; st.pendingPlay = true;
+      setSource(st.currentSrc || sources[0]);
+    });
+
+    // ── surface gestures ──
+    const surface = q(".vp-surface");
+    surface.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") wrap.focus({ preventScroll: true }); });
+    surface.addEventListener("pointerup", e => {
+      if (e.pointerType === "mouse") { if (e.button === 0) { vpToggle(); vpReveal(); } return; }
+      const now = e.timeStamp;
+      const rect = surface.getBoundingClientRect();
+      const x = rect.width ? (e.clientX - rect.left) / rect.width : 0.5;
+      const dbl = now - st.lastTap < 300;
+      st.lastTap = dbl ? 0 : now;
+      if (dbl && (x < 0.35 || x > 0.65)) { vpSeekBy(x > 0.65 ? 10 : -10); }
+      else if (wrap.classList.contains("vp-idle") || video.paused) vpReveal();
+      else vpHideNow();
+    });
+    surface.addEventListener("dblclick", () => vpToggleFullscreen());
+    wrap.addEventListener("pointermove", e => { if (e.pointerType === "mouse") vpReveal(); });
+    wrap.addEventListener("pointerdown", () => vpReveal());
+    wrap.addEventListener("pointerenter", () => { vpHover = true; });
+    wrap.addEventListener("pointerleave", e => { vpHover = false; if (e.pointerType === "mouse") vpHideNow(); });
+    wrap.addEventListener("focus", () => vpReveal());
+
+    // ── init ──
+    const savedVol = vpReadVol();
+    video.volume = savedVol.volume; video.muted = savedVol.muted;
+    vpSyncMuteIcon();
+    setSource(sources[0]);
+    video.play().catch(() => {});
+    if ("mediaSession" in navigator) {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({ title: (item.title || item.description || "Video").slice(0, 120), artwork: poster ? [{ src: poster }] : [] });
+        navigator.mediaSession.setActionHandler("play", () => video.play().catch(() => {}));
+        navigator.mediaSession.setActionHandler("pause", () => video.pause());
+        navigator.mediaSession.setActionHandler("seekbackward", d => vpSeekBy(-(d.seekOffset || 10)));
+        navigator.mediaSession.setActionHandler("seekforward", d => vpSeekBy(d.seekOffset || 10));
+        navigator.mediaSession.setActionHandler("seekto", d => { if (d.seekTime !== undefined) video.currentTime = d.seekTime; });
+      } catch {}
+    }
+    return wrap;
+  }
+  document.addEventListener("fullscreenchange", () => {
+    if (!vp) return;
+    const on = document.fullscreenElement === vp.wrap;
+    const ic = vp.fsBtn && vp.fsBtn.querySelector("i");
+    if (ic) ic.className = on ? "bi bi-fullscreen-exit" : "bi bi-arrows-fullscreen";
+  });
+
   function closeModal() {
+    vpDestroy();
     const vid = $("modal-img-wrap").querySelector("video");
     if (vid) { vid.pause(); if(vid._hls){vid._hls.destroy();vid._hls=null;} vid.src=""; }
     $("modal-backdrop").classList.remove("open");
@@ -4076,6 +5043,21 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
   document.addEventListener("keydown", e => {
     if ($("modal-backdrop").classList.contains("open")) {
       if (e.key==="Escape") closeModal();
+      if (vp && vp.video && (vpHover || vp.wrap.contains(document.activeElement))) {
+        const v = vp.video;
+        if (e.key===" " || e.key==="k") { e.preventDefault(); vp.toggle(); }
+        else if (e.key==="j") vp.seekBy(-10);
+        else if (e.key==="l") vp.seekBy(10);
+        else if (e.key==="ArrowLeft") { e.preventDefault(); vp.seekBy(-5); }
+        else if (e.key==="ArrowRight") { e.preventDefault(); vp.seekBy(5); }
+        else if (e.key==="ArrowUp") { e.preventDefault(); v.muted = false; v.volume = Math.min(1, v.volume + 0.05); }
+        else if (e.key==="ArrowDown") { e.preventDefault(); v.muted = false; v.volume = Math.max(0, v.volume - 0.05); }
+        else if (e.key==="m") { v.muted = !v.muted; }
+        else if (e.key==="f") { e.preventDefault(); vp.toggleFullscreen(); }
+        else return;
+        vp.reveal();
+        return;
+      }
       if (e.key==="ArrowLeft") modalStep(-1);
       if (e.key==="ArrowRight") modalStep(1);
       return;
@@ -4295,7 +5277,8 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
   }
 
   function renderFeedGrid(append) {
-    const html = state.feedItems.map((item, i) => {
+    if (!state.feedMode) return; // a search started after this batch was fetched — don't clobber it
+    const html = state.feedItems.filter(it => !state.hiddenIds.has(String(it.id))).map((item, i) => {
       const isVideo = item.type === "video";
       const hasThumb = isVideo && item.thumb && !/\.mp4$/i.test(item.thumb);
       const src = isVideo ? null : (item.medium || item.thumb || item.original);
@@ -4306,14 +5289,21 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       return `<figure class="card" data-index="${i}" style="--has-desc:${descSnippet?1:0};">
         <button class="card-fav${favActive}" data-id="${esc(item.id)}" data-idx="${i}" type="button"><i class="bi ${favIcon}"></i></button>
         ${isVideo ? `<span class="video-badge"><i class="bi bi-play-circle-fill"></i></span>` : ""}
+        ${item.type === "video" && item.duration ? `<span class="card-duration">${fmtDur(item.duration)}</span>` : ""}
+        ${item.is_shopping && item.price != null ? `<span class="card-price">${fmtPrice(item)}</span>` : ""}
         ${isVideo
           ? (hasThumb ? `<img loading="lazy" src="${esc(item.thumb)}" alt="" />` : `<div class="video-placeholder"><i class="bi bi-film"></i></div>`)
-          : `<img loading="lazy" src="${esc(src)}" alt="" onerror="this.onerror=null;if(this.src!=='${esc(item.original)}')this.src='${esc(item.original)}';" />`}
+          : `<img loading="lazy" src="${esc(src)}" alt=""${(item.width && item.height) ? ` style="aspect-ratio:${item.width}/${item.height};${item.dominant_color ? `background:${esc(item.dominant_color)};` : ""}"` : ""} onerror="this.onerror=null;if(this.src!=='${esc(item.original)}')this.src='${esc(item.original)}';" />`}
         ${savesVal ? `<span class="card-saves"><i class="bi bi-bookmark-fill"></i> ${savesVal > 999 ? (savesVal/1000).toFixed(1)+"k" : savesVal}</span>` : ""}
         ${descSnippet ? `<div class="card-desc-overlay"><div class="card-desc-text">${descSnippet}</div></div>` : ""}
         <div class="card-overlay">
           <button class="icon-btn" data-act="copy" type="button" title="Copy URL"><i class="bi bi-link-45deg"></i></button>
           <button class="icon-btn" data-act="download" type="button" title="Download"><i class="bi bi-cloud-arrow-down"></i></button>
+        </div>
+        <button class="card-save" data-idx="${i}" type="button">Save</button>
+        <div class="card-foot">
+          ${item.pinner ? `<span class="card-creator">${item.pinner.avatar ? `<img src="${esc(item.pinner.avatar)}" alt="" />` : ""}<span>${esc(item.pinner.username || "")}</span></span><em>SAVE for LATER</em>` : `<span></span>`}
+          <button class="card-menu" data-idx="${i}" type="button" aria-label="More options"><i class="bi bi-three-dots"></i></button>
         </div>
       </figure>`;
     }).join("");
@@ -4366,6 +5356,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     if (state.data) return;
     state.feedMode = true;
     resultsWrap.hidden = false;
+    $("results-topbar").hidden = true; $("topic-chips").hidden = true;
     $("results-meta").innerHTML = `<strong><i class="bi bi-stars"></i> For you</strong><span class="stat">Auto-curated, like your Pinterest home feed</span>`;
     $("pager").hidden = true;
     showSkeletons();
@@ -4413,12 +5404,19 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       <span class="num-badge">#${item.number}</span>
       <button class="card-fav${favActive}" data-id="${esc(item.id)}" data-idx="${i}" type="button"><i class="bi ${favIcon}"></i></button>
       ${isVideo ? `<span class="video-badge"><i class="bi bi-play-circle-fill"></i></span>` : ""}
+      ${item.type === "video" && item.duration ? `<span class="card-duration">${fmtDur(item.duration)}</span>` : ""}
+      ${item.is_shopping && item.price != null ? `<span class="card-price">${fmtPrice(item)}</span>` : ""}
       ${isVideo
         ? (hasThumb ? `<img loading="lazy" src="${esc(item.thumb)}" alt="" />` : `<div class="video-placeholder"><i class="bi bi-film"></i></div>`)
-        : `<img loading="lazy" src="${esc(src)}" alt="" onerror="this.onerror=null;if(this.src!=='${esc(item.original)}')this.src='${esc(item.original)}';" />`}
+        : `<img loading="lazy" src="${esc(src)}" alt=""${(item.width && item.height) ? ` style="aspect-ratio:${item.width}/${item.height};${item.dominant_color ? `background:${esc(item.dominant_color)};` : ""}"` : ""} onerror="this.onerror=null;if(this.src!=='${esc(item.original)}')this.src='${esc(item.original)}';" />`}
       <div class="card-overlay">
         <button class="icon-btn" data-act="copy" type="button" title="Copy URL"><i class="bi bi-link-45deg"></i></button>
         <button class="icon-btn" data-act="download" type="button" title="Download"><i class="bi bi-cloud-arrow-down"></i></button>
+      </div>
+      <button class="card-save" data-idx="${i}" type="button">Save</button>
+      <div class="card-foot">
+        ${item.pinner ? `<span class="card-creator">${item.pinner.avatar ? `<img src="${esc(item.pinner.avatar)}" alt="" />` : ""}<span>${esc(item.pinner.username || "")}</span></span><em>SAVE for LATER</em>` : `<span></span>`}
+        <button class="card-menu" data-idx="${i}" type="button" aria-label="More options"><i class="bi bi-three-dots"></i></button>
       </div>
     </figure>`;
   }
@@ -4437,6 +5435,543 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     });
   }
 
+
+  // ── v6.0.0 Pinterest UI ──────────────────────────────────
+  // Views: Home (feed) / Search (ideas) / Profile (local) + docs/faq/downloader.
+  const VIEWS = ["home","search","profile","docs","features","faq","downloader"];
+  const PILL_ICONS = { home:["bi-house","bi-house-fill"], search:["bi-search","bi-search"], profile:["bi-person","bi-person-fill"] };
+  function syncPill(sec) {
+    document.querySelectorAll(".pin-pill button").forEach(b => {
+      const on = b.dataset.view === sec;
+      b.classList.toggle("active", on);
+      const ic = b.querySelector("i");
+      if (ic && PILL_ICONS[b.dataset.view]) ic.className = "bi " + PILL_ICONS[b.dataset.view][on ? 1 : 0];
+    });
+  }
+  function switchView(sec) {
+    if (!VIEWS.includes(sec)) sec = "home";
+    state.section = sec;
+    document.querySelectorAll("main > .section").forEach(s => s.classList.toggle("active", s.id === "section-" + sec));
+    document.querySelectorAll("[data-section]").forEach(l => l.classList.toggle("active", l.dataset.section === sec));
+    syncPill(sec);
+    window.scrollTo({ top: 0, behavior: "auto" });
+    if (sec === "search") { loadIdeas(); renderSearchRecent(); }
+    if (sec === "profile") renderProfile();
+  }
+  // The pill nav sits after this script in the document, so wire it once parsing finishes.
+  window.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".pin-pill button").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
+  });
+  // Keep the pill in sync when a header/footer link switches section.
+  document.addEventListener("click", e => {
+    const link = e.target.closest("[data-section]");
+    if (!link) return;
+    const sec = link.dataset.section;
+    syncPill(sec);
+    if (sec === "search") { loadIdeas(); renderSearchRecent(); }
+    if (sec === "profile") renderProfile();
+  });
+
+  // Header search + avatar + mobile header buttons
+  const headerInput = $("header-search-input");
+  if (headerInput) headerInput.addEventListener("keydown", e => {
+    if (e.key === "Enter") { const q = e.target.value.trim(); if (q) { doSearch(q, 1); switchView("home"); } }
+  });
+  $("header-search-cam").addEventListener("click", () => { switchView("downloader"); setTimeout(() => $("dl-input").focus(), 300); toastInfo("Visual search", "Paste an image URL or a pin link to resolve it"); });
+  $("header-avatar").addEventListener("click", () => switchView("profile"));
+  $("pin-create").addEventListener("click", () => { switchView("downloader"); setTimeout(() => $("dl-input").focus(), 300); });
+  $("pin-messages").addEventListener("click", () => toastInfo("Messages need a Pinterest login", "This demo has no login — your profile here is local only"));
+
+  // ── Deep-pass helpers ──────────────────────────────────
+  function fmtDur(s) {
+    s = Math.round(Number(s) || 0);
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }
+  function fmtPrice(it) {
+    const cur = it.currency || "";
+    const sym = { USD: "$", EUR: "€", GBP: "£" }[cur] || "";
+    return esc(sym ? sym + it.price : (cur ? it.price + " " + cur : String(it.price)));
+  }
+  document.querySelectorAll("#topbar-menu [data-mtype]").forEach(b => b.addEventListener("click", () => {
+    state.searchType = b.dataset.mtype;
+    $("topbar-menu").hidden = true;
+    if (state.query) doSearch(state.query, 1);
+    toast(b.dataset.mtype === "all" ? "Showing all pins" : b.dataset.mtype === "video" ? "Videos only" : "Images only");
+  }));
+  $("menu-shop-only").addEventListener("click", () => {
+    state.shopOnly = !state.shopOnly;
+    $("topbar-menu").hidden = true;
+    if (state.data) renderResults();
+    toast(state.shopOnly ? "Shopping only — showing product pins" : "Shopping filter off");
+  });
+
+  // ── Favorites toggle (shared by grid Save, sheet, detail) ─
+  function favToggle(item) {
+    const added = toggleFav(item);
+    document.querySelectorAll(`.card-fav[data-id="${item.id}"]`).forEach(b => {
+      b.classList.toggle("fav-active", added);
+      b.innerHTML = added ? `<i class="bi bi-heart-fill"></i>` : `<i class="bi bi-heart"></i>`;
+    });
+    syncModalFav(item);
+    const lbl = $("sheet-save-label");
+    if (lbl && sheetItem && String(sheetItem.id) === String(item.id)) lbl.textContent = added ? "Saved" : "Save";
+    toast(added ? "Saved to favorites" : "Removed from favorites");
+    return added;
+  }
+
+  // ── Pin bottom sheet ─────────────────────────────────────
+  let sheetItem = null, sheetCard = null;
+  function openPinSheet(item, card) {
+    sheetItem = item; sheetCard = card || null;
+    $("sheet-picker").hidden = true;
+    $("pin-sheet-img").src = item.medium || item.thumb || item.original;
+    $("sheet-save-label").textContent = isFav(item.id) ? "Saved" : "Save";
+    $("pin-sheet-backdrop").classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+  function closePinSheet() { $("pin-sheet-backdrop").classList.remove("open"); document.body.style.overflow = ""; }
+  $("pin-sheet-close").addEventListener("click", closePinSheet);
+  $("pin-sheet-backdrop").addEventListener("click", e => { if (e.target === $("pin-sheet-backdrop")) closePinSheet(); });
+  $("sheet-save").addEventListener("click", () => {
+    if (!sheetItem) return;
+    if (isFav(sheetItem.id)) { unsaveEverywhere(sheetItem); return; }
+    openBoardPicker(sheetItem);
+  });
+  function unsaveEverywhere(item) {
+    const favs = getFavs(); delete favs[item.id]; saveFavs(favs);
+    const boards = getBoards();
+    let changed = false;
+    boards.forEach(b => { const n = b.pins.length; b.pins = b.pins.filter(p => String(p.id) !== String(item.id)); if (b.pins.length !== n) changed = true; });
+    if (changed) saveBoards(boards);
+    syncModalFav(item);
+    $("sheet-save-label").textContent = "Save";
+    toast("Removed from favorites");
+  }
+  function savePinToBoard(item, board) {
+    const boards = getBoards();
+    const b = boards.find(x => x.id === board.id);
+    if (b && !b.pins.some(p => String(p.id) === String(item.id))) { b.pins.push(item); saveBoards(boards); }
+    if (!isFav(item.id)) toggleFav(item);
+    syncModalFav(item);
+    $("sheet-save-label").textContent = "Saved to " + board.name;
+    toast(`Saved to ${board.name}`);
+    closePinSheet();
+  }
+  function openBoardPicker(item) {
+    const rows = $("sheet-picker-rows");
+    const boards = getBoards();
+    rows.innerHTML =
+      `<button type="button" data-pick="fav"><i class="bi bi-heart"></i>Save to Favorites</button>` +
+      boards.map(b => `<button type="button" data-pick="${b.id}"><i class="bi bi-kanban"></i>${esc(b.name)} · ${b.pins.length} Pin${b.pins.length === 1 ? "" : "s"}</button>`).join("");
+    rows.querySelectorAll("[data-pick]").forEach(btn => btn.addEventListener("click", () => {
+      if (btn.dataset.pick === "fav") { favToggle(item); $("sheet-save-label").textContent = "Saved"; closePinSheet(); return; }
+      const b = boards.find(x => x.id === btn.dataset.pick);
+      if (b) savePinToBoard(item, b);
+    }));
+    $("sheet-picker").hidden = false;
+  }
+  $("sheet-board-create-btn").addEventListener("click", () => {
+    const name = $("sheet-board-name").value.trim();
+    if (!name || !sheetItem) return;
+    const boards = getBoards();
+    const b = { id: "b" + Date.now(), name, pins: [sheetItem], createdAt: Date.now() };
+    boards.push(b); saveBoards(boards);
+    if (!isFav(sheetItem.id)) toggleFav(sheetItem);
+    syncModalFav(sheetItem);
+    $("sheet-save-label").textContent = "Saved to " + name;
+    $("sheet-board-name").value = "";
+    toast(`Board "${name}" created`);
+    closePinSheet();
+  });
+  $("sheet-share").addEventListener("click", () => { if (!sheetItem) return; navigator.clipboard.writeText(sheetItem.original).then(() => toast("Pin link copied")); });
+  $("sheet-download").addEventListener("click", () => { if (!sheetItem) return; window.location.href = API_BASE + sheetItem.download; toastInfo("Download started"); closePinSheet(); });
+  $("sheet-collage").addEventListener("click", () => { if (!sheetItem) return; addToTray(sheetItem); closePinSheet(); });
+  $("sheet-report").addEventListener("click", () => { toast("Thanks — we'll review this Pin"); closePinSheet(); });
+  $("sheet-more").addEventListener("click", () => {
+    if (!sheetItem) return;
+    const kw = (sheetItem.description || "").split(/\s+/).filter(Boolean).slice(0, 3).join(" ") || (state.data && state.data.query) || "aesthetic";
+    closePinSheet(); doSearch(kw, 1); switchView("home");
+  });
+  $("sheet-less").addEventListener("click", () => {
+    if (!sheetItem) return;
+    state.hiddenIds.add(String(sheetItem.id));
+    if (sheetCard) sheetCard.style.display = "none";
+    toast("We'll show you less like this");
+    closePinSheet();
+  });
+
+  // ── Results top bar + topic chips ────────────────────────
+  function showResultsTopbar(q) {
+    $("results-topbar").hidden = false;
+    $("topbar-query-text").textContent = q;
+    $("topbar-menu").hidden = true;
+  }
+  $("topbar-back").addEventListener("click", () => switchView("search"));
+  $("topbar-query").addEventListener("click", () => { switchView("search"); setTimeout(() => $("pin-search-input").focus(), 200); });
+  $("topbar-filter").addEventListener("click", () => { $("topbar-menu").hidden = !$("topbar-menu").hidden; });
+  document.querySelectorAll("#topbar-menu [data-sort]").forEach(b => b.addEventListener("click", () => {
+    const t = document.querySelector(`.sort-option[data-sort="${b.dataset.sort}"]`);
+    if (t) t.click();
+    $("topbar-menu").hidden = true;
+  }));
+  document.querySelectorAll("#topbar-menu [data-density]").forEach(b => b.addEventListener("click", () => {
+    const t = document.querySelector(`.density-option[data-density="${b.dataset.density}"]`);
+    if (t) t.click();
+    $("topbar-menu").hidden = true;
+  }));
+  const CHIP_COLORS = ["#7A1FA2", "#435ee5", "#00875A", "#B60C0C"];
+  async function loadTopicChips(query) {
+    const wrap = $("topic-chips");
+    if (!wrap) return;
+    let suggs = [];
+    try {
+      const ctrl = new AbortController();
+      const to = setTimeout(() => ctrl.abort(), 10000);
+      const r = await fetch(API_BASE + "/api/pin/autocomplete?term=" + encodeURIComponent(query), { signal: ctrl.signal });
+      clearTimeout(to);
+      const j = await r.json();
+      if (j.status && Array.isArray(j.suggestions))
+        suggs = j.suggestions.map(s => (typeof s === "string" ? s : (s.text || s.query || s.label || ""))).filter(Boolean).slice(0, 5);
+    } catch {}
+    if (!suggs.length) suggs = [query + " wallpaper", query + " aesthetic", query + " ideas"];
+    wrap.innerHTML = `<button class="topic-chip less-ai${state.lessAI ? " on" : ""}" type="button">Less AI</button>` +
+      suggs.map((s, i) => `<button class="topic-chip" type="button" style="background:${CHIP_COLORS[i % CHIP_COLORS.length]}" data-q="${esc(s)}">${esc(s)}</button>`).join("");
+    wrap.querySelector(".less-ai").addEventListener("click", function() {
+      state.lessAI = !state.lessAI;
+      this.classList.toggle("on", state.lessAI);
+      if (state.data) renderResults();
+      toast(state.lessAI ? "Less AI — hiding AI-generated pins" : "Less AI off");
+    });
+    wrap.querySelectorAll(".topic-chip[data-q]").forEach(ch => ch.addEventListener("click", () => doSearch(ch.dataset.q, 1)));
+  }
+
+  // ── Search view: ideas tiles from real trending ──────────
+  let ideasLoaded = false, trendingCache = null;
+  // Tile thumbs share the upstream with real searches — run at most 3 at a
+  // time, and drop them the moment a real search starts. A single search
+  // takes ~15s; 15 concurrent ones take ~2min each (upstream throttle).
+  let tileThumbRunning = 0;
+  const tileThumbQueue = [];
+  const tileThumbCtrls = new Set();
+  function tileThumbRunNext() {
+    if (tileThumbRunning >= 3) return;
+    const job = tileThumbQueue.shift();
+    if (!job) return;
+    tileThumbRunning++;
+    const ctrl = new AbortController();
+    tileThumbCtrls.add(ctrl);
+    fetch(API_BASE + "/api/pin/search?query=" + encodeURIComponent(job.topic) + "&per_page=1&page=1", { signal: ctrl.signal })
+      .then(r => r.json())
+      .then(j => {
+        const it = j.results && j.results[0];
+        job.resolve(it ? { src: it.medium || it.thumb || it.original, total: j.total } : null);
+      })
+      .catch(() => job.resolve(null))
+      .finally(() => { tileThumbCtrls.delete(ctrl); tileThumbRunning--; tileThumbRunNext(); });
+  }
+  function tileThumb(topic) {
+    return new Promise(resolve => {
+      tileThumbQueue.push({ topic, resolve });
+      tileThumbRunNext();
+    });
+  }
+  function tileThumbAbortAll() {
+    tileThumbCtrls.forEach(c => { try { c.abort(); } catch {} });
+    tileThumbCtrls.clear();
+    while (tileThumbQueue.length) tileThumbQueue.shift().resolve(null);
+  }
+  function renderIdeaTiles(gridEl, topics) {
+    gridEl.innerHTML = topics.map(t => `<div class="idea-tile" data-q="${esc(t)}"><span>${esc(t)}</span></div>`).join("");
+    gridEl.querySelectorAll(".idea-tile").forEach(tile => {
+      tile.addEventListener("click", () => { doSearch(tile.dataset.q, 1); switchView("home"); });
+      tileThumb(tile.dataset.q).then(res => {
+        if (res && res.src) {
+          const img = document.createElement("img");
+          img.loading = "lazy"; img.alt = ""; img.src = res.src;
+          tile.prepend(img);
+        }
+      });
+    });
+  }
+  async function loadIdeas() {
+    if (ideasLoaded) return; ideasLoaded = true;
+    const ideasGrid = $("ideas-grid"), popGrid = $("popular-grid");
+    const sk = n => Array.from({length: n}, () => `<div class="idea-tile idea-sk"></div>`).join("");
+    ideasGrid.innerHTML = sk(8); popGrid.innerHTML = sk(6);
+    let topics = [];
+    try {
+      const r = await fetch(API_BASE + "/api/pin/trending");
+      const j = await r.json();
+      if (j.status && j.topics && j.topics.length) topics = j.topics.map(t => t.topic);
+    } catch {}
+    if (topics.length < 8) {
+      const fb = ["anime wallpaper","aesthetic room","cute cat","nature 4k","minimalist design","fashion outfit","dark academia","flower photography","abstract art","sports cars","gaming setup","cozy interior","sunset landscape","manga art"];
+      topics = [...new Set([...topics, ...fb])];
+    }
+    trendingCache = topics;
+    renderIdeaTiles(ideasGrid, topics.slice(0, 8));
+    renderIdeaTiles(popGrid, topics.slice(8, 14));
+    renderBoardSuggestions(topics.slice(0, 4));
+  }
+  function renderSearchRecent() {
+    const list = getRecent();
+    const wrap = $("search-recent");
+    if (!wrap) return;
+    wrap.innerHTML = list.map(q => `<button class="chip" type="button" data-q="${esc(q)}">${esc(q)}</button>`).join("");
+    wrap.querySelectorAll(".chip").forEach(ch => ch.addEventListener("click", () => { doSearch(ch.dataset.q, 1); switchView("home"); }));
+  }
+  $("pin-search-input").addEventListener("keydown", e => {
+    if (e.key === "Enter") { const q = e.target.value.trim(); if (q) { doSearch(q, 1); switchView("home"); } }
+  });
+  $("pin-search-cam").addEventListener("click", () => { switchView("downloader"); setTimeout(() => $("dl-input").focus(), 300); toastInfo("Visual search", "Paste an image URL or a pin link to resolve it"); });
+  $("pin-surprise").addEventListener("click", () => {
+    const pool = (trendingCache && trendingCache.length) ? trendingCache : feedTopicPool();
+    const q = pool[Math.floor(Math.random() * pool.length)];
+    doSearch(q, 1); switchView("home");
+  });
+
+  // ── Pin detail actions ───────────────────────────────────
+  $("modal-save").addEventListener("click", () => { const it = state.viewOrder[state.modalIndex]; if (it) favToggle(it); });
+  $("pin-like").addEventListener("click", () => { const it = state.viewOrder[state.modalIndex]; if (it) favToggle(it); });
+  $("pin-comment").addEventListener("click", () => { const p = $("detail-panel"); if (p) p.scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+  $("pin-share").addEventListener("click", () => { const it = state.viewOrder[state.modalIndex]; if (it) navigator.clipboard.writeText(it.original).then(() => toast("Pin link copied")); });
+  $("pin-more").addEventListener("click", () => { const it = state.viewOrder[state.modalIndex]; if (it) openPinSheet(it); });
+  $("modal-back").addEventListener("click", closeModal);
+  $("modal-visual").addEventListener("click", () => {
+    const it = state.viewOrder[state.modalIndex]; if (!it) return;
+    const kw = (it.description || "").split(/\s+/).filter(Boolean).slice(0, 3).join(" ") || (state.data && state.data.query) || "aesthetic";
+    closeModal(); doSearch(kw, 1);
+  });
+
+  // ── Collage tray (client-side, self-contained SVG) ───────
+  const TRAY_KEY = "pinapi_collage_tray";
+  const COLLAGE_KEY = "pinapi_collages";
+  const getTray = () => { try { return JSON.parse(localStorage.getItem(TRAY_KEY) || "[]"); } catch { return []; } };
+  const saveTray = t => localStorage.setItem(TRAY_KEY, JSON.stringify(t));
+  const getCollages = () => { try { return JSON.parse(localStorage.getItem(COLLAGE_KEY) || "[]"); } catch { return []; } };
+  const saveCollages = c => localStorage.setItem(COLLAGE_KEY, JSON.stringify(c));
+  function addToTray(item) {
+    const tray = getTray();
+    if (tray.some(t => String(t.id) === String(item.id))) { toast("Already in your collage"); return; }
+    tray.push(item); saveTray(tray.slice(0, 9));
+    toast(`Added to collage (${tray.length}/9)`);
+  }
+  async function buildTrayCollage(items, title) {
+    const fetchCell = async (it) => {
+      const url = it.medium || it.thumb || it.original;
+      try {
+        const c = new AbortController();
+        const to = setTimeout(() => c.abort(), 20000);
+        const r = await fetch(API_BASE + "/api/pin/proxy?url=" + encodeURIComponent(url), { signal: c.signal });
+        clearTimeout(to);
+        const blob = await r.blob();
+        return await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(blob); });
+      } catch { return null; }
+    };
+    const cells = await Promise.all(items.slice(0, 9).map(fetchCell));
+    const W = 800, cols = 3, pad = 15, cellW = Math.floor((W - pad * (cols + 1)) / cols), cellH = Math.round(cellW * 1.3);
+    const rows = Math.max(1, Math.ceil(cells.length / cols));
+    const H = 110 + pad + rows * (cellH + pad) + 70;
+    let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#1e1e1e"/><text x="20" y="45" font-size="24" fill="#ffffff">Pinterest Collage</text><text x="20" y="75" font-size="16" fill="#b0b0b0">${esc(title || "My collage")} — ${cells.length} pins</text>`;
+    cells.forEach((d, i) => {
+      const col = i % cols, row = Math.floor(i / cols);
+      const x = pad + col * (cellW + pad), y = 110 + pad + row * (cellH + pad);
+      svg += `<clipPath id="c${i}"><rect x="${x}" y="${y}" width="${cellW}" height="${cellH}" rx="12"/></clipPath><g clip-path="url(#c${i})"><rect x="${x}" y="${y}" width="${cellW}" height="${cellH}" fill="#2a2a2e"/>` +
+        (d ? `<image x="${x}" y="${y}" width="${cellW}" height="${cellH}" preserveAspectRatio="xMidYMid slice" href="${d}"/>` : "") + `</g>`;
+    });
+    svg += `<text x="${W / 2}" y="${H - 28}" font-size="18" font-weight="bold" fill="#ffffff" text-anchor="middle">Pinterest API</text></svg>`;
+    return svg;
+  }
+  function showTrayCollage(items, title, saveHist) {
+    const img = $("collage-img"), err = $("collage-error"), spin = $("collage-spinner"), dl = $("collage-download"), retry = $("collage-retry");
+    img.style.display = "none"; err.style.display = "none"; dl.style.display = "none"; retry.style.display = "none"; spin.style.display = "block";
+    img.onload = () => { spin.style.display = "none"; img.style.display = "block"; dl.style.display = "inline-flex"; };
+    img.onerror = () => { spin.style.display = "none"; err.style.display = "block"; };
+    $("collage-backdrop").classList.add("open"); document.body.style.overflow = "hidden";
+    buildTrayCollage(items, title).then(svg => {
+      const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+      img.src = url; dl.href = url; dl.download = "pinterest-collage.svg";
+      if (saveHist !== false) {
+        const hist = getCollages();
+        hist.unshift({ id: "c" + Date.now(), title: title || "My collage", count: items.length, items, createdAt: Date.now() });
+        saveCollages(hist.slice(0, 6));
+      }
+    }).catch(() => { spin.style.display = "none"; err.style.display = "block"; });
+  }
+  // Toolbar Collage button: tray collage when the tray has pins, else the
+  // existing query collage. Replace the button to drop the old listener.
+  const _bc = $("btn-collage");
+  if (_bc) {
+    const _clone = _bc.cloneNode(true);
+    _bc.replaceWith(_clone);
+    _clone.addEventListener("click", () => {
+      const tray = getTray();
+      if (tray.length) { showTrayCollage(tray, "My collage"); return; }
+      if (!state.data) return;
+      const url = API_BASE + "/api/pin/collage?query=" + encodeURIComponent(state.data.query) + "&page=" + state.data.page;
+      const img = $("collage-img"), err = $("collage-error"), spin = $("collage-spinner"), dl = $("collage-download"), retry = $("collage-retry");
+      img.style.display = "none"; err.style.display = "none"; dl.style.display = "none"; retry.style.display = "none"; spin.style.display = "block";
+      img.onload = () => { spin.style.display = "none"; img.style.display = "block"; dl.style.display = "inline-flex"; dl.href = url; };
+      img.onerror = () => { spin.style.display = "none"; err.style.display = "block"; retry.style.display = "inline-flex"; retry.onclick = () => { closeCollage(); setTimeout(() => $("btn-collage").click(), 300); }; };
+      img.src = url;
+      $("collage-backdrop").classList.add("open"); document.body.style.overflow = "hidden";
+    });
+  }
+
+  // ── Profile ──────────────────────────────────────────────
+  const BOARDS_KEY = "pinapi_boards";
+  const getBoards = () => { try { return JSON.parse(localStorage.getItem(BOARDS_KEY) || "[]"); } catch { return []; } };
+  const saveBoards = b => localStorage.setItem(BOARDS_KEY, JSON.stringify(b));
+  let profDensity = "md";
+  function renderProfile() {
+    renderFavGrid();
+    renderBoardsPane();
+    renderCollagesPane();
+  }
+  function renderFavGrid() {
+    const q = ($("prof-search-input").value || "").toLowerCase();
+    let items = Object.values(getFavs());
+    if (q) items = items.filter(it => ((it.description || "") + " " + (it.id || "")).toLowerCase().includes(q));
+    const gridEl = $("prof-fav-grid");
+    gridEl.className = "grid density-" + profDensity + " prof-fav-grid";
+    if (!items.length) {
+      gridEl.innerHTML = `<div class="empty-state" style="column-span:all;"><div class="icon"><i class="bi bi-heart"></i></div><h3>No saved Pins yet</h3><p>Tap Save on any Pin and it will show up here.</p></div>`;
+    } else {
+      gridEl.innerHTML = items.map((item, i) => `<figure class="card" data-pidx="${i}"><img loading="lazy" src="${esc(item.medium || item.thumb || item.original)}" alt="" /><button class="card-menu" data-pidx="${i}" type="button" aria-label="More options"><i class="bi bi-three-dots"></i></button></figure>`).join("");
+    }
+    $("prof-fav-count").textContent = items.length === 1 ? "1 Pin saved" : items.length + " Pins saved";
+    gridEl.querySelectorAll(".card").forEach(card => {
+      card.addEventListener("click", e => {
+        const idx = parseInt(card.dataset.pidx, 10);
+        if (e.target.closest(".card-menu")) { openPinSheet(items[idx], card); return; }
+        openModal(idx, items);
+      });
+    });
+  }
+  function switchProfileTab(tab) {
+    document.querySelectorAll(".prof-tabs button").forEach(b => b.classList.toggle("active", b.dataset.ptab === tab));
+    $("prof-pane-pins").hidden = tab !== "pins";
+    $("prof-pane-boards").hidden = tab !== "boards";
+    $("prof-pane-collages").hidden = tab !== "collages";
+    if (tab === "boards") renderBoardsPane();
+    if (tab === "collages") renderCollagesPane();
+  }
+  document.querySelectorAll(".prof-tabs button").forEach(b => b.addEventListener("click", () => switchProfileTab(b.dataset.ptab)));
+  $("prof-search-input").addEventListener("input", renderFavGrid);
+  $("prof-density").addEventListener("click", () => { profDensity = profDensity === "md" ? "lg" : "md"; renderFavGrid(); });
+  $("prof-chip-favs").addEventListener("click", () => { switchProfileTab("pins"); $("prof-chip-favs").classList.add("active"); $("prof-chip-created").classList.remove("active"); });
+  $("prof-chip-created").addEventListener("click", () => { switchProfileTab("boards"); $("prof-chip-created").classList.add("active"); $("prof-chip-favs").classList.remove("active"); });
+  $("prof-share").addEventListener("click", () => navigator.clipboard.writeText(location.href).then(() => toast("Profile link copied")));
+  $("prof-settings").addEventListener("click", () => $("settings-sheet-backdrop").classList.add("open"));
+  $("settings-sheet-close").addEventListener("click", () => $("settings-sheet-backdrop").classList.remove("open"));
+  $("settings-sheet-backdrop").addEventListener("click", e => { if (e.target === $("settings-sheet-backdrop")) $("settings-sheet-backdrop").classList.remove("open"); });
+  $("set-clear-favs").addEventListener("click", () => { saveFavs({}); renderFavPanel(); renderProfile(); toast("Favorites cleared"); $("settings-sheet-backdrop").classList.remove("open"); });
+  $("set-clear-recent").addEventListener("click", () => { try { localStorage.removeItem(RECENT_KEY); } catch {} renderRecent(); renderSearchRecent(); toast("Recent searches cleared"); $("settings-sheet-backdrop").classList.remove("open"); });
+  $("set-clear-tray").addEventListener("click", () => { saveTray([]); toast("Collage tray cleared"); $("settings-sheet-backdrop").classList.remove("open"); });
+  $("set-about").addEventListener("click", () => { toastInfo("Pinterest API v6.0.0", "2026 Pinterest UI rebuild — no login, profile is local only"); $("settings-sheet-backdrop").classList.remove("open"); });
+  $("prof-plus").addEventListener("click", () => {
+    switchProfileTab("boards");
+    $("board-create").hidden = false;
+    setTimeout(() => $("board-name-input").focus(), 200);
+  });
+  $("board-create-btn").addEventListener("click", () => {
+    const name = $("board-name-input").value.trim();
+    if (!name) { $("board-name-input").focus(); return; }
+    $("board-name-input").value = "";
+    $("board-create").hidden = true;
+    createBoard(name);
+  });
+  $("board-name-input").addEventListener("keydown", e => { if (e.key === "Enter") $("board-create-btn").click(); });
+  $("board-back").addEventListener("click", renderBoardsPane);
+  $("open-tray-collage").addEventListener("click", () => {
+    const t = getTray();
+    if (t.length) showTrayCollage(t, "My collage");
+    else toast("Your collage tray is empty");
+  });
+  function renderBoardSuggestions(topics) {
+    const row = $("board-sugg-row");
+    if (!row) return;
+    row.innerHTML = topics.map(t => `<div class="board-sugg"><div class="board-sugg-cover" data-q="${esc(t)}"><button type="button">Create</button></div><div class="board-sugg-name">${esc(t)}</div><div class="board-sugg-count"></div></div>`).join("");
+    row.querySelectorAll(".board-sugg").forEach(card => {
+      const q = card.querySelector(".board-sugg-cover").dataset.q;
+      tileThumb(q).then(res => {
+        if (res && res.src) {
+          const img = document.createElement("img");
+          img.loading = "lazy"; img.alt = ""; img.src = res.src;
+          card.querySelector(".board-sugg-cover").prepend(img);
+          card.querySelector(".board-sugg-count").textContent = (res.total || 0) + " Pins";
+        }
+      });
+      card.querySelector(".board-sugg-cover > button").addEventListener("click", () => createBoard(q));
+    });
+  }
+  async function createBoard(name) {
+    let pins = [];
+    try {
+      const r = await fetch(API_BASE + "/api/pin/search?query=" + encodeURIComponent(name) + "&per_page=4&page=1");
+      const j = await r.json();
+      if (j.status && j.results) pins = j.results;
+    } catch {}
+    const boards = getBoards();
+    boards.push({ id: "b" + Date.now(), name, pins, createdAt: Date.now() });
+    saveBoards(boards);
+    toast(`Board "${name}" created`);
+    renderBoardsPane();
+    switchProfileTab("boards");
+  }
+  function renderBoardsPane() {
+    const boards = getBoards();
+    $("board-detail").hidden = true;
+    $("boards-grid").style.display = "";
+    const g = $("boards-grid");
+    if (!boards.length) {
+      g.innerHTML = `<div class="empty-state" style="column-span:all;grid-column:1/-1;"><div class="icon"><i class="bi bi-kanban"></i></div><h3>No boards yet</h3><p>Create one from a board suggestion, or tap + above.</p></div>`;
+      return;
+    }
+    g.innerHTML = boards.map(b => {
+      const covers = b.pins.slice(0, 4).map(p => p.medium || p.thumb || p.original);
+      return `<div class="board-card" data-bid="${b.id}">
+        <div class="board-sugg-cover">${covers.length ? `<div class="board-cover-grid">${covers.map(u => `<img src="${esc(u)}" loading="lazy" alt="" />`).join("")}</div>` : `<div class="board-empty"><i class="bi bi-images"></i></div>`}<button type="button" class="board-del" data-del="${b.id}" title="Delete board"><i class="bi bi-x-lg"></i></button></div>
+        <div class="board-sugg-name">${esc(b.name)}</div>
+        <div class="board-sugg-count">${b.pins.length} Pin${b.pins.length === 1 ? "" : "s"}</div>
+      </div>`;
+    }).join("");
+    g.querySelectorAll(".board-del").forEach(btn => btn.addEventListener("click", e => {
+      e.stopPropagation();
+      saveBoards(getBoards().filter(b => b.id !== btn.dataset.del));
+      renderBoardsPane(); toast("Board deleted");
+    }));
+    g.querySelectorAll(".board-card").forEach(card => card.addEventListener("click", () => {
+      const b = getBoards().find(x => x.id === card.dataset.bid);
+      if (!b) return;
+      $("board-detail-name").textContent = b.name;
+      const dg = $("board-detail-grid");
+      dg.innerHTML = b.pins.length ? b.pins.map((p, i) => `<figure class="card" data-bidx="${i}"><img loading="lazy" src="${esc(p.medium || p.thumb || p.original)}" alt="" /></figure>`).join("")
+        : `<div class="empty-state" style="column-span:all;"><h3>This board is empty</h3></div>`;
+      dg.querySelectorAll(".card").forEach(c => c.addEventListener("click", () => openModal(parseInt(c.dataset.bidx, 10), b.pins)));
+      $("boards-grid").style.display = "none";
+      $("board-detail").hidden = false;
+    }));
+  }
+  function renderCollagesPane() {
+    const list = getCollages();
+    const btn = $("open-tray-collage");
+    btn.disabled = !getTray().length;
+    const g = $("collages-grid");
+    if (!list.length) {
+      g.innerHTML = `<div class="empty-state" style="column-span:all;grid-column:1/-1;"><div class="icon"><i class="bi bi-grid-3x3-gap"></i></div><h3>No collages yet</h3><p>Tap the ... on any Pin, then Add to collage.</p></div>`;
+      return;
+    }
+    g.innerHTML = list.map(c => {
+      const cover = c.items[0] ? (c.items[0].medium || c.items[0].thumb || c.items[0].original) : "";
+      return `<div class="board-card" data-cid="${c.id}"><div class="board-sugg-cover">${cover ? `<img src="${esc(cover)}" loading="lazy" alt="" />` : ""}</div><div class="board-sugg-name">${esc(c.title)}</div><div class="board-sugg-count">${c.count} Pins</div></div>`;
+    }).join("");
+    g.querySelectorAll(".board-card").forEach(card => card.addEventListener("click", () => {
+      const c = list.find(x => x.id === card.dataset.cid);
+      if (c) showTrayCollage(c.items, c.title, false);
+    }));
+  }
+
   window.addEventListener("DOMContentLoaded", () => {
     if (!state.data) startAutoFeed();
   });
@@ -4446,38 +5981,10 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
 
 
 
-<nav class="fab-bar" aria-label="Quick actions">
-  <button type="button" id="fab-home"><i class="bi bi-house"></i>Home</button>
-  <button type="button" id="fab-search"><i class="bi bi-search"></i>Search</button>
-  <button type="button" id="fab-random"><i class="bi bi-shuffle"></i>Random</button>
-  <button type="button" id="fab-dl"><i class="bi bi-download"></i>Downloader</button>
-  <button type="button" id="fab-top" class="fab-primary"><i class="bi bi-arrow-up"></i>Top</button>
+<nav class="pin-pill" aria-label="Views">
+  <button type="button" id="pill-home" data-view="home" class="active" aria-label="Home"><i class="bi bi-house-fill"></i></button>
+  <button type="button" id="pill-search" data-view="search" aria-label="Search"><i class="bi bi-search"></i></button>
+  <button type="button" id="pill-profile" data-view="profile" aria-label="Profile"><i class="bi bi-person"></i></button>
 </nav>
-<script>
-(function(){
-  var homeLink = document.querySelector('[data-section="home"]');
-  function showHome(){ if (homeLink) homeLink.click(); }
-  document.getElementById('fab-home').addEventListener('click', function(){ showHome(); window.scrollTo({top:0,behavior:'smooth'}); });
-  document.getElementById('fab-search').addEventListener('click', function(){
-    showHome();
-    var input = document.querySelector('#gooey-search input');
-    var bar = document.getElementById('gooey-search');
-    if (bar) { bar.scrollIntoView({behavior:'smooth', block:'center'}); }
-    if (window.__gooeySearch) window.__gooeySearch.expand();
-    if (input) { setTimeout(function(){ input.focus({preventScroll:true}); }, 350); }
-  });
-  document.getElementById('fab-random').addEventListener('click', function(){
-    showHome();
-    var chips = Array.prototype.slice.call(document.querySelectorAll('#suggestions .chip'));
-    if (chips.length) { chips[Math.floor(Math.random()*chips.length)].click(); }
-  });
-  document.getElementById('fab-top').addEventListener('click', function(){ window.scrollTo({top:0,behavior:'smooth'}); });
-  document.getElementById('fab-dl').addEventListener('click', function(){
-    var link = document.querySelector('[data-section="downloader"]');
-    if (link) link.click();
-    setTimeout(function(){ var i = document.getElementById('dl-input'); if (i) i.focus({preventScroll:true}); }, 350);
-  });
-})();
-</script>
 </body>
 </html>

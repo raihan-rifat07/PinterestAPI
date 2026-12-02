@@ -920,6 +920,7 @@ function itemFromPin(pin) {
     height: (largest && largest.height) || pin.image_height || null,
     duration: (bestVideo && bestVideo.duration) || null,
     formats: isVideo ? formats.map((f) => f.quality) : null,
+    video_formats: isVideo ? formats : null,
     ext,
     title: textVal(pin.title) || textVal(pin.grid_title),
     description: textVal(pin.description) || textVal(pin.closeup_description),

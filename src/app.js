@@ -169,7 +169,7 @@ app.get(["/api", "/api/health"], (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   res.json({
     status: "healthy",
-    version: "5.2.1",
+    version: "6.0.0",
     creator: CREATOR,
     message: "All systems operational",
     features: {

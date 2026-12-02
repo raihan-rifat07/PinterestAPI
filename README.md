@@ -5,7 +5,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js&logoColor=white" alt="Node.js 18+">
   <img src="https://img.shields.io/badge/Express-4.21-000000?logo=express&logoColor=white" alt="Express">
-  <img src="https://img.shields.io/badge/Version-5.2.1-E60023" alt="Version 5.2.1">
+  <img src="https://img.shields.io/badge/Version-6.0.0-E60023" alt="Version 6.0.0">
   <img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License">
   <img src="https://img.shields.io/badge/No_API_Key-Required-E60023" alt="No API key required">
   <img src="https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white" alt="Docker ready">
@@ -39,6 +39,7 @@
 - [Changelog](#changelog)
 - [Features](#features)
 - [Visual Showcase](#visual-showcase)
+  - [Screenshots — v6.0.0](#screenshots--v6000)
 - [Quick Start](#quick-start)
 - [Environment Variables](#environment-variables)
 - [API Reference](#api-reference)
@@ -101,6 +102,14 @@ The result is a single Node.js application with a web interface and a collection
 ## What's New
 
 <a id="changelog"></a>
+
+### v6.0.0 — 2026 Pinterest UI
+
+- Rebuilt the interface to match the 2026 Pinterest app (dark, mobile-first): 2-column masonry home feed, floating glass Home / Search / Profile pill, pin "..." bottom sheet (See more / See less / Save / Share / Download / Add to collage / Report), Search ideas tiles from real trending topics, search results with topic chips and Less AI filter, skeleton shimmer while loading, local profile (Pins / Boards / Collages) with board suggestions, and a rebuilt pin detail with red Save, Visit site, and related pins.
+- Desktop keeps the full header, wide search pill, and 5-column masonry with hover Save.
+- Video pins now play in a custom Binje-style player: seek bar with hover knob and time tooltip, ±10s skip, volume + mute (remembered), speed and quality menus, fullscreen, picture-in-picture, resume from the last position, keyboard shortcuts, double-tap skip on touch, buffering spinner, and auto-hiding controls.
+- Search items now also expose `video_formats` (every real rendition) so the player quality menu only ever lists renditions that exist — additive, no existing field changed.
+- Fixed the home feed racing a search: a feed batch arriving after a search starts no longer replaces the search results. Idea-tile thumbnails are now fetched at most 3 at a time — 14 concurrent thumbnail searches throttled the real search from ~15s to ~2min.
 
 ### v5.2.1 — Stability and Documentation
 
@@ -217,6 +226,34 @@ Real screenshots of the current interface — no mockups.
 | Mobile Homepage | Mobile Search |
 |---|---|
 | ![Mobile Homepage](public/preview/mobile-hero.png) | ![Mobile Search](public/preview/mobile-search.png) |
+
+### Screenshots — v6.0.0
+
+Real Playwright captures of the v6.0.0 interface (local verification runs, `docs/screenshots/v600-*.png`) — no mockups.
+
+#### Desktop
+
+| Home feed | Search ideas | Pin detail |
+|---|---|---|
+| ![Desktop home feed](docs/screenshots/v600-desktop-home.png) | ![Desktop search ideas](docs/screenshots/v600-desktop-search.png) | ![Desktop pin detail](docs/screenshots/v600-desktop-detail.png) |
+
+| Video player | Player — quality menu | Collage |
+|---|---|---|
+| ![Desktop video player](docs/screenshots/v600-desktop-player.png) | ![Desktop video player quality menu](docs/screenshots/v600-desktop-player-menu.png) | ![Desktop collage](docs/screenshots/v600-desktop-collage.png) |
+
+#### Mobile
+
+| Home feed | Search ideas | Search results |
+|---|---|---|
+| ![Mobile home feed](docs/screenshots/v600-mobile-home.png) | ![Mobile search ideas](docs/screenshots/v600-mobile-search.png) | ![Mobile search results](docs/screenshots/v600-mobile-results.png) |
+
+| Pin sheet | Pin detail | Video player |
+|---|---|---|
+| ![Mobile pin sheet](docs/screenshots/v600-mobile-sheet.png) | ![Mobile pin detail](docs/screenshots/v600-mobile-detail.png) | ![Mobile video player](docs/screenshots/v600-mobile-player.png) |
+
+| Profile | Profile — boards | Profile — collages |
+|---|---|---|
+| ![Mobile profile](docs/screenshots/v600-mobile-profile.png) | ![Mobile profile boards](docs/screenshots/v600-mobile-profile-boards.png) | ![Mobile profile collages](docs/screenshots/v600-mobile-profile-collages.png) |
 
 ---
 
@@ -1018,7 +1055,7 @@ MIT License, as declared in `package.json`. There is no separate `LICENSE` file 
 ---
 
 <p align="center">
-  <strong>Pinterest API v5.2.1</strong>
+  <strong>Pinterest API v6.0.0</strong>
   <br>
   Search. Explore. Download.
   <br>
