@@ -53,9 +53,16 @@ const cache = new LRUCache(CACHE_MAX);
 let activeRequests = 0;
 const MAX_CONCURRENT = 20;
 
-async function acquireSemaphore() {
-  while (activeRequests >= MAX_CONCURRENT)
+async function acquireSemaphore(timeoutMs = 30000) {
+  const start = Date.now();
+  while (activeRequests >= MAX_CONCURRENT) {
+    // Without a cap, a full semaphore (e.g. slots held by stalled upstream
+    // reads) would block the caller forever — and a stuck unlimited walk
+    // would never emit done. Fail the single fetch instead; callers treat
+    // it as an empty page and the walk ends gracefully.
+    if (Date.now() - start > timeoutMs) throw new Error("semaphore wait timeout");
     await new Promise((r) => setTimeout(r, 10));
+  }
   activeRequests++;
 }
 function releaseSemaphore() {
@@ -153,6 +160,24 @@ async function fetchWithTimeout(url, options, timeout = 10000) {
   }
 }
 
+// Read a response body with a timeout. fetch()'s signal only covers the
+// headers — a stalled body would otherwise hang the caller forever (this
+// stalled the unlimited walk mid-pagination: no more batches, no done).
+async function readBodyWithTimeout(res, ms, asJson) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      try { if (res.body && typeof res.body.cancel === "function") res.body.cancel(); } catch {}
+      reject(new Error("body read timeout"));
+    }, ms);
+  });
+  try {
+    return await Promise.race([asJson ? res.json() : res.text(), timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // ── Fetch a search page as HTML (cookies + embedded state) ─────────────────
 async function fetchSearchPage(query, userAgent) {
   const url = `https://www.pinterest.com/search/pins/?q=${encodeURIComponent(query)}`;
@@ -166,7 +191,7 @@ async function fetchSearchPage(query, userAgent) {
         Referer: "https://www.pinterest.com/",
       },
     }, 20000);
-    const html = await res.text();
+    const html = await readBodyWithTimeout(res, 20000, false);
     const cookies = parseCookies(getSetCookies(res));
     if (!res.ok) console.error(`fetchSearchPage: HTTP ${res.status}`);
     return { html, cookies };
@@ -207,7 +232,7 @@ async function fetchPinsPage(query, bookmark, cookies, csrfToken, scope = "pins"
       console.error(`fetchPinsPage: HTTP ${res.status}`);
       return { items: [], bookmark: null };
     }
-    const json = await res.json();
+    const json = await readBodyWithTimeout(res, 15000, true);
 
     let rawPins = [];
     let nextBookmark = null;
@@ -314,26 +339,26 @@ async function paginateSession(query, session, seen, merged, target, maxPages = 
 
 const searchSessions = new Map();
 
-async function parallelInitialSearch(query, seen, merged) {
+async function parallelInitialSearch(query, seen, merged, onSession) {
   const UAS = [UA_MOBILE, UA_DESKTOP, EXTRA_UAS[0], EXTRA_UAS[2]];
 
-  const results = await Promise.allSettled(
-    UAS.map((ua) => fetchInitialSession(query, ua))
-  );
-
+  // Merge each session as soon as it lands (instead of waiting for all four)
+  // so a progressive caller can render the first results early.
   const sessions = [];
-
-  for (const r of results) {
-    if (r.status !== "fulfilled") continue;
-    const session = r.value;
-    for (const item of session.items) {
-      if (!seen.has(item.id)) {
-        seen.add(item.id);
-        merged.push(item);
+  const promises = UAS.map((ua) => fetchInitialSession(query, ua));
+  for (const p of promises) {
+    p.then((session) => {
+      for (const item of session.items) {
+        if (!seen.has(item.id)) {
+          seen.add(item.id);
+          merged.push(item);
+        }
       }
-    }
-    if (session.bookmark) sessions.push(session);
+      if (session.bookmark) sessions.push(session);
+      if (typeof onSession === "function") onSession(merged.length, sessions.length);
+    }).catch(() => {});
   }
+  await Promise.allSettled(promises);
 
   const vc = merged.filter((i) => i.type === "video").length;
   console.log(`Strategy 1: ${merged.length} items (${vc} videos), ${sessions.length} sessions`);
@@ -355,7 +380,7 @@ async function searchRSS(query) {
         const r = await fetchWithTimeout(u, {
           headers: { "User-Agent": UA_DESKTOP, Accept: "application/rss+xml", "Cache-Control": "no-cache" },
         }, 10000);
-        return r.ok ? r.text() : "";
+        return r.ok ? readBodyWithTimeout(r, 8000, false).catch(() => "") : "";
       })
     );
     for (const xml of responses) {
@@ -401,7 +426,7 @@ async function searchGraphQL(query) {
           }),
         },
         15000
-      ).then((r) => (r.ok ? r.json() : null))
+      ).then((r) => (r.ok ? readBodyWithTimeout(r, 10000, true).catch(() => null) : null))
     )
   );
   for (const r of pages) {
@@ -940,31 +965,68 @@ function itemFromPin(pin) {
 }
 
 // ── Unlimited search: paginate until the bookmark is exhausted ────────────
+// Progressive unlimited walk. opts.onBatch({added, total, pages, done}) is
+// called as results arrive — first when each initial session lands, then
+// after every paginated page — so a streaming caller can render early
+// instead of waiting for the whole walk. opts.abort() stops the walk early
+// (client disconnected); opts.maxPages caps pages per session (default 60).
+// Without opts.onBatch the behaviour is identical to before.
 async function searchPinterestUnlimited(query, target = DEFAULT_TARGET, opts = {}) {
+  const onBatch = typeof opts.onBatch === "function" ? opts.onBatch : null;
+  const abort = typeof opts.abort === "function" ? opts.abort : null;
+  const maxPages = opts.maxPages || 60;
   const seen = new Set();
   const merged = [];
-  const sessions = await parallelInitialSearch(query, seen, merged);
+  let lastEmit = 0;
+  const emit = (pages, done) => {
+    if (!onBatch) return;
+    const items = merged.slice(lastEmit);
+    lastEmit = merged.length;
+    onBatch({ added: items.length, total: merged.length, pages, done, items });
+  };
+  // The deadline is measured from walk START, not from when the initial
+  // sessions settle: under heavy throttling a slow initial session could
+  // otherwise push the total walk far past the deadline and the stream
+  // would stay open (progress spinning) long after the user stopped caring.
   const deadlineAt = Date.now() + (opts.deadlineMs || 120000);
+  const sessions = await parallelInitialSearch(query, seen, merged, () => {
+    emit(0, false);
+  });
+  let pages = 0;
   for (const s of sessions.slice(0, 3)) {
     let bm = s.bookmark;
-    let pages = 0;
-    while (bm && merged.length < target && pages < 60 && Date.now() < deadlineAt) {
+    let spages = 0;
+    while (bm && merged.length < target && spages < maxPages && Date.now() < deadlineAt) {
+      if (abort && abort()) {
+        // Client went away: keep what was found for later searches, then
+        // emit done so the stream layer cleans the job up instead of
+        // leaving a zombie that never completes.
+        cache.set(query.trim().toLowerCase(), { at: Date.now(), items: [...merged] });
+        emit(pages, true);
+        return merged.slice(0, target);
+      }
+      const before = merged.length;
       const { items, bookmark: next } = await fetchPinsPage(query, bm, s.cookies, s.csrfToken);
       for (const item of items) {
         if (!seen.has(item.id)) { seen.add(item.id); merged.push(item); }
       }
       bm = next;
+      spages++;
       pages++;
+      if (merged.length > before) emit(pages, false);
     }
     if (merged.length >= target) break;
   }
   if (merged.length < Math.min(target, 200)) {
+    const before = merged.length;
     const rss = await searchRSS(query);
     for (const item of rss) {
       if (!seen.has(item.id)) { seen.add(item.id); merged.push(item); }
     }
+    if (merged.length > before) emit(pages, false);
   }
   cache.set(query.trim().toLowerCase(), { at: Date.now(), items: [...merged] });
+  emit(pages, true);
   return merged.slice(0, target);
 }
 

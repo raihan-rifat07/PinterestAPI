@@ -271,6 +271,151 @@ app.get("/api/pin/search", async (req, res) => {
   });
 });
 
+// ── Progressive search stream (SSE) ────────────────────────────────────────
+// Same unlimited walk as /api/pin/search, but results are emitted as they
+// arrive (first batch after the first initial session lands) instead of
+// making the client wait for the whole walk. Concurrent streams for the same
+// query share one upstream walk; a late joiner first receives everything
+// fetched so far. The walk aborts when every subscriber disconnects.
+// Events: progress {pages,total,elapsed_ms}, batch {results,total},
+// done {total,elapsed_ms}, error {error}.
+const streamJobs = new Map();
+const STREAM_TARGET_UNLIMITED = 500; // sensible cap: the UI shows ~50/page,
+// the walk stops here (or at the 60s deadline) and the user can page deeper
+// via the normal JSON endpoint, which reuses the walk's cache.
+function sseWrite(res, event, data) {
+  res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+  if (typeof res.flush === "function") res.flush();
+}
+app.get("/api/pin/search/stream", async (req, res) => {
+  const query = String(req.query.query || "").trim();
+  if (!query) return badRequest(res, "The 'query' parameter is required.");
+  const perPage = clampInt(req.query.per_page, 1, 500, DEFAULT_PER_PAGE);
+  const pageHint = clampInt(req.query.page, 1, 1000, 1);
+  const unlimited = req.query.unlimited === "true";
+  const typeFilter = String(req.query.type || "").toLowerCase();
+  const fields = parseFields(req);
+  const target = unlimited
+    ? STREAM_TARGET_UNLIMITED
+    : Math.max(500, perPage * pageHint);
+  const key = `${query.toLowerCase()}::${unlimited ? "u" : "n"}::${typeFilter}`;
+
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Connection", "keep-alive");
+  res.setHeader("X-Accel-Buffering", "no");
+  res.flushHeaders();
+
+  const startedAt = Date.now();
+  const elapsed = () => Date.now() - startedAt;
+  const filterItems = (items) => {
+    if (typeFilter === "image") return items.filter((i) => i.type !== "video");
+    if (typeFilter === "video") return items.filter((i) => i.type === "video");
+    return items;
+  };
+  // Per-subscriber state: how many job items this client already received.
+  const sub = { res, sent: 0 };
+  const sendProgress = (job) => sseWrite(res, "progress", {
+    pages: job.pages, total: job.items.length, elapsed_ms: elapsed(),
+  });
+  const sendNewBatch = (job) => {
+    const fresh = job.items.slice(sub.sent);
+    sub.sent = job.items.length;
+    if (!fresh.length) return;
+    sseWrite(res, "batch", {
+      results: fresh.map((item, i) => formatItem(item, i, query, sub.sent - fresh.length, fields)),
+      total: job.items.length,
+    });
+  };
+  const finishSub = (job, err) => {
+    if (err) sseWrite(res, "error", { error: err.message || "stream failed" });
+    else sseWrite(res, "done", { total: job.items.length, elapsed_ms: elapsed() });
+    res.end();
+  };
+
+  let job = streamJobs.get(key);
+  if (job) {
+    // A new subscriber cancels any pending abort from an earlier disconnect.
+    clearTimeout(job.graceTimer);
+    if (job.done) {
+      sendNewBatch(job);
+      finishSub(job, job.error);
+      return;
+    }
+    job.subs.add(sub);
+    sendProgress(job);
+    sendNewBatch(job);
+  } else {
+    job = {
+      key, query, target, pages: 0, items: [], subs: new Set([sub]),
+      done: false, error: null, abort: false, graceTimer: null,
+    };
+    streamJobs.set(key, job);
+    // Start the walk in the background; this handler only relays events.
+    searchPinterestUnlimited(query, target, {
+      deadlineMs: 60000,
+      maxPages: 40,
+      abort: () => job.abort,
+      onBatch: (b) => {
+        if (b.items && b.items.length) {
+          for (const it of filterItems(b.items)) job.items.push(it);
+        }
+        job.pages = b.pages;
+        for (const s of [...job.subs]) {
+          try {
+            sseWrite(s.res, "progress", { pages: job.pages, total: job.items.length, elapsed_ms: elapsed() });
+            const fresh = job.items.slice(s.sent);
+            s.sent = job.items.length;
+            if (fresh.length) {
+              sseWrite(s.res, "batch", {
+                results: fresh.map((item, i) => formatItem(item, i, query, s.sent - fresh.length, fields)),
+                total: job.items.length,
+              });
+            }
+          } catch { /* subscriber gone; cleanup on close */ }
+        }
+        if (b.done) {
+          job.done = true;
+          for (const s of [...job.subs]) {
+            try { finishSubFor(s, job, null); } catch {}
+          }
+          job.subs.clear();
+          streamJobs.delete(key);
+        }
+      },
+    }).catch((err) => {
+      job.done = true;
+      job.error = err;
+      for (const s of [...job.subs]) {
+        try { finishSubFor(s, job, err); } catch {}
+      }
+      job.subs.clear();
+      streamJobs.delete(key);
+    });
+  }
+
+  function finishSubFor(s, j, err) {
+    if (err) sseWrite(s.res, "error", { error: err.message || "stream failed" });
+    else sseWrite(s.res, "done", { total: j.items.length, elapsed_ms: elapsed() });
+    s.res.end();
+  }
+
+  const heartbeat = setInterval(() => {
+    try { res.write(": ping\n\n"); if (typeof res.flush === "function") res.flush(); } catch {}
+  }, 20000);
+  req.on("close", () => {
+    clearInterval(heartbeat);
+    if (!job) return;
+    job.subs.delete(sub);
+    if (job.done || job.subs.size > 0) return;
+    // No subscribers left: give a late joiner 10s, then abort the walk.
+    clearTimeout(job.graceTimer);
+    job.graceTimer = setTimeout(() => {
+      if (job.subs.size === 0 && !job.done) job.abort = true;
+    }, 10000);
+  });
+});
+
 app.get("/api/pin/batch", async (req, res) => {
   let queries = req.query.q;
   if (!queries) return badRequest(res, "At least one 'q' parameter is required. e.g. ?q=cats&q=dogs");

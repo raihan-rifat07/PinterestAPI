@@ -2918,6 +2918,104 @@ header{background:rgba(0,0,0,.86)!important;backdrop-filter:blur(12px);-webkit-b
   .mg-hero-inner { padding-bottom:132px; }
 }
 </style>
+<style id="fix-batch-2026-12-03">
+/* Fix batch 2026-12-03 (all fresh CSS, no copied code).
+   A — loading shine · B — header fit · C — card footer · D — modal · E — stream progress */
+html, body { overflow-x:clip; }
+
+/* A — 115deg shine band sweeping across skeleton placeholders, staggered
+   via --skd. The global reduced-motion rule already kills the animation. */
+.skeleton-inner { position:relative; overflow:hidden; }
+.skeleton-inner::after, .chip-sk::after, .idea-tile.idea-sk::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(115deg, transparent 32%, rgba(255,255,255,.34) 50%, transparent 68%);
+  transform:translateX(-130%);
+  animation:skShine 1.7s cubic-bezier(.45,.05,.55,.95) infinite;
+  animation-delay:var(--skd, 0ms);
+}
+@keyframes skShine { to { transform:translateX(130%); } }
+.chip-sk { position:relative; overflow:hidden; }
+.idea-tile.idea-sk { position:relative; overflow:hidden; }
+
+/* B — header pill: room for its content, nav collapses into a menu <=1280px */
+.header-inner { width:min(1400px, calc(100% - 24px)); max-width:1400px; position:relative; }
+.header-inner > * { min-width:0; }
+.header-search { flex:1 1 auto; min-width:120px; }
+.nav-links { flex:0 0 auto; }
+.header-menu-btn {
+  display:none; flex:0 0 auto; width:36px; height:36px; border-radius:50%;
+  border:1px solid #EFEFEF; background:#fff; color:#111; font-size:19px;
+  place-items:center; cursor:pointer;
+}
+.header-menu {
+  position:absolute; top:calc(100% + 8px); left:12px; z-index:90; min-width:190px;
+  background:#fff; border:1px solid #EFEFEF; border-radius:16px; padding:6px;
+  box-shadow:0 8px 30px rgba(17,17,17,.16);
+}
+.header-menu a {
+  display:block; padding:10px 12px; border-radius:10px; color:#111;
+  font-weight:600; font-size:14px; white-space:nowrap;
+}
+.header-menu a:hover { background:#EFEFEF; }
+.header-menu a.active { background:#111; color:#fff; }
+@media (max-width:1280px) {
+  .nav-links { display:none; }
+  .header-menu-btn { display:grid; }
+  .header-github span { display:none; }
+  .header-search { max-width:360px; }
+}
+@media (max-width:1024px) {
+  .header-status { font-size:10px; padding:5px 8px; }
+  .header-search { max-width:260px; }
+  .header-github { padding:8px 10px; }
+}
+/* Fixed header must never cover scrolled-to content (results meta / hero). */
+.results-wrap { scroll-margin-top:88px; }
+
+/* C — card footer: overlays stay above the footer row, never on it */
+.grid .card .card-overlay { inset:0 0 40px 0; }
+.grid .card .card-desc-overlay { bottom:40px; }
+@media (hover:none) {
+  .grid .card .card-overlay, .grid .card .card-desc-overlay { opacity:0 !important; }
+}
+@media (max-width:900px) { .grid .card .card-save { display:none; } }
+.card-foot { gap:6px; }
+.card-creator { flex:1 1 auto; }
+.card-foot em { flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; margin-left:0; }
+.card-saves, .card-fav { bottom:46px; }
+.card img.img-failed { opacity:.55; filter:saturate(.4); }
+@media (max-width:900px) {
+  .card-foot { gap:4px; padding:6px 2px 2px; }
+  .card-foot em { display:none; }
+  .card-creator img { width:20px; height:20px; }
+  .card-menu { padding:2px 4px; }
+}
+
+/* D — modal: centred full-width image, no stray scrollbar, clean title */
+.pin-media-wrap { touch-action:pan-y; }
+.modal-img-wrap img { -webkit-user-drag:none; user-select:none; }
+.pin-detail .modal-img-wrap img, .pin-detail .modal-img-wrap video {
+  width:100%; height:auto; max-height:70vh; object-fit:contain; margin:0 auto;
+}
+.modal.pin-detail { scrollbar-width:none; }
+.modal.pin-detail::-webkit-scrollbar { display:none; }
+.num-big { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.num-big .muted {
+  display:inline-block; max-width:220px; overflow:hidden; text-overflow:ellipsis;
+  white-space:nowrap; vertical-align:bottom;
+}
+@media (max-width:640px) { .num-big .muted { max-width:120px; } }
+
+/* E — unlimited stream progress */
+.stream-progress {
+  display:flex; align-items:center; gap:10px; padding:8px 4px;
+  color:var(--muted); font-size:13px; font-family:var(--f-display);
+}
+.stream-progress[hidden] { display:none; }
+.stream-progress-bar { flex:0 0 140px; height:6px; border-radius:999px; background:#242421; overflow:hidden; }
+.stream-progress-bar span { display:block; height:100%; width:8%; border-radius:999px; background:var(--red); transition:width .4s ease; }
+.per-page-selector.is-disabled { opacity:.45; pointer-events:none; }
+</style>
 
 
 </head>
@@ -2929,6 +3027,14 @@ header{background:rgba(0,0,0,.86)!important;backdrop-filter:blur(12px);-webkit-b
       <i class="bi bi-pinterest"></i>
       Pinterest API
     </a>
+    <button class="header-menu-btn" id="header-menu-btn" type="button" aria-label="Menu" aria-expanded="false"><i class="bi bi-list"></i></button>
+    <div class="header-menu" id="header-menu" hidden>
+      <a href="#home" data-section="home">Home</a>
+      <a href="#docs" data-section="docs">Docs</a>
+      <a href="#features" data-section="features">Features</a>
+      <a href="#faq" data-section="faq">FAQ</a>
+      <a href="#downloader" data-section="downloader">Downloader</a>
+    </div>
     <nav class="nav-links">
       <a href="#home" class="active" data-section="home">Home</a>
       <a href="#docs" data-section="docs">Docs</a>
@@ -3126,6 +3232,10 @@ header{background:rgba(0,0,0,.86)!important;backdrop-filter:blur(12px);-webkit-b
         <button class="btn-ghost" id="bulk-zip-btn" type="button"><i class="bi bi-file-zip"></i> ZIP</button>
         <button class="btn-ghost" id="bulk-copy-btn" type="button"><i class="bi bi-clipboard"></i> Copy</button>
         <button class="btn-ghost" id="bulk-clear-btn" type="button"><i class="bi bi-x-circle"></i> Clear</button>
+      </div>
+      <div class="stream-progress" id="stream-progress" hidden>
+        <div class="stream-progress-bar"><span id="stream-progress-fill"></span></div>
+        <span id="stream-progress-text">Fetching…</span>
       </div>
       <div class="grid density-md" id="grid"></div>
       <div class="load-more-indicator" id="load-more-indicator"><div class="spinner"></div><span>Loading more…</span></div>
@@ -4501,21 +4611,49 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
   function showSkeletons() {
     const patterns = ["","sk-tall","sk-short"];
     grid.innerHTML = Array.from({length:Math.min(state.perPage,21)}, (_,i) =>
-      `<div class="skeleton ${patterns[i%3]}"><div class="skeleton-inner"></div></div>`).join("");
+      `<div class="skeleton ${patterns[i%3]}"><div class="skeleton-inner" style="--skd:${(i%5)*160}ms"></div></div>`).join("");
     pager.hidden = true; resultsWrap.hidden = false;
     const chips = $("topic-chips");
-    if (chips) { chips.hidden = false; chips.innerHTML = Array.from({length:4}, () => `<span class="chip-sk"></span>`).join(""); }
+    if (chips) { chips.hidden = false; chips.innerHTML = Array.from({length:4}, (_,i) => `<span class="chip-sk" style="--skd:${i*180}ms"></span>`).join(""); }
   }
 
   // ── Main search ────────────────────────────────────────
+  // Unlimited searches stream (SSE) so the first results render as soon as
+  // they arrive instead of waiting for the whole upstream walk.
+  let __streamES = null, __searchTick = null;
+  function closeStream() {
+    if (__streamES) { try { __streamES.close(); } catch {} __streamES = null; }
+  }
+  function stopSearchTick() {
+    if (__searchTick) { clearInterval(__searchTick); __searchTick = null; }
+  }
+  function syncUnlimitedUI() {
+    const sel = document.querySelector(".per-page-selector");
+    if (sel) sel.classList.toggle("is-disabled", state.unlimited);
+    document.querySelectorAll(".per-page-option").forEach(b => { b.disabled = state.unlimited; });
+    // Unlimited shows one growing list, not pages — hide the pager while on.
+    if (pager) pager.hidden = state.unlimited ? true : !(state.data && state.data.total_pages > 1);
+  }
   function doSearch(query, page, _retried) {
     tileThumbAbortAll(); // don't let decorative thumb fetches throttle the real search
+    closeStream();
     state.feedMode = false;
     mgHideHero(); // slideshow hero is feed-only
     state.query = query; state.page = page; state.loadStart = performance.now();
     const activeBtn = document.querySelector(".per-page-option.active");
     if (activeBtn) state.perPage = parseInt(activeBtn.dataset.value, 10);
-    addRecent(query); showSkeletons(); showResultsTopbar(query); $("scroll-sentinel").dataset.exhausted = "";
+    addRecent(query); showSkeletons(); showResultsTopbar(query); syncUnlimitedUI();
+    $("scroll-sentinel").dataset.exhausted = "";
+    // Live "searching…" clock so a slow upstream never looks dead.
+    stopSearchTick();
+    $("results-meta").innerHTML = `<span class="stat"><i class="bi bi-hourglass-split"></i> Searching…</span>`;
+    __searchTick = setInterval(() => {
+      const s = ((performance.now() - state.loadStart) / 1000).toFixed(0);
+      const m = $("results-meta");
+      if (m) m.innerHTML = `<span class="stat"><i class="bi bi-hourglass-split"></i> Searching… ${s}s</span>`;
+    }, 1000);
+    // Unlimited keyword search streams progressively (first results fast).
+    if (state.unlimited && currentMode === "search") { doSearchStream(query); return; }
 
     const cap = state.unlimited ? 20000 : (state.perPage * 5);
     let url;
@@ -4537,6 +4675,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     fetch(url, ctrl ? {signal:ctrl.signal} : {})
       .then(r => { if(timer) clearTimeout(timer); return r.json().then(j => ({ok:r.ok,json:j})); })
       .then(res => {
+        stopSearchTick();
         if (!res.ok || !res.json.status) {
           toastError("Search failed", res.json.error || "Unknown error");
           loadTopicChips(query);
@@ -4559,6 +4698,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
         renderResults(); loadTopicChips(query); checkApiStatus();
       })
       .catch(err => {
+        stopSearchTick();
         if(timer) clearTimeout(timer);
         const isTimeout = err && err.name === "AbortError";
         const isNet = err instanceof TypeError;
@@ -4583,8 +4723,116 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       });
   }
 
+  // ── Unlimited search, streamed ─────────────────────────
+  // GET /api/pin/search/stream (SSE): renders the first batch as soon as it
+  // arrives and appends later batches, with live progress. Falls back to a
+  // plain JSON search if EventSource is unavailable.
+  function doSearchStream(query) {
+    const prog = $("stream-progress"), progText = $("stream-progress-text"), progFill = $("stream-progress-fill");
+    if (typeof EventSource === "undefined") {
+      // No SSE: run the normal JSON search without the unlimited flag so the
+      // user still gets a first page instead of a 120s walk.
+      state.unlimited = false; syncUnlimitedUI();
+      doSearch(query, 1);
+      return;
+    }
+    if (prog) prog.hidden = false;
+    let url = API_BASE + "/api/pin/search/stream?query=" + encodeURIComponent(query) + "&per_page=" + state.perPage + "&unlimited=true";
+    if (state.searchType === "image" || state.searchType === "video") url += "&type=" + state.searchType;
+    const es = new EventSource(url);
+    __streamES = es;
+    const t0 = performance.now();
+    let total = 0, pages = 0, gotBatch = false, finished = false;
+    const renderProgress = () => {
+      const s = ((performance.now() - t0) / 1000).toFixed(0);
+      if (progText) progText.textContent = `Fetching unlimited… ${total} pins · page ${pages} · ${s}s`;
+      if (progFill) progFill.style.width = Math.min(100, 6 + total / 15) + "%";
+    };
+    const updateStreamMeta = () => {
+      const elapsedMs = Math.max(1, Math.round(performance.now() - state.loadStart));
+      $("results-meta").innerHTML =
+        `<strong>${total} results</strong>` +
+        `<span class="stat"><i class="bi bi-search"></i> ${esc(query)}</span>` +
+        `<span class="stat"><i class="bi bi-lightning-charge-fill"></i> ${elapsedMs} ms</span>`;
+    };
+    const filterStream = (items) => {
+      let out = items.filter(it => !state.hiddenIds.has(String(it.id)));
+      if (state.lessAI) out = out.filter(it => !/(\bai\b|midjourney|dall.?e|stable diffusion|ai generated|ai art|generated by ai)/i.test(it.description || ""));
+      if (state.shopOnly) out = out.filter(it => it.is_shopping);
+      return out;
+    };
+    const finish = (ok, msg) => {
+      if (finished) return;
+      finished = true;
+      stopSearchTick();
+      if (__streamES === es) __streamES = null;
+      try { es.close(); } catch {}
+      if (prog) prog.hidden = true;
+      if (!gotBatch) {
+        toastError("Search failed", msg || "No results — the upstream walk found nothing. Retry or turn Unlimited off.");
+        loadTopicChips(query);
+        grid.innerHTML = `<div class="error-state" style="column-span:all;">
+          <div class="icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+          <h3>Search failed</h3><p>${esc(msg || "No results found")}</p>
+          <button class="retry-btn" onclick="window.__pinRetry()">
+            <i class="bi bi-arrow-repeat"></i> Retry
+          </button></div>`;
+        $("results-meta").innerHTML = "";
+        return;
+      }
+      if (state.data) {
+        state.data.total = total;
+        state.data.total_pages = Math.max(1, Math.ceil(total / state.perPage));
+        state.data.results = state.viewOrder.slice();
+      }
+      pager.hidden = true;
+      updateStreamMeta();
+      loadTopicChips(query);
+      checkApiStatus();
+    };
+    es.addEventListener("progress", e => {
+      try { const d = JSON.parse(e.data); total = d.total; pages = d.pages; renderProgress(); } catch {}
+    });
+    es.addEventListener("batch", e => {
+      let d;
+      try { d = JSON.parse(e.data); } catch { return; }
+      total = d.total;
+      const items = filterStream(d.results || []);
+      if (!items.length && gotBatch) { renderProgress(); return; }
+      if (!gotBatch) {
+        gotBatch = true;
+        state.data = {
+          query, total, page: 1,
+          total_pages: Math.max(1, Math.ceil(total / state.perPage)),
+          per_page: state.perPage, results: items
+        };
+        renderResults();
+        updateStreamMeta();
+        renderProgress();
+        return;
+      }
+      const startIdx = state.viewOrder.length;
+      state.viewOrder = state.viewOrder.concat(items);
+      if (state.data) { state.data.total = total; state.data.results = state.viewOrder.slice(); }
+      grid.insertAdjacentHTML("beforeend", items.map((item, i) => cardHtml(item, startIdx + i)).join(""));
+      wireCardFavButtons();
+      mgWireFadeIn();
+      updateStreamMeta();
+      renderProgress();
+    });
+    es.addEventListener("done", () => finish(true));
+    es.addEventListener("error", (e) => {
+      if (e && e.data) { try { const d = JSON.parse(e.data); finish(false, d.error); return; } catch {} }
+      finish(false, "Stream interrupted — showing what arrived so far.");
+    });
+    es.onerror = () => { if (!finished) finish(false, "Stream interrupted — showing what arrived so far."); };
+    // Hard stop: if nothing arrives in 90s, stop waiting and keep what came.
+    setTimeout(() => { if (!finished && !gotBatch) finish(false, "Upstream took too long — try a simpler query or turn Unlimited off."); }, 90000);
+  }
+
   // ── Render results ─────────────────────────────────────
   function renderResults() {
+    stopSearchTick();
     const d = state.data;
     const elapsed = Math.max(1, Math.round(performance.now() - state.loadStart));
     $("results-meta").innerHTML =
@@ -4753,7 +5001,10 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     if (!item) return;
     mgSetPinParam(item.id); // deep link ?pin=<id> (push on first open, replace while stepping)
     const isVideo = item.type === "video";
-    $("modal-num").innerHTML = `${isVideo?"Video":"Image"} #${item.number||""} <span class="muted">— ${esc((state.data && state.data.query) || "")}</span>`;
+    const mgNumLabel = `${isVideo ? "Video" : "Image"} #${item.number || ""}`;
+    const mgNumSub = (state.data && state.data.query) || item.title || "";
+    $("modal-num").innerHTML = mgNumLabel + (mgNumSub ? ` <span class="muted">— ${esc(mgNumSub)}</span>` : "");
+    $("modal-num").title = mgNumLabel + (mgNumSub ? " — " + mgNumSub : "");
     $("modal-img-wrap").innerHTML = `<div class="spinner"></div>`;
     if (isVideo) {
       $("modal-img-wrap").innerHTML = "";
@@ -4761,6 +5012,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       $("modal-img-wrap").appendChild(vpBuild(item));
     } else {
       const img = new Image();
+      img.draggable = false;
       img.onload = () => {
         $("modal-img-wrap").innerHTML=""; $("modal-img-wrap").appendChild(img);
         img.classList.add("is-loaded"); // fade-in over the placeholder
@@ -4772,7 +5024,17 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
           img.style.cursor = w.classList.contains("zoomed") ? "zoom-out" : "zoom-in";
         });
       };
-      img.onerror = () => { img.onerror=null; img.src=item.original; };
+      // One retry to the original, then show an error state instead of
+      // spinning forever on a dead image.
+      let mgImgRetried = false;
+      img.onerror = () => {
+        if (!mgImgRetried && item.original && img.src !== item.original) {
+          mgImgRetried = true;
+          img.src = item.original;
+          return;
+        }
+        $("modal-img-wrap").innerHTML = `<div class="error-placeholder">Image unavailable<br><span style="font-size:12px;opacity:.7">Try opening the original</span></div>`;
+      };
       img.src = item.medium || item.original;
     }
     $("modal-download").href = API_BASE + item.download;
@@ -5215,7 +5477,9 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     if (next >= 0 && next < state.viewOrder.length) openModal(next);
   };
 
-  $("modal-close").addEventListener("click", closeModal);
+  // NOTE: arrow wrapper — passing closeModal directly would hand it the
+  // click Event as `fromPop`, and mgClearPinParam would skip clearing ?pin=.
+  $("modal-close").addEventListener("click", () => closeModal());
   $("modal-download").addEventListener("click", () => toastInfo("Download started")); // sileo
   $("modal-prev").addEventListener("click", () => modalStep(-1));
   $("modal-next").addEventListener("click", () => modalStep(1));
@@ -5303,17 +5567,13 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
   // Swipe on the media area (images only — video pins keep their own gestures).
   // Horizontal swipe |dx| >= 56px and |dx| > |dy| * 1.25 navigates; the click
   // that follows a swipe is suppressed so it cannot toggle image zoom.
+  // Pointer capture + pointercancel: a native image drag used to swallow the
+  // pointerup, so mouse drags never navigated.
   (function mgWireSwipe() {
     const wrap = document.querySelector(".pin-media-wrap");
     if (!wrap) return;
     let start = null;
-    wrap.addEventListener("pointerdown", e => {
-      if (e.button !== undefined && e.button !== 0) return;
-      const it = state.viewOrder[state.modalIndex];
-      if (!it || it.type === "video") { start = null; return; }
-      start = { x: e.clientX, y: e.clientY };
-    });
-    wrap.addEventListener("pointerup", e => {
+    const finishSwipe = (e) => {
       if (!start) return;
       const dx = e.clientX - start.x, dy = e.clientY - start.y;
       start = null;
@@ -5321,7 +5581,16 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
         modalStep(dx < 0 ? 1 : -1);
         wrap._mgSuppressClickUntil = Date.now() + 350;
       }
+    };
+    wrap.addEventListener("pointerdown", e => {
+      if (e.button !== undefined && e.button !== 0) return;
+      const it = state.viewOrder[state.modalIndex];
+      if (!it || it.type === "video") { start = null; return; }
+      start = { x: e.clientX, y: e.clientY };
+      try { wrap.setPointerCapture(e.pointerId); } catch {}
     });
+    wrap.addEventListener("pointerup", finishSwipe);
+    wrap.addEventListener("pointercancel", e => { start = null; });
     wrap.addEventListener("click", e => {
       if (wrap._mgSuppressClickUntil && Date.now() < wrap._mgSuppressClickUntil) {
         e.stopPropagation(); e.preventDefault();
@@ -5342,9 +5611,23 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     document.querySelectorAll("#grid .card > img").forEach(im => {
       if (im._mgWired) return;
       im._mgWired = true;
-      const done = () => im.classList.add("is-loaded");
-      if (im.complete && im.naturalWidth) done();
-      else im.addEventListener("load", done, { once: true });
+      const done = () => { im.classList.add("is-loaded"); im.classList.remove("img-failed"); };
+      // Cached-but-broken images never fire load/error again — unstick them.
+      if (im.complete) {
+        if (im.naturalWidth) done();
+        else im.classList.add("is-loaded", "img-failed");
+        return;
+      }
+      im.addEventListener("load", done, { once: true });
+      // The inline onerror already retries once to `original`. If the image
+      // is still broken shortly after an error, unstick the fade-in instead
+      // of a permanent grey card; a late load clears the failed style.
+      im.addEventListener("error", () => {
+        setTimeout(() => {
+          if (!im.classList.contains("is-loaded") && (!im.complete || !im.naturalWidth))
+            im.classList.add("is-loaded", "img-failed");
+        }, 1500);
+      });
     });
   }
 
@@ -5526,6 +5809,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
   $("unlimited-toggle").addEventListener("click", function() {
     state.unlimited = !state.unlimited;
     this.classList.toggle("active", state.unlimited);
+    syncUnlimitedUI();
     toast(state.unlimited ? "Unlimited mode on — pulls every page Pinterest has" : "Unlimited mode off");
     if (state.query) doSearch(state.query, 1);
   });
@@ -5605,8 +5889,12 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     mgMaybeOpenDeepPin();
   }
 
-  async function loadFeedBatch() {
-    if (state.feedLoading || state.feedExhausted) return;
+  // One feed batch (one topic search). Re-entrant: several may run in
+  // parallel; the load-more indicator hides only when all finish.
+  let __feedInFlight = 0;
+  async function fetchFeedBatch() {
+    if (state.feedExhausted) return;
+    __feedInFlight++;
     state.feedLoading = true;
     $("load-more-indicator").classList.add("show");
 
@@ -5632,8 +5920,16 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       }
     } catch {}
 
-    state.feedLoading = false;
-    $("load-more-indicator").classList.remove("show");
+    __feedInFlight--;
+    if (__feedInFlight <= 0) {
+      __feedInFlight = 0;
+      state.feedLoading = false;
+      $("load-more-indicator").classList.remove("show");
+    }
+  }
+  async function loadFeedBatch() {
+    if (state.feedLoading || state.feedExhausted) return;
+    await fetchFeedBatch();
   }
 
   async function startAutoFeed() {
@@ -5644,8 +5940,9 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     $("results-meta").innerHTML = `<strong><i class="bi bi-stars"></i> For you</strong><span class="stat">Auto-curated, like your Pinterest home feed</span>`;
     $("pager").hidden = true;
     showSkeletons();
-    await loadFeedBatch();
-    await loadFeedBatch();
+    // Two different topics in parallel — sequential batches made the first
+    // paint take ~30s (each upstream search is ~15s).
+    await Promise.all([fetchFeedBatch(), fetchFeedBatch()]);
   }
 
   // ── Hero slideshow (front-page section above the feed) ──
@@ -5905,6 +6202,26 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
   });
   $("header-search-cam").addEventListener("click", () => { switchView("downloader"); setTimeout(() => $("dl-input").focus(), 300); toastInfo("Visual search", "Paste an image URL or a pin link to resolve it"); });
   $("header-avatar").addEventListener("click", () => switchView("profile"));
+  // Header menu (<=1280px): the nav links collapse into this dropdown.
+  const __hmBtn = $("header-menu-btn"), __hm = $("header-menu");
+  if (__hmBtn && __hm) {
+    __hmBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      const open = __hm.hidden;
+      __hm.hidden = !open;
+      __hmBtn.setAttribute("aria-expanded", String(open));
+    });
+    document.addEventListener("click", e => {
+      if (!__hm.hidden && !e.target.closest("#header-menu") && !e.target.closest("#header-menu-btn")) {
+        __hm.hidden = true;
+        __hmBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+    __hm.querySelectorAll("a").forEach(a => a.addEventListener("click", () => {
+      __hm.hidden = true;
+      __hmBtn.setAttribute("aria-expanded", "false");
+    }));
+  }
   $("pin-create").addEventListener("click", () => { switchView("downloader"); setTimeout(() => $("dl-input").focus(), 300); });
   $("pin-messages").addEventListener("click", () => toastInfo("Messages need a Pinterest login", "This demo has no login — your profile here is local only"));
 
@@ -6162,7 +6479,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
   $("pin-comment").addEventListener("click", () => { const p = $("detail-panel"); if (p) p.scrollIntoView({ behavior: "smooth", block: "nearest" }); });
   $("pin-share").addEventListener("click", () => { const it = state.viewOrder[state.modalIndex]; if (it) navigator.clipboard.writeText(it.original).then(() => toast("Pin link copied")); });
   $("pin-more").addEventListener("click", () => { const it = state.viewOrder[state.modalIndex]; if (it) openPinSheet(it); });
-  $("modal-back").addEventListener("click", closeModal);
+  $("modal-back").addEventListener("click", () => closeModal());
   $("modal-visual").addEventListener("click", () => {
     const it = state.viewOrder[state.modalIndex]; if (!it) return;
     const kw = (it.description || "").split(/\s+/).filter(Boolean).slice(0, 3).join(" ") || (state.data && state.data.query) || "aesthetic";
