@@ -2770,6 +2770,155 @@ header{background:rgba(0,0,0,.86)!important;backdrop-filter:blur(12px);-webkit-b
 .sheet-picker .board-create input{background:#3f3f3f;border-color:#555}
 </style>
 
+<style id="mg-effects">
+/* ── MoeGallery-inspired effects (reimplemented fresh for this dark theme) ──
+   Shine sweep on cards, glass pin-detail modal, slideshow hero, image fade-in.
+   Concepts + timing values adapted from MoeGallery (MIT, Copyright (c) 2026
+   violetaini — https://github.com/violetaini/MoeGallery). All CSS below is
+   written fresh for this project; no MoeGallery code was copied. See README
+   Attribution. */
+
+/* 1. Shining hover sweep on pin cards (pure CSS ::after band) */
+.grid .card::after {
+  content:""; position:absolute; inset:0; z-index:2; pointer-events:none;
+  border-radius:inherit; opacity:0;
+  background:linear-gradient(115deg, transparent 0 44%, rgba(255,255,255,.30) 50%, transparent 56%);
+  transform:translateX(-120%);
+  transition:opacity .22s ease, transform .42s ease;
+}
+@media (hover:hover) {
+  .grid .card:hover::after { opacity:1; transform:translateX(120%); }
+  .grid .card:hover > img { filter:saturate(1.08) brightness(1.04); }
+}
+.grid .card > img { transition:opacity .22s ease, filter .18s ease; }
+
+/* 2. Image fade-in over the dominant-colour placeholder (no skeleton on images) */
+#grid .card > img { opacity:0; }
+#grid .card > img.is-loaded { opacity:1; }
+.pin-detail .modal-img-wrap img { opacity:0; transition:opacity .22s ease; }
+.pin-detail .modal-img-wrap img.is-loaded { opacity:1; }
+.rel-grid img { opacity:0; transition:opacity .22s ease; }
+.rel-grid img.is-loaded { opacity:1; }
+
+/* 3. Page-enter animation */
+@keyframes mg-rise { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:none; } }
+.hero, .results-wrap { animation:mg-rise .42s ease both; }
+
+/* 4. Glass detail modal — deeper blur overlay + translucent panel */
+.modal-backdrop { backdrop-filter:blur(18px) saturate(1.12); -webkit-backdrop-filter:blur(18px) saturate(1.12); background:rgba(0,0,0,.66); }
+.modal.pin-detail { background:rgba(12,12,12,.88); backdrop-filter:blur(20px) saturate(1.1); -webkit-backdrop-filter:blur(20px) saturate(1.1); }
+.modal-nav { transition:background .18s ease, transform .18s ease, opacity .18s ease; }
+.modal-nav:disabled { opacity:.25; cursor:default; }
+.modal-nav:disabled:hover { background:rgba(35,31,57,.5); color:#fff; transform:translateY(-50%); box-shadow:none; }
+
+/* 5. Slideshow hero — front-page section above the feed */
+.mg-hero { position:relative; overflow:hidden; background:#141320; color:#fff;
+  border-radius:24px; margin:0 0 20px; min-height:620px; }
+.mg-hero-bg { position:absolute; inset:-52px; z-index:0; }
+.mg-hero-bg img { width:100%; height:100%; object-fit:cover;
+  filter:blur(30px) saturate(.92) brightness(.76); opacity:.96;
+  transform:scale(1.12); animation:mg-drift 20s ease-in-out infinite alternate; }
+.mg-hero-bg::after { content:""; position:absolute; inset:0;
+  background:linear-gradient(90deg, rgba(8,8,15,.82), rgba(18,17,29,.58) 44%, rgba(9,10,18,.34)),
+             linear-gradient(180deg, rgba(7,8,14,.18), rgba(8,8,15,.72)); }
+.mg-hero-sweep { position:absolute; inset:0; z-index:1; pointer-events:none; opacity:.42;
+  background:linear-gradient(118deg, transparent 24%, rgba(255,255,255,.12) 28%, transparent 34%),
+             linear-gradient(118deg, transparent 58%, rgba(94,200,230,.08) 62%, transparent 66%);
+  animation:mg-sweep 8s ease-in-out infinite alternate; }
+.mg-hero-sweep::after { content:""; position:absolute; inset:0;
+  background:repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 72px); }
+.mg-hero-inner { position:relative; z-index:2; display:grid;
+  grid-template-columns:minmax(320px,.9fr) minmax(420px,1.1fr);
+  gap:clamp(30px,5vw,72px); padding:clamp(34px,5vw,70px); padding-bottom:164px; }
+.mg-hero-eyebrow { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700;
+  letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,.75); margin:0 0 18px; }
+.mg-hero-eyebrow .mg-dot { width:8px; height:8px; border-radius:50%; background:var(--red); box-shadow:0 0 0 4px rgba(230,0,35,.25); }
+.mg-hero-title { position:relative; display:inline-block; font-size:clamp(68px,5.8vw,92px);
+  font-weight:900; line-height:.9; letter-spacing:-.02em; color:#fff; margin:0;
+  text-shadow:0 18px 44px rgba(0,0,0,.54), 0 0 30px rgba(255,255,255,.12); }
+.mg-hero-title::before { content:""; position:absolute; inset:-8px -18%; pointer-events:none;
+  background:linear-gradient(110deg, transparent 20%, rgba(255,255,255,.42) 45%, transparent 62%);
+  animation:mg-sheen 4.2s linear infinite; opacity:.44; }
+.mg-hero-title::after { content:""; position:absolute; left:0; right:0; bottom:-14px; height:5px;
+  border-radius:999px;
+  background:linear-gradient(90deg, rgba(255,255,255,.92), rgba(255,119,168,.76), rgba(95,194,232,.72), rgba(255,255,255,.9));
+  background-size:200% 100%; animation:mg-line 5s linear infinite;
+  box-shadow:0 14px 34px rgba(255,119,168,.22); }
+.mg-hero-sub { margin:34px 0 0; font-size:16px; line-height:1.55; color:rgba(255,255,255,.78); max-width:44ch; }
+.mg-hero-meta { margin-top:22px; display:flex; align-items:center; gap:10px; min-height:28px;
+  font-size:14px; color:rgba(255,255,255,.85); }
+.mg-hero-meta img { width:28px; height:28px; border-radius:50%; object-fit:cover; }
+.mg-hero-meta .mg-meta-title { font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:320px; }
+.mg-hero-meta .mg-meta-saves { color:rgba(255,255,255,.6); white-space:nowrap; }
+.mg-hero-frame { position:relative; width:min(100%,760px); height:clamp(330px,50vh,560px);
+  margin-left:auto; background:rgba(7,8,14,.72); border:1px solid rgba(255,255,255,.28);
+  border-radius:12px; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+  overflow:hidden; box-shadow:0 28px 76px rgba(0,0,0,.4); cursor:pointer;
+  animation:mg-frame-in .6s cubic-bezier(.2,.8,.18,1) both, mg-glow 4.6s ease-in-out infinite alternate; }
+.mg-hero-frame img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  opacity:0; transition:opacity .18s ease; }
+.mg-hero-frame img.is-loaded { opacity:1; }
+.mg-hero-frame-gloss { position:absolute; inset:0; pointer-events:none; opacity:0; z-index:1;
+  background:linear-gradient(112deg, transparent 0 39%, rgba(255,255,255,.08) 45%, rgba(255,255,255,.28) 50%, rgba(255,255,255,.08) 55%, transparent 61%);
+  transform:translateX(-140%); }
+@media (hover:hover) { .mg-hero-frame:hover .mg-hero-frame-gloss { animation:mg-gloss 1.05s cubic-bezier(.22,.72,.24,1) both; } }
+.mg-hero-controls { position:absolute; right:16px; bottom:16px; z-index:2; display:flex; gap:8px;
+  padding:8px; border-radius:999px; background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.22); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
+.mg-hero-controls button { width:40px; height:40px; border-radius:50%; display:grid; place-items:center;
+  background:rgba(255,255,255,.16); color:#fff; font-size:17px; transition:background .18s ease; }
+.mg-hero-controls button:hover { background:rgba(255,255,255,.28); }
+.mg-hero-rail-wrap { position:absolute; left:64px; right:64px; bottom:34px; z-index:5;
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:10px; align-items:center;
+  min-height:104px; padding:12px; border-radius:16px;
+  background:repeating-linear-gradient(90deg, rgba(255,255,255,.12) 0 8px, transparent 8px 22px),
+             linear-gradient(rgba(255,255,255,.10), rgba(255,255,255,.02)), rgba(3,5,10,.60);
+  border:1px solid rgba(255,255,255,.16); backdrop-filter:blur(20px) saturate(1.08);
+  -webkit-backdrop-filter:blur(20px) saturate(1.08); box-shadow:0 24px 58px rgba(0,0,0,.34); }
+.mg-hero-rail { display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x proximity;
+  scrollbar-width:none; cursor:grab; touch-action:pan-x; }
+.mg-hero-rail::-webkit-scrollbar { display:none; }
+.mg-hero-rail.dragging { cursor:grabbing; scroll-snap-type:none; }
+.mg-rail-arrow { width:36px; height:36px; flex:0 0 auto; border-radius:50%; display:grid; place-items:center;
+  background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.2); color:#fff; font-size:17px; }
+.mg-rail-arrow:hover { background:rgba(255,255,255,.28); }
+.mg-thumb { flex:0 0 154px; height:82px; border-radius:7px; overflow:hidden; position:relative;
+  background:rgba(0,0,0,.42); border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 0 0 3px rgba(0,0,0,.22); cursor:pointer; padding:0;
+  animation:mg-thumb-in .56s cubic-bezier(.18,.84,.24,1.08) backwards; animation-delay:var(--d,0ms); }
+.mg-thumb img { width:100%; height:100%; object-fit:cover; display:block;
+  filter:saturate(.82) brightness(.76); transition:filter .18s ease, transform .18s ease; }
+.mg-thumb:hover, .mg-thumb.active { transform:translateY(-3px) scale(1.02); border-color:rgba(255,255,255,.86);
+  box-shadow:0 16px 34px rgba(0,0,0,.28), inset 0 0 0 2px rgba(255,255,255,.46); }
+.mg-thumb:hover img, .mg-thumb.active img { filter:saturate(1.08); transform:scale(1.04); }
+.mg-thumb.active { animation:mg-thumb-pulse 1.8s ease-in-out infinite alternate; }
+@keyframes mg-drift { from { transform:scale(1.12); } to { transform:scale(1.18) translate(-18px,-10px); } }
+@keyframes mg-sweep { from { transform:translateX(-18%); } to { transform:translateX(12%); } }
+@keyframes mg-sheen { from { transform:translateX(-72%); } to { transform:translateX(72%); } }
+@keyframes mg-line { from { background-position:0 0; } to { background-position:200% 0; } }
+@keyframes mg-glow { from { box-shadow:0 28px 76px rgba(0,0,0,.4); } to { box-shadow:0 34px 88px rgba(0,0,0,.48), 0 0 44px rgba(255,255,255,.08); } }
+@keyframes mg-frame-in { from { opacity:0; filter:blur(12px); transform:translate(28px,12px) rotateY(-6deg) scale(.98); } to { opacity:1; filter:blur(0); transform:none; } }
+@keyframes mg-gloss { 0% { opacity:0; transform:translateX(-140%); } 16% { opacity:.62; } 78% { opacity:.62; } 100% { opacity:0; transform:translateX(140%); } }
+@keyframes mg-thumb-in { from { opacity:0; filter:blur(7px) brightness(.62); clip-path:inset(0 96% 0 0 round 7px); transform:translate(58px,-9px) rotate(3.5deg) scale(.9,.94); } 58% { transform:translate(0,0) rotate(-.8deg) scale(1.025,1); } to { opacity:1; filter:blur(0) brightness(1); clip-path:inset(0 0 0 0 round 7px); transform:none; } }
+@keyframes mg-thumb-pulse { from { box-shadow:0 16px 34px rgba(0,0,0,.28), inset 0 0 0 2px rgba(255,255,255,.46); } to { box-shadow:0 16px 34px rgba(0,0,0,.28), inset 0 0 0 2px rgba(255,255,255,.74); } }
+@media (max-width:1100px) { .mg-hero-title { font-size:clamp(44px,6vw,64px); } .mg-hero-frame { height:clamp(250px,42vh,380px); } }
+@media (max-width:900px) {
+  .mg-hero { min-height:0; }
+  .mg-hero-inner { grid-template-columns:1fr; gap:24px; padding:28px 20px 150px; }
+  .mg-hero-title { font-size:clamp(40px,9vw,56px); }
+  .mg-hero-frame { height:clamp(240px,52vw,360px); margin:0; }
+  .mg-hero-rail-wrap { left:14px; right:14px; bottom:14px; min-height:88px; }
+  .mg-thumb { flex-basis:114px; height:62px; }
+}
+@media (max-width:480px) {
+  .mg-hero-title { font-size:clamp(32px,10vw,42px); }
+  .mg-hero-frame { height:clamp(210px,64vw,280px); }
+  .mg-hero-sub { font-size:14px; }
+  .mg-thumb { flex-basis:94px; height:54px; }
+  .mg-hero-inner { padding-bottom:132px; }
+}
+</style>
+
 
 </head>
 <body>
@@ -2906,6 +3055,34 @@ header{background:rgba(0,0,0,.86)!important;backdrop-filter:blur(12px);-webkit-b
         </div>
       </div>
       <div class="topic-chips" id="topic-chips" hidden></div>
+      <!-- MoeGallery-inspired slideshow hero: real feed pins, blurred backdrop,
+           player frame + filmstrip rail. Shown in feed mode only (see mgUpdateHero). -->
+      <section class="mg-hero" id="mg-hero" hidden aria-label="Featured pins">
+        <div class="mg-hero-bg" aria-hidden="true"><img id="mg-hero-bg-img" alt="" /></div>
+        <div class="mg-hero-sweep" aria-hidden="true"></div>
+        <div class="mg-hero-inner">
+          <div class="mg-hero-copy">
+            <p class="mg-hero-eyebrow"><span class="mg-dot"></span> Featured · From your feed</p>
+            <h2 class="mg-hero-title">Pinterest</h2>
+            <p class="mg-hero-sub">Fresh pins from your feed — tap the frame to open the pin, or let the slideshow wander.</p>
+            <div class="mg-hero-meta" id="mg-hero-meta"></div>
+          </div>
+          <div class="mg-hero-frame" id="mg-hero-frame" role="button" tabindex="0" aria-label="Open featured pin">
+            <img id="mg-hero-img" alt="" />
+            <div class="mg-hero-frame-gloss" aria-hidden="true"></div>
+            <div class="mg-hero-controls">
+              <button id="mg-hero-prev" type="button" aria-label="Previous slide"><i class="bi bi-chevron-left"></i></button>
+              <button id="mg-hero-play" type="button" aria-label="Pause slideshow"><i class="bi bi-pause-fill"></i></button>
+              <button id="mg-hero-next" type="button" aria-label="Next slide"><i class="bi bi-chevron-right"></i></button>
+            </div>
+          </div>
+        </div>
+        <div class="mg-hero-rail-wrap">
+          <button class="mg-rail-arrow" id="mg-rail-prev" type="button" aria-label="Scroll filmstrip left"><i class="bi bi-chevron-left"></i></button>
+          <div class="mg-hero-rail" id="mg-hero-rail"></div>
+          <button class="mg-rail-arrow" id="mg-rail-next" type="button" aria-label="Scroll filmstrip right"><i class="bi bi-chevron-right"></i></button>
+        </div>
+      </section>
       <div class="toolbar">
         <div class="meta" id="results-meta"></div>
         <div class="toolbar-actions">
@@ -4334,6 +4511,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
   function doSearch(query, page, _retried) {
     tileThumbAbortAll(); // don't let decorative thumb fetches throttle the real search
     state.feedMode = false;
+    mgHideHero(); // slideshow hero is feed-only
     state.query = query; state.page = page; state.loadStart = performance.now();
     const activeBtn = document.querySelector(".per-page-option.active");
     if (activeBtn) state.perPage = parseInt(activeBtn.dataset.value, 10);
@@ -4477,6 +4655,8 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
         toast(added ? "Saved to favorites" : "Removed from favorites");
       });
     });
+    mgWireFadeIn();
+    mgMaybeOpenDeepPin();
   }
 
   // ── Grid click ─────────────────────────────────────────
@@ -4571,6 +4751,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     state.modalIndex = index;
     const item = state.viewOrder[index];
     if (!item) return;
+    mgSetPinParam(item.id); // deep link ?pin=<id> (push on first open, replace while stepping)
     const isVideo = item.type === "video";
     $("modal-num").innerHTML = `${isVideo?"Video":"Image"} #${item.number||""} <span class="muted">— ${esc((state.data && state.data.query) || "")}</span>`;
     $("modal-img-wrap").innerHTML = `<div class="spinner"></div>`;
@@ -4582,6 +4763,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       const img = new Image();
       img.onload = () => {
         $("modal-img-wrap").innerHTML=""; $("modal-img-wrap").appendChild(img);
+        img.classList.add("is-loaded"); // fade-in over the placeholder
         $("modal-img-wrap").classList.remove("zoomed");
         img.style.cursor = "zoom-in";
         img.addEventListener("click", () => {
@@ -4608,7 +4790,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
           if (state.modalIndex !== index || !j || !j.results || !j.results.length) return;
           const relItems = j.results;
           rel.innerHTML = `<h3>More to explore</h3><div class="rel-grid">` +
-            relItems.map((r2, i2) => `<img loading="lazy" data-ri="${i2}" src="${esc(r2.medium || r2.thumb || r2.original)}" alt="" />`).join("") + `</div>`;
+            relItems.map((r2, i2) => `<img loading="lazy" data-ri="${i2}" src="${esc(r2.medium || r2.thumb || r2.original)}" alt="" onload="this.classList.add('is-loaded')" />`).join("") + `</div>`;
           rel.querySelectorAll("img").forEach(img => img.addEventListener("click", () => openModal(parseInt(img.dataset.ri, 10), relItems)));
         });
     }
@@ -4625,6 +4807,8 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
         if (merged.link) setVisitLink(merged.link);
       });
     }
+    mgPrefetchNeighbours();
+    mgSyncModalNav();
   }
   function setVisitLink(link) {
     const a = $("modal-visit");
@@ -5018,8 +5202,9 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     if (ic) ic.className = on ? "bi bi-fullscreen-exit" : "bi bi-arrows-fullscreen";
   });
 
-  function closeModal() {
+  function closeModal(fromPop) {
     vpDestroy();
+    mgClearPinParam(fromPop);
     const vid = $("modal-img-wrap").querySelector("video");
     if (vid) { vid.pause(); if(vid._hls){vid._hls.destroy();vid._hls=null;} vid.src=""; }
     $("modal-backdrop").classList.remove("open");
@@ -5066,6 +5251,102 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       e.preventDefault(); focusGooeySearch();
     }
   });
+
+  // ── MoeGallery modal upgrades ──────────────────────────
+  // Deep link ?pin=<id>, browser-Back closes, swipe nav, neighbour prefetch.
+  // Esc / edge-click (backdrop) close and arrow-key nav already existed.
+  let mgModalPushed = false;
+  const mgPrefetchCache = new Set();
+  function mgSetPinParam(id) {
+    try {
+      const u = new URL(location.href);
+      const cur = u.searchParams.get("pin");
+      u.searchParams.set("pin", String(id));
+      if (cur === String(id)) { history.replaceState(history.state, "", u); return; }
+      const wasOpen = $("modal-backdrop").classList.contains("open");
+      if (!wasOpen) { history.pushState({ pinModal: true }, "", u); mgModalPushed = true; }
+      else history.replaceState(history.state, "", u);
+    } catch {}
+  }
+  function mgClearPinParam(fromPop) {
+    mgModalPushed = false;
+    if (fromPop) return; // Back already moved history to the pre-modal URL
+    try {
+      const u = new URL(location.href);
+      if (!u.searchParams.has("pin")) return;
+      u.searchParams.delete("pin");
+      history.replaceState(history.state, "", u);
+    } catch {}
+  }
+  function mgPrefetchNeighbours() {
+    const order = state.viewOrder, idx = state.modalIndex;
+    [1, 2, 3, -1, -2].forEach(d => {
+      const it = order[idx + d];
+      if (!it || it.type === "video") return;
+      const src = it.medium || it.original;
+      if (!src || mgPrefetchCache.has(src)) return;
+      if (mgPrefetchCache.size >= 12) mgPrefetchCache.delete(mgPrefetchCache.values().next().value);
+      const im = new Image();
+      if ("fetchPriority" in im) im.fetchPriority = "low";
+      im.src = src;
+      mgPrefetchCache.add(src);
+    });
+  }
+  function mgSyncModalNav() {
+    const prev = $("modal-prev"), next = $("modal-next");
+    if (prev) prev.disabled = state.modalIndex <= 0;
+    if (next) next.disabled = state.modalIndex >= state.viewOrder.length - 1;
+  }
+  window.addEventListener("popstate", () => {
+    if ($("modal-backdrop").classList.contains("open")) closeModal(true);
+  });
+  // Swipe on the media area (images only — video pins keep their own gestures).
+  // Horizontal swipe |dx| >= 56px and |dx| > |dy| * 1.25 navigates; the click
+  // that follows a swipe is suppressed so it cannot toggle image zoom.
+  (function mgWireSwipe() {
+    const wrap = document.querySelector(".pin-media-wrap");
+    if (!wrap) return;
+    let start = null;
+    wrap.addEventListener("pointerdown", e => {
+      if (e.button !== undefined && e.button !== 0) return;
+      const it = state.viewOrder[state.modalIndex];
+      if (!it || it.type === "video") { start = null; return; }
+      start = { x: e.clientX, y: e.clientY };
+    });
+    wrap.addEventListener("pointerup", e => {
+      if (!start) return;
+      const dx = e.clientX - start.x, dy = e.clientY - start.y;
+      start = null;
+      if (Math.abs(dx) >= 56 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+        modalStep(dx < 0 ? 1 : -1);
+        wrap._mgSuppressClickUntil = Date.now() + 350;
+      }
+    });
+    wrap.addEventListener("click", e => {
+      if (wrap._mgSuppressClickUntil && Date.now() < wrap._mgSuppressClickUntil) {
+        e.stopPropagation(); e.preventDefault();
+      }
+    }, true);
+  })();
+  // Deep link: open ?pin=<id> once it appears in the current list.
+  let mgDeepPin = null, mgDeepPinTried = false;
+  try { mgDeepPin = new URLSearchParams(location.search).get("pin"); } catch {}
+  function mgMaybeOpenDeepPin() {
+    if (!mgDeepPin || mgDeepPinTried) return;
+    const idx = state.viewOrder.findIndex(it => String(it.id) === String(mgDeepPin));
+    if (idx >= 0) { mgDeepPinTried = true; mgDeepPin = null; openModal(idx); return; }
+    if (state.feedExhausted) mgDeepPin = null;
+  }
+  // Image fade-in: mark grid images loaded (cached ones via `complete`).
+  function mgWireFadeIn() {
+    document.querySelectorAll("#grid .card > img").forEach(im => {
+      if (im._mgWired) return;
+      im._mgWired = true;
+      const done = () => im.classList.add("is-loaded");
+      if (im.complete && im.naturalWidth) done();
+      else im.addEventListener("load", done, { once: true });
+    });
+  }
 
   // ── Collage ────────────────────────────────────────────
   $("btn-collage").addEventListener("click", () => {
@@ -5319,6 +5600,9 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
         toast(added ? "Saved to favorites" : "Removed from favorites");
       });
     });
+    mgWireFadeIn();
+    mgUpdateHero();
+    mgMaybeOpenDeepPin();
   }
 
   async function loadFeedBatch() {
@@ -5364,6 +5648,147 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     await loadFeedBatch();
   }
 
+  // ── Hero slideshow (front-page section above the feed) ──
+  // Real feed images only (no demo data). Auto-advance 5.6s, filmstrip rail
+  // with drag + wheel-to-horizontal, play/pause + prev/next, frame click
+  // opens the pin in the detail modal. Hidden until >= 3 image pins exist.
+  let mgHeroSlides = [], mgHeroIdx = 0, mgHeroTimer = null, mgHeroPaused = false, mgHeroBuilt = false;
+  // Usable still image for a slide: video pins use their jpg thumb (never an mp4),
+  // image pins use medium/original.
+  function mgSlideImg(it) {
+    if (!it) return null;
+    if (it.type === "video") {
+      const t = it.thumb || "";
+      return /\.mp4$/i.test(t) ? null : (t || null);
+    }
+    return it.medium || it.original || null;
+  }
+  function mgUpdateHero() {
+    if (!state.feedMode) return;
+    const hero = $("mg-hero");
+    if (!hero) return;
+    const seen = new Set(mgHeroSlides.map(s => String(s.id)));
+    const fresh = state.feedItems.filter(it => it && mgSlideImg(it) && !seen.has(String(it.id)));
+    if (fresh.length) mgHeroSlides = mgHeroSlides.concat(fresh.slice(0, 12 - mgHeroSlides.length));
+    if (mgHeroSlides.length < 3) return;
+    if (!mgHeroBuilt) { mgBuildHero(); mgHeroBuilt = true; }
+    mgRenderRail();
+    if (hero.hidden) { hero.hidden = false; mgHeroShow(mgHeroIdx); mgHeroArm(); }
+  }
+  function mgBuildHero() {
+    const rail = $("mg-hero-rail");
+    let drag = null;
+    rail.addEventListener("pointerdown", e => {
+      drag = { x: e.clientX, left: rail.scrollLeft, moved: 0 };
+      rail.classList.add("dragging");
+    });
+    rail.addEventListener("pointermove", e => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      drag.moved = Math.max(drag.moved, Math.abs(dx));
+      rail.scrollLeft = drag.left - dx;
+    });
+    const endDrag = () => {
+      if (!drag) return;
+      if (drag.moved > 4) rail._mgSuppressClickUntil = Date.now() + 250;
+      drag = null; rail.classList.remove("dragging");
+    };
+    rail.addEventListener("pointerup", endDrag);
+    rail.addEventListener("pointercancel", endDrag);
+    rail.addEventListener("click", e => {
+      if (rail._mgSuppressClickUntil && Date.now() < rail._mgSuppressClickUntil) {
+        e.stopPropagation(); e.preventDefault();
+      }
+    }, true);
+    rail.addEventListener("wheel", e => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        rail.scrollBy({ left: e.deltaY, behavior: "smooth" });
+      }
+    }, { passive: false });
+    const railStep = () => Math.max(240, rail.clientWidth * 0.7);
+    $("mg-rail-prev").addEventListener("click", () => rail.scrollBy({ left: -railStep(), behavior: "smooth" }));
+    $("mg-rail-next").addEventListener("click", () => rail.scrollBy({ left: railStep(), behavior: "smooth" }));
+    $("mg-hero-prev").addEventListener("click", e => {
+      e.stopPropagation();
+      mgHeroShow(mgHeroIdx - 1); mgHeroArm();
+    });
+    $("mg-hero-next").addEventListener("click", e => {
+      e.stopPropagation();
+      mgHeroShow(mgHeroIdx + 1); mgHeroArm();
+    });
+    $("mg-hero-play").addEventListener("click", e => {
+      e.stopPropagation();
+      mgHeroPaused = !mgHeroPaused;
+      $("mg-hero-play").innerHTML = `<i class="bi ${mgHeroPaused ? "bi-play-fill" : "bi-pause-fill"}"></i>`;
+      $("mg-hero-play").setAttribute("aria-label", mgHeroPaused ? "Play slideshow" : "Pause slideshow");
+      mgHeroArm();
+    });
+    const openCurrent = () => {
+      const it = mgHeroSlides[mgHeroIdx];
+      if (!it) return;
+      const idx = state.viewOrder.findIndex(v => String(v.id) === String(it.id));
+      if (idx >= 0) openModal(idx); else openModal(0, [it]);
+    };
+    $("mg-hero-frame").addEventListener("click", openCurrent);
+    $("mg-hero-frame").addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCurrent(); }
+    });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) mgHeroArm(); });
+  }
+  function mgRenderRail() {
+    const rail = $("mg-hero-rail");
+    if (!rail) return;
+    for (let i = rail.children.length; i < mgHeroSlides.length; i++) {
+      const it = mgHeroSlides[i];
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "mg-thumb"; b.dataset.i = i;
+      b.style.setProperty("--d", Math.min(i, 6) * 45 + "ms");
+      b.innerHTML = `<img loading="lazy" src="${esc(mgSlideImg(it))}" alt="" />`;
+      b.addEventListener("click", () => { mgHeroShow(i); mgHeroArm(); });
+      rail.appendChild(b);
+    }
+    rail.querySelectorAll(".mg-thumb").forEach((t, i) => t.classList.toggle("active", i === mgHeroIdx));
+  }
+  function mgHeroShow(i) {
+    if (!mgHeroSlides.length) return;
+    mgHeroIdx = ((i % mgHeroSlides.length) + mgHeroSlides.length) % mgHeroSlides.length;
+    const it = mgHeroSlides[mgHeroIdx];
+    const src = mgSlideImg(it);
+    if (!src) return;
+    const frame = $("mg-hero-img"), bg = $("mg-hero-bg-img");
+    frame.classList.remove("is-loaded");
+    frame.onload = () => frame.classList.add("is-loaded");
+    frame.onerror = () => { frame.onerror = null; if (it.type !== "video" && frame.src !== it.original) frame.src = it.original; };
+    frame.src = src;
+    frame.alt = it.title || it.description || "Featured pin";
+    bg.src = src;
+    const meta = $("mg-hero-meta");
+    const creator = it.pinner
+      ? `${it.pinner.avatar ? `<img src="${esc(it.pinner.avatar)}" alt="" />` : ""}<span>${esc(it.pinner.username || "")}</span>`
+      : "";
+    meta.innerHTML = `${creator}<span class="mg-meta-title">${esc(it.title || it.description || "Untitled pin")}</span>${
+      it.saves != null ? `<span class="mg-meta-saves"><i class="bi bi-bookmark-fill"></i> ${it.saves > 999 ? (it.saves / 1000).toFixed(1) + "k" : it.saves} saves</span>` : ""}`;
+    document.querySelectorAll(".mg-thumb").forEach((t, k) => t.classList.toggle("active", k === mgHeroIdx));
+    const active = document.querySelector(".mg-thumb.active");
+    if (active) active.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+    const nx = mgHeroSlides[(mgHeroIdx + 1) % mgHeroSlides.length];
+    const nxSrc = mgSlideImg(nx);
+    if (nxSrc) { const im = new Image(); im.src = nxSrc; }
+  }
+  function mgHeroArm() {
+    clearTimeout(mgHeroTimer);
+    mgHeroTimer = null;
+    if (mgHeroPaused || document.hidden || $("mg-hero").hidden || !mgHeroSlides.length) return;
+    mgHeroTimer = setTimeout(() => { mgHeroShow(mgHeroIdx + 1); mgHeroArm(); }, 5600);
+  }
+  function mgHideHero() {
+    clearTimeout(mgHeroTimer);
+    mgHeroTimer = null;
+    const h = $("mg-hero");
+    if (h) h.hidden = true;
+  }
+
   const scrollObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (!entry.isIntersecting) return;
@@ -5384,6 +5809,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
                 const html = j.results.map((item, i) => cardHtml(item, startIdx + i)).join("");
                 grid.insertAdjacentHTML("beforeend", html);
                 wireCardFavButtons();
+                mgWireFadeIn();
               }
               state.feedLoading = false;
             })

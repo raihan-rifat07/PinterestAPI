@@ -110,6 +110,7 @@ The result is a single Node.js application with a web interface and a collection
 - Video pins now play in a custom Binje-style player: seek bar with hover knob and time tooltip, ±10s skip, volume + mute (remembered), speed and quality menus, fullscreen, picture-in-picture, resume from the last position, keyboard shortcuts, double-tap skip on touch, buffering spinner, and auto-hiding controls.
 - Search items now also expose `video_formats` (every real rendition) so the player quality menu only ever lists renditions that exist — additive, no existing field changed.
 - Fixed the home feed racing a search: a feed batch arriving after a search starts no longer replaces the search results. Idea-tile thumbnails are now fetched at most 3 at a time — 14 concurrent thumbnail searches throttled the real search from ~15s to ~2min.
+- UI effects inspired by MoeGallery (MIT, Copyright (c) 2026 violetaini — https://github.com/violetaini/MoeGallery): shine sweep on pin cards, glass pin-detail modal (blur overlay, arrow-key/swipe navigation, neighbour prefetch, `?pin=` deep link), front-page slideshow hero with filmstrip rail, and blur-placeholder image fade-in — reimplemented fresh for this project's dark theme (see `public/index.html`, style `#mg-effects`).
 
 ### v5.2.1 — Stability and Documentation
 
