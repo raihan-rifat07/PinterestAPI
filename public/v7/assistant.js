@@ -153,11 +153,20 @@
     panel.classList.add("open");
     if (overlay) overlay.classList.add("open");
     panel.setAttribute("aria-hidden", "false");
-    setTimeout(function () { input.focus(); }, 80);
+    // Don't steal focus on touch devices: focusing the input would pop the
+    // virtual keyboard the moment the modal opens (and the page jumps).
+    // Desktop (fine pointer, physical keyboard) still gets autofocus.
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      setTimeout(function () { input.focus(); }, 80);
+    }
   }
   function closePanel() {
     if (panel) { panel.classList.remove("open"); panel.setAttribute("aria-hidden", "true"); }
     if (overlay) overlay.classList.remove("open");
+    // Dismiss the virtual keyboard on close — otherwise it stays up over
+    // the feed after the modal is gone (same bug PippoChat's chat had).
+    if (input) input.blur();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   }
 
   function addMsg(role, text) {

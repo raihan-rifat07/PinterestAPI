@@ -6149,7 +6149,16 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       it.saves != null ? `<span class="mg-meta-saves"><i class="bi bi-bookmark-fill"></i> ${it.saves > 999 ? (it.saves / 1000).toFixed(1) + "k" : it.saves} saves</span>` : ""}`;
     document.querySelectorAll(".mg-thumb").forEach((t, k) => t.classList.toggle("active", k === mgHeroIdx));
     const active = document.querySelector(".mg-thumb.active");
-    if (active) active.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+    if (active) {
+      // Scroll the RAIL only — never the page. scrollIntoView() here yanked
+      // the whole viewport up to the hero every time the slideshow advanced
+      // or a feed batch rendered, even when the user had scrolled far down.
+      const rail = $("mg-hero-rail");
+      if (rail) {
+        const rr = rail.getBoundingClientRect(), ar = active.getBoundingClientRect();
+        rail.scrollTo({ left: rail.scrollLeft + (ar.left + ar.width / 2) - (rr.left + rr.width / 2), behavior: "smooth" });
+      }
+    }
     const nx = mgHeroSlides[(mgHeroIdx + 1) % mgHeroSlides.length];
     const nxSrc = mgSlideImg(nx);
     if (nxSrc) { const im = new Image(); im.src = nxSrc; }
