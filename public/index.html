@@ -28,6 +28,10 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 <link rel="stylesheet" href="/vendor/sileo-toast.css" />
 <link rel="stylesheet" href="/vendor/gooey-search-tabs.css" />
+<link rel="stylesheet" href="/v7/lens.css" />
+<link rel="stylesheet" href="/v7/discover.css" />
+<link rel="stylesheet" href="/v7/shop.css" />
+<link rel="stylesheet" href="/v7/assistant.css" />
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.7/dist/hls.min.js" defer></script>
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23E60023'/%3E%3Cpath d='M8 0a8 8 0 0 0-2.915 15.452c-.07-.633-.134-1.606.027-2.297.146-.625.938-3.977.938-3.977s-.239-.479-.239-1.187c0-1.113.645-1.943 1.448-1.943.682 0 1.012.512 1.012 1.127 0 .686-.437 1.712-.663 2.663-.188.796.4 1.446 1.185 1.446 1.422 0 2.515-1.5 2.515-3.664 0-1.915-1.377-3.254-3.342-3.254-2.276 0-3.612 1.707-3.612 3.471 0 .688.265 1.425.595 1.826a.24.24 0 0 1 .056.23c-.061.252-.196.796-.222.907-.035.146-.116.177-.268.107-1-.465-1.624-1.926-1.624-3.1 0-2.523 1.834-4.84 5.286-4.84 2.775 0 4.932 1.977 4.932 4.62 0 2.757-1.739 4.976-4.151 4.976-.811 0-1.573-.421-1.834-.919l-.498 1.902c-.181.695-.669 1.566-.995 2.097A8 8 0 1 0 8 0' fill='%23FFFFFF'/%3E%3C/svg%3E" />
@@ -2460,8 +2464,16 @@ header{background:rgba(0,0,0,.86)!important;backdrop-filter:blur(12px);-webkit-b
   .header-search input::placeholder{color:#91918c}
   .header-search i{color:#91918c;font-size:15px}
   .header-search button{color:#91918c;font-size:16px;display:grid;place-items:center}
+  /* Icon-only camera buttons keep a tappable 36px box even if the icon
+   * font fails to load (otherwise the button collapses to 0x0). */
+  #header-search-cam,#pin-search-cam{width:36px;height:36px;flex:none}
   .header-avatar{width:36px;height:36px;border-radius:50%;background:#7A1FA2;color:#fff;font-weight:700;display:grid;place-items:center;flex:0 0 auto;font-size:15px}
 }
+/* Icon-only camera buttons keep a tappable 36px box at ALL widths — the
+ * rule inside the desktop media query above does not apply on mobile,
+ * where #pin-search-cam collapsed to 0x0 (icon font blocked) and the
+ * Lens entry was untappable. */
+#header-search-cam,#pin-search-cam{width:36px;height:36px;flex:none}
 
 /* Hero / controls / docs — dark surfaces */
 .hero-stat{background:#181816;border-color:#2b2b2b}
@@ -2675,7 +2687,7 @@ header{background:rgba(0,0,0,.86)!important;backdrop-filter:blur(12px);-webkit-b
 .pin-sheet{width:100%;max-width:560px;background:#2b2b2b;border-radius:24px 24px 0 0;padding:0 20px 28px;position:relative;animation:sheetUp 300ms cubic-bezier(.05,.7,.1,1) both;max-height:88vh;overflow-y:auto}
 @keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .sheet-close{position:absolute;top:16px;left:16px;font-size:24px;color:#fff;width:40px;height:40px;display:grid;place-items:center;z-index:2}
-.sheet-thumb{width:120px;height:120px;border-radius:24px;overflow:hidden;margin:-40px auto 0;box-shadow:var(--sh-3);background:#fff;position:relative}
+.sheet-thumb{width:120px;height:120px;border-radius:24px;overflow:hidden;margin:20px auto 0;box-shadow:var(--sh-3);background:#fff;position:relative;flex:none}
 .sheet-thumb img{width:100%;height:100%;object-fit:cover}
 .sheet-note{text-align:center;color:#fff;margin:18px 0;font-size:15px}
 .sheet-more-less{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:8px}
@@ -3015,6 +3027,48 @@ html, body { overflow-x:clip; }
 .stream-progress-bar { flex:0 0 140px; height:6px; border-radius:999px; background:#242421; overflow:hidden; }
 .stream-progress-bar span { display:block; height:100%; width:8%; border-radius:999px; background:var(--red); transition:width .4s ease; }
 .per-page-selector.is-disabled { opacity:.45; pointer-events:none; }
+
+/* Bug 4 — filter bar palette unification (controls-panel only).
+ * Selected = Pinterest red #E60023 + white text/icons; unselected = neutral
+ * dark-grey pill + light-grey text/icons. Every warm tint is killed here:
+ * the base rules used var(--yellow) (#FDECEC, pale pink) as the hover bg and
+ * as the active pill's text colour, and --yellow/--orange-named vars leak
+ * warm tones next to the red pills. These scoped rules beat the base
+ * (.per-page-option.active), the 2303 override and the dark overrides. */
+.controls-panel .per-page-selector,
+.controls-panel .sort-selector,
+.controls-panel .density-selector { background:#181816; border-color:#2b2b2b; }
+.controls-panel .per-page-selector .label,
+.controls-panel .sort-selector .label,
+.controls-panel .density-selector .label { color:#a8a8a8; opacity:1; }
+.controls-panel .per-page-selector .label i,
+.controls-panel .sort-selector .label i,
+.controls-panel .density-selector .label i { color:#a8a8a8; }
+.controls-panel .per-page-option,
+.controls-panel .sort-option,
+.controls-panel .density-option { background:transparent; color:#d1d1d6; border-color:transparent; }
+.controls-panel .per-page-option i,
+.controls-panel .sort-option i,
+.controls-panel .density-option i { color:#d1d1d6; }
+.controls-panel .per-page-option:hover,
+.controls-panel .sort-option:hover,
+.controls-panel .density-option:hover { background:#2c2c2e; color:#e5e5e5; border-color:#3a3a38; }
+.controls-panel .per-page-option:hover i,
+.controls-panel .sort-option:hover i,
+.controls-panel .density-option:hover i { color:#e5e5e5; }
+.controls-panel .per-page-option.active,
+.controls-panel .sort-option.active,
+.controls-panel .density-option.active { background:#E60023; color:#fff; border-color:#E60023; }
+.controls-panel .per-page-option.active i,
+.controls-panel .sort-option.active i,
+.controls-panel .density-option.active i { color:#fff; }
+.controls-panel .unlimited-toggle { background:#181816; border-color:#2b2b2b; }
+.controls-panel .unlimited-toggle .label,
+.controls-panel .unlimited-toggle .label i { color:#a8a8a8; }
+.controls-panel .unlimited-toggle .switch { background:#2c2c2e; border-color:#3a3a38; }
+.controls-panel .unlimited-toggle .switch::after { background:#d1d1d6; }
+.controls-panel .unlimited-toggle.active .switch { background:#E60023; border-color:#E60023; }
+.controls-panel .unlimited-toggle.active .switch::after { background:#fff; }
 </style>
 
 
@@ -5584,6 +5638,11 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     };
     wrap.addEventListener("pointerdown", e => {
       if (e.button !== undefined && e.button !== 0) return;
+      // Interactive elements inside the media area (e.g. the v7 Visual
+      // Search button) must receive real clicks: setPointerCapture below
+      // would retarget the click to the wrap and the button would never
+      // fire. Swipes start only on the image itself.
+      if (e.target && e.target.closest && e.target.closest("button, a, input, select, textarea, [data-no-swipe]")) return;
       const it = state.viewOrder[state.modalIndex];
       if (!it || it.type === "video") { start = null; return; }
       start = { x: e.clientX, y: e.clientY };
@@ -5688,7 +5747,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
   const dlState = { input: "", bookmark: null, busy: false };
   const dlGrid = $("dl-grid");
   function dlCardHtml(pin, i) {
-    const href = API_BASE + "/api/download?url=" + encodeURIComponent(pin.download_url) + "&filename=" + encodeURIComponent(pin.filename || ("pin-" + (pin.pin_id || i) + (pin.is_video ? ".mp4" : ".jpg")));
+    const href = API_BASE + "/api/download?url=" + encodeURIComponent(pin.download_url) + "&filename=" + encodeURIComponent(pin.filename || ("pinterest-" + (slugName(pin.title) || "pin") + "-" + (i + 1) + (pin.is_video ? ".mp4" : ".jpg")));
     const thumb = pin.thumbnail_url || pin.download_url;
     return `<figure class="card dl-card">
       <img loading="lazy" src="${esc(thumb)}" alt="${esc(pin.title || "")}" onerror="this.onerror=null;this.src='${esc(pin.download_url)}';" />
@@ -6228,7 +6287,14 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
   // ── Deep-pass helpers ──────────────────────────────────
   function fmtDur(s) {
     s = Math.round(Number(s) || 0);
+    const h = Math.floor(s / 3600);
+    if (h > 0) return h + ":" + String(Math.floor((s % 3600) / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
     return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }
+  // Slug for clean download filenames — never the raw `e1_…` pin id.
+  function slugName(s) {
+    return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50);
   }
   function fmtPrice(it) {
     const cur = it.currency || "";
@@ -6729,5 +6795,9 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
   <button type="button" id="pill-search" data-view="search" aria-label="Search"><i class="bi bi-search"></i></button>
   <button type="button" id="pill-profile" data-view="profile" aria-label="Profile"><i class="bi bi-person"></i></button>
 </nav>
+<script src="/v7/lens.js" defer></script>
+<script src="/v7/discover.js" defer></script>
+<script src="/v7/shop.js" defer></script>
+<script src="/v7/assistant.js" defer></script>
 </body>
 </html>

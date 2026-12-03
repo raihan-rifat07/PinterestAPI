@@ -27,6 +27,19 @@ async function getJson(p, opts = {}) {
   return { res, json, text };
 }
 
+async function postJson(p, body, opts = {}) {
+  const res = await fetch(BASE + p, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(opts.timeout || 60000),
+  });
+  const text = await res.text();
+  let json = null;
+  try { json = JSON.parse(text); } catch { /* keep null */ }
+  return { res, json, text };
+}
+
 // Search with one retry on an empty/failed result (throttling noise).
 async function searchWithRetry(p) {
   for (let attempt = 1; attempt <= 2; attempt++) {
@@ -39,9 +52,14 @@ async function searchWithRetry(p) {
 }
 
 test.before(async () => {
+  // Assistant tests must see a keyless server: explicitly delete any LLM
+  // keys inherited from the parent environment.
+  const env = { ...process.env, PORT: String(PORT) };
+  delete env.GROQ_API_KEY;
+  delete env.GEMINI_API_KEY;
   server = spawn("node", ["server.js"], {
     cwd: path.join(__dirname, ".."),
-    env: { ...process.env, PORT: String(PORT) },
+    env,
     stdio: "ignore",
   });
   for (let i = 0; i < 40; i++) {
@@ -64,6 +82,47 @@ test("health reports v6.0.0 and the merged endpoints", async () => {
   for (const ep of ["/api/resolve", "/api/download", "/api/pin/export/csv", "/api/pin/job/events"]) {
     assert.ok(json.endpoints && json.endpoints[ep], `missing endpoint ${ep}`);
   }
+});
+
+test("assistant chat: missing/empty/oversize message → 400", async () => {
+  const missing = await postJson("/api/assistant/chat", {});
+  assert.equal(missing.res.status, 400);
+  assert.equal(missing.json.status, false);
+  assert.ok(missing.json.error, "400 must carry an error message");
+
+  const empty = await postJson("/api/assistant/chat", { message: "   " });
+  assert.equal(empty.res.status, 400);
+  assert.equal(empty.json.status, false);
+
+  const wrongType = await postJson("/api/assistant/chat", { message: 123 });
+  assert.equal(wrongType.res.status, 400);
+
+  const tooLong = await postJson("/api/assistant/chat", { message: "x".repeat(501) });
+  assert.equal(tooLong.res.status, 400);
+  assert.equal(tooLong.json.status, false);
+});
+
+test("assistant chat: no LLM key set → 503 with needsKey (no fake answer)", async () => {
+  const { res, json } = await postJson("/api/assistant/chat", { message: "easy vegan weeknight dinners" });
+  assert.equal(res.status, 503);
+  assert.equal(json.status, false);
+  assert.equal(json.needsKey, true);
+  assert.match(json.error || "", /GROQ_API_KEY|GEMINI_API_KEY/);
+  assert.equal(json.reply, undefined, "must not invent an answer without a model");
+});
+
+test("assistant chat: malformed history/contextPins → 400", async () => {
+  const badHistory = await postJson("/api/assistant/chat", { message: "cats", history: "not an array" });
+  assert.equal(badHistory.res.status, 400);
+  const badPins = await postJson("/api/assistant/chat", { message: "cats", contextPins: "not an array" });
+  assert.equal(badPins.res.status, 400);
+});
+
+test("health still 200 after assistant route added", async () => {
+  const { res, json } = await getJson("/api/health");
+  assert.equal(res.status, 200);
+  assert.equal(json.status, "healthy");
+  assert.ok(json.endpoints && json.endpoints["/api/assistant/chat"], "health must list /api/assistant/chat");
 });
 
 test("main UI serves with merged downloader section", async () => {

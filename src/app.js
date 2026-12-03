@@ -54,6 +54,20 @@ function clampInt(value, min, max, fallback) {
 function badRequest(res, message) {
   return res.status(400).json({ status: false, creator: CREATOR, error: message });
 }
+// ── Clean download filenames ─────────────────────────────────────────────
+// Downloaded files must never be named after the raw pin id (`e1_…`):
+// `pinterest-<query-slug>-<number>.<ext>`, falling back to a title slug,
+// then to `pinterest-pin-<number>.<ext>`.
+function slugifyName(value) {
+  return String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50);
+}
+function cleanDownloadName({ query, title, number, ext }) {
+  const slug = slugifyName(query) || slugifyName(title);
+  const n = Number.isFinite(+number) && +number > 0 ? Math.trunc(+number) : 1;
+  const safeExt = /^\.[a-z0-9]{2,5}$/i.test(ext || "") ? ext.toLowerCase() : ".jpg";
+  return slug ? `pinterest-${slug}-${n}${safeExt}` : `pinterest-pin-${n}${safeExt}`;
+}
 function siteUrl(req) {
   return `${req.protocol}://${req.get("host")}${req.originalUrl}`;
 }
@@ -208,6 +222,7 @@ app.get(["/api", "/api/health"], (req, res) => {
       "/api/pin/bulk": true,
       "/api/pin/proxy": true,
       "/api/pin/collage": true,
+      "/api/assistant/chat": true,
       "/metrics": true,
     },
     timestamp: new Date().toISOString(),
@@ -544,6 +559,239 @@ app.get("/api/pin/autocomplete", async (req, res) => {
   res.json({ status: true, creator: CREATOR, term, suggestions });
 });
 
+// ── Assistant chat (v7 Tier 1, item 10) ────────────────────────────────────
+// POST /api/assistant/chat {message, history?, contextPins?} — a free LLM
+// (Groq, preferring it when both keys are set, else Gemini) turns a
+// natural-language request into 1-3 Pinterest search queries; all pins come
+// from the existing scraper (dedupedSearch) — the model never invents pin
+// data. No key in the environment → 503 with needsKey:true, never a
+// fabricated answer. Plain HTTP API, no frontend coupling.
+const ASSISTANT_NOTE = "Approximation — searches public pins; no Taste Graph, no personalisation.";
+const ASSISTANT_SYSTEM_PROMPT = [
+  "You are a Pinterest shopping and inspiration assistant.",
+  "Turn the user's natural-language request into 1-3 short Pinterest search queries (2-5 words each).",
+  "Reply with at most 2 short sentences of friendly guidance, plus the queries.",
+  "Respond with JSON only, in exactly this shape: {\"reply\": \"<at most 2 short sentences>\", \"queries\": [\"<query 1>\", \"<query 2>\"]}.",
+  "Never invent pins, products, prices, or links — you only suggest search queries.",
+].join(" ");
+const ASSISTANT_TIMEOUT_MS = 25000;
+
+// Tiny per-IP guard for this route only (10 req/min); the global rate-limit
+// middleware only runs when ENABLE_RATE_LIMIT=true.
+const assistantHits = new Map();
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, bucket] of assistantHits) {
+    if (now - bucket.start > 120_000) assistantHits.delete(key);
+  }
+}, 120_000).unref?.();
+function assistantRateLimit(req, res, next) {
+  const key = req.ip || "anon";
+  const now = Date.now();
+  let bucket = assistantHits.get(key);
+  if (!bucket || now - bucket.start > 60_000) {
+    bucket = { start: now, count: 0 };
+    assistantHits.set(key, bucket);
+  }
+  bucket.count++;
+  if (bucket.count > 10) {
+    return res.status(429).json({
+      status: false, creator: CREATOR,
+      error: "Assistant rate limit exceeded (10 requests/min). Please wait a moment and try again.",
+    });
+  }
+  next();
+}
+
+async function fetchJsonWithTimeout(url, options, timeoutMs = ASSISTANT_TIMEOUT_MS) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { ...options, signal: ctrl.signal });
+    const text = await res.text();
+    let json = null;
+    try { json = JSON.parse(text); } catch { /* non-JSON error body */ }
+    return { res, json, text };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function callGroq(messages) {
+  const { res, json } = await fetchJsonWithTimeout(
+    "https://api.groq.com/openai/v1/chat/completions",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+      },
+      body: JSON.stringify({
+        model: "llama-3.1-8b-instant",
+        messages,
+        temperature: 0.5,
+        max_tokens: 300,
+        response_format: { type: "json_object" },
+      }),
+    }
+  );
+  if (!res.ok) {
+    throw new Error(`Groq API error (HTTP ${res.status})${json?.error?.message ? `: ${json.error.message}` : ""}`);
+  }
+  const content = json?.choices?.[0]?.message?.content;
+  if (typeof content !== "string" || !content.trim()) throw new Error("Groq returned an empty reply.");
+  return content;
+}
+
+async function callGemini(system, messages) {
+  const prompt = [
+    system,
+    ...messages
+      .filter((m) => m.role !== "system")
+      .map((m) => `${m.role === "assistant" ? "Assistant" : "User"}: ${m.content}`),
+  ].join("\n");
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`;
+  const { res, json } = await fetchJsonWithTimeout(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      generationConfig: { responseMimeType: "application/json", temperature: 0.5, maxOutputTokens: 300 },
+    }),
+  });
+  if (!res.ok) {
+    throw new Error(`Gemini API error (HTTP ${res.status})${json?.error?.message ? `: ${json.error.message}` : ""}`);
+  }
+  const content = json?.candidates?.[0]?.content?.parts
+    ?.map((p) => p.text || "")
+    .join("");
+  if (!content || !content.trim()) throw new Error("Gemini returned an empty reply.");
+  return content;
+}
+
+// The model may not return clean JSON — try a strict parse, then a JSON
+// object extracted from the text, then quoted strings; last resort is the
+// user's own message as the single query. Never invents queries.
+function parseAssistantReply(rawText, fallbackMessage) {
+  let reply = "";
+  let queries = [];
+  const tryParse = (s) => {
+    try { return JSON.parse(s); } catch { return null; }
+  };
+  let parsed = tryParse(rawText.trim());
+  if (!parsed) {
+    const m = rawText.match(/\{[\s\S]*\}/);
+    if (m) parsed = tryParse(m[0]);
+  }
+  if (parsed && typeof parsed === "object") {
+    if (typeof parsed.reply === "string") reply = parsed.reply.trim();
+    const q = parsed.queries || parsed.search_queries || parsed.searchQueries;
+    if (Array.isArray(q)) {
+      queries = q.filter((s) => typeof s === "string").map((s) => s.trim()).filter(Boolean);
+    }
+  }
+  if (!reply) {
+    reply = rawText.replace(/\{[\s\S]*\}/, " ").replace(/\s+/g, " ").trim();
+  }
+  if (!queries.length) {
+    queries = [...rawText.matchAll(/"([^"]{2,80})"/g)]
+      .map((m) => m[1].trim())
+      .filter((s) => !/^(reply|queries|search_queries)$/i.test(s))
+      .slice(0, 3);
+  }
+  queries = [...new Set(
+    queries
+      .map((q) => q.replace(/^["']|["']$/g, "").trim())
+      .filter((q) => q.length >= 2 && q.length <= 80)
+  )].slice(0, 3);
+  if (!queries.length) queries = [fallbackMessage];
+  if (!reply) reply = `Here are some ideas for "${fallbackMessage}".`;
+  return { reply: reply.slice(0, 400), queries };
+}
+
+app.post("/api/assistant/chat", express.json(), assistantRateLimit, async (req, res) => {
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+
+  const message = typeof body.message === "string" ? body.message.trim() : "";
+  if (!message) {
+    return res.status(400).json({ status: false, creator: CREATOR, error: "The 'message' field is required (non-empty string)." });
+  }
+  if (message.length > 500) {
+    return res.status(400).json({ status: false, creator: CREATOR, error: "The 'message' field must be at most 500 characters." });
+  }
+
+  let history = [];
+  if (body.history !== undefined) {
+    if (!Array.isArray(body.history)) {
+      return res.status(400).json({ status: false, creator: CREATOR, error: "The 'history' field must be an array of {role, content} turns (max 10)." });
+    }
+    history = body.history
+      .filter((t) => t && typeof t.content === "string" && (t.role === "user" || t.role === "assistant"))
+      .map((t) => ({ role: t.role, content: t.content.trim().slice(0, 500) }))
+      .filter((t) => t.content)
+      .slice(-10);
+  }
+
+  let contextPins = [];
+  if (body.contextPins !== undefined) {
+    if (!Array.isArray(body.contextPins)) {
+      return res.status(400).json({ status: false, creator: CREATOR, error: "The 'contextPins' field must be an array of pin id strings." });
+    }
+    contextPins = body.contextPins.filter((s) => typeof s === "string" && s.trim()).map((s) => s.trim()).slice(0, 5);
+  }
+
+  const hasGroq = !!process.env.GROQ_API_KEY;
+  const hasGemini = !!process.env.GEMINI_API_KEY;
+  const model = hasGroq ? "groq" : hasGemini ? "gemini" : null;
+  if (!model) {
+    return res.status(503).json({
+      status: false, creator: CREATOR,
+      error: "AI chat needs a key — set GROQ_API_KEY (free) or GEMINI_API_KEY in the Render env",
+      needsKey: true,
+    });
+  }
+
+  const system = ASSISTANT_SYSTEM_PROMPT + (contextPins.length
+    ? ` The user is currently looking at these Pinterest pins (ids: ${contextPins.join(", ")}); tailor the queries to them where relevant.`
+    : "");
+  const messages = [{ role: "system", content: system }, ...history, { role: "user", content: message }];
+
+  let raw;
+  try {
+    raw = model === "groq" ? await callGroq(messages) : await callGemini(system, messages);
+  } catch (err) {
+    console.error("Assistant model error:", err.message);
+    if (err.name === "AbortError") {
+      return res.status(502).json({ status: false, creator: CREATOR, error: "AI request timed out after 25s. Please try again." });
+    }
+    return res.status(502).json({ status: false, creator: CREATOR, error: `AI provider error: ${err.message}` });
+  }
+
+  const { reply, queries } = parseAssistantReply(raw, message);
+
+  // Real scraper results only, 12 pins per query, deduped by pin id, max 24.
+  // A failed query is skipped; the others still return.
+  const seen = new Set();
+  const results = [];
+  const settled = await Promise.allSettled(queries.map((q) => dedupedSearch(q, 12)));
+  settled.forEach((r, qi) => {
+    if (r.status !== "fulfilled" || !Array.isArray(r.value)) return;
+    const q = queries[qi];
+    r.value.forEach((item, i) => {
+      if (results.length >= 24 || !item || !item.id || seen.has(item.id)) return;
+      seen.add(item.id);
+      results.push(formatItem(item, i, q, 0, null));
+    });
+  });
+
+  res.json({
+    status: true, creator: CREATOR,
+    reply, queries, results,
+    model,
+    note: ASSISTANT_NOTE,
+  });
+});
+
 app.get("/api/pin/related", async (req, res) => {
   const pinId = String(req.query.id || "").trim();
   if (!pinId) return badRequest(res, "The 'id' parameter is required (Pinterest pin ID).");
@@ -794,7 +1042,7 @@ app.get("/api/pin/download", async (req, res) => {
   if (req.query.url) {
     url = String(req.query.url);
     if (!PINIMG_RE.test(url)) return badRequest(res, "Only https://i.pinimg.com/ image URLs are accepted.");
-    filename = `pinterest-${path.basename(url)}`;
+    filename = cleanDownloadName({ query: req.query.query, number: req.query.number, ext: path.extname(url.split("?")[0]) || ".jpg" });
   } else {
     const query = String(req.query.query || "").trim();
     if (!query) return badRequest(res, "Please provide 'query' + 'number', or 'url' parameter.");
@@ -805,7 +1053,7 @@ app.get("/api/pin/download", async (req, res) => {
     if (!number) return badRequest(res, `The 'number' parameter must be between 1 and ${items.length}.`);
     const item = items[number - 1];
     url = item.original;
-    filename = `pinterest-${item.id.split("/").pop()}.${item.ext}`;
+    filename = cleanDownloadName({ query, title: item.title, number, ext: `.${item.ext}` });
   }
   try {
     const ctrl = new AbortController();
@@ -827,7 +1075,7 @@ app.get("/api/pin/download/video", async (req, res) => {
   const url = String(req.query.url || "").trim();
   if (!url) return badRequest(res, "The 'url' parameter is required.");
   if (!PINVID_RE.test(url)) return badRequest(res, "Only https://v.pinimg.com/ or https://v1.pinimg.com/ video URLs are accepted.");
-  const filename = `pinterest-${path.basename(url)}`;
+  const filename = cleanDownloadName({ query: req.query.query, number: req.query.number, ext: path.extname(url.split("?")[0]) || ".mp4" });
   try {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 60000);
@@ -892,7 +1140,7 @@ async function resolveShortUrl(value) {
   return null;
 }
 
-function simplifyPin(item) {
+function simplifyPin(item, opts) {
   if (!item) return null;
   const isVideo = item.type === "video";
   let downloadUrl = null;
@@ -904,6 +1152,7 @@ function simplifyPin(item) {
     downloadUrl = item.original || item.medium || item.thumb || null;
   }
   const ext = isVideo ? ".mp4" : (downloadUrl && downloadUrl.toLowerCase().endsWith(".gif") ? ".gif" : ".jpg");
+  const o = opts || {};
   return {
     id: item.id,
     pin_id: item.id,
@@ -912,7 +1161,7 @@ function simplifyPin(item) {
     thumbnail_url: item.thumb || item.medium || item.original || null,
     download_url: downloadUrl,
     is_video: isVideo,
-    filename: `${item.id}${ext}`,
+    filename: cleanDownloadName({ query: o.query, title: item.title, number: o.number, ext }),
   };
 }
 
@@ -930,23 +1179,23 @@ async function handleResolve(req, res) {
       if (!pinId && /^e1_/.test(value)) pinId = value;
       if (!pinId) return res.status(404).json({ ok: false, error: "Cannot extract pin ID from URL" });
       const detail = await getPinDetail(pinId);
-      const pin = simplifyPin(detail);
+      const pin = simplifyPin(detail, { number: 1 });
       if (!pin) return res.status(404).json({ ok: false, error: "Pin not found" });
       return res.json({ ok: true, type: "pin", title: pin.title, pins: [pin], bookmark: null });
     }
     if (kind === "board") {
       const items = await searchByBoard(value, pageSize);
       if (!items.length) return res.status(404).json({ ok: false, error: "Board not found" });
-      return res.json({ ok: true, type: "board", title: value, pins: items.map(simplifyPin).filter(Boolean), bookmark: null });
+      return res.json({ ok: true, type: "board", title: value, pins: items.map((it, i) => simplifyPin(it, { number: i + 1 })).filter(Boolean), bookmark: null });
     }
     if (kind === "profile") {
       const username = pathSegments(value)[0] || value;
       const items = await searchByUser(username, pageSize);
       if (!items.length) return res.status(404).json({ ok: false, error: "Profile not found" });
-      return res.json({ ok: true, type: "profile", title: `@${username}`, pins: items.map(simplifyPin).filter(Boolean), bookmark: null });
+      return res.json({ ok: true, type: "profile", title: `@${username}`, pins: items.map((it, i) => simplifyPin(it, { number: i + 1 })).filter(Boolean), bookmark: null });
     }
     const items = await searchPinterest(value, pageSize);
-    return res.json({ ok: true, type: "search", title: `Results for "${value}"`, pins: items.map(simplifyPin).filter(Boolean), bookmark: null });
+    return res.json({ ok: true, type: "search", title: `Results for "${value}"`, pins: items.map((it, i) => simplifyPin(it, { query: value, number: i + 1 })).filter(Boolean), bookmark: null });
   } catch (err) {
     const msg = err.message || "Resolve failed";
     if (/pin not found/i.test(msg)) {
@@ -965,7 +1214,12 @@ app.get("/api/resolve", handleResolve);
 // variant of the same file.
 app.get("/api/download", async (req, res) => {
   const url = String(req.query.url || "").trim();
-  const filename = String(req.query.filename || "download").replace(/[^A-Za-z0-9._-]/g, "_");
+  let filename = String(req.query.filename || "download").replace(/[^A-Za-z0-9._-]/g, "_");
+  // Never serve a raw pin id (`e1_…`) as the saved filename, even if a
+  // caller passes one in — fall back to a generic clean name.
+  if (/^e1_[A-Za-z0-9_-]+(\.[A-Za-z0-9]{2,5})?$/.test(filename)) {
+    filename = `pinterest-pin${filename.includes(".") ? filename.slice(filename.lastIndexOf(".")) : ".jpg"}`;
+  }
   if (!url) return badRequest(res, "The 'url' parameter is required.");
   if (!PINIMG_RE.test(url) && !PINVID_RE.test(url)) {
     return badRequest(res, "Only Pinterest image (i.pinimg.com) or video (v.pinimg.com) URLs are accepted.");
