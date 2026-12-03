@@ -3,8 +3,10 @@
  * own helpers, document.querySelector, same-origin fetch(), in-memory history.
  * Backend: POST /api/assistant/chat (Groq -> Gemini, env keys only, never hardcoded).
  * Without a key the endpoint returns 503 with needsKey — the panel shows the honest
- * setup state instead of inventing an answer. Pins shown are REAL scraper results only.
- * Labelled "approx." everywhere: no Taste Graph, no personalisation. */
+ * key box instead of inventing an answer. Pins shown are REAL scraper results only.
+ * Layout is the Scalar Ask AI structure, ported from our own ApiHub
+ * AskAiAssistant (header mark + title/subtitle, one centered greeting line,
+ * key box only on needsKey, plain composer + text Send, one-line footer). */
 (function () {
   "use strict";
 
@@ -70,7 +72,7 @@
   }
 
   /* ---------- panel (Scalar Ask AI pattern: bottom-center pill + glass overlay + centered modal) ---------- */
-  var panel, overlay, msgs, input, sendBtn, micBtn;
+  var panel, overlay, msgs, input, sendBtn, micBtn, greet, suggest;
   function build() {
     if (panel) return panel;
     // Floating entry button
@@ -89,12 +91,10 @@
     panel.setAttribute("aria-hidden", "true");
     panel.innerHTML =
       '<div class="v7a-head">' +
-      '<div class="v7a-head-t"><i class="bi bi-stars"></i><div><strong>Assistant</strong>' +
-      '<span class="v7a-badge">approx.</span></div></div>' +
+      '<div class="v7a-mark"><i class="bi bi-stars"></i></div>' +
+      '<div class="v7a-head-t"><b>Ask AI</b><div class="v7a-head-sub">Real pins from plain words</div></div>' +
       '<button type="button" class="v7a-close" aria-label="Close"><i class="bi bi-x-lg"></i></button>' +
       "</div>" +
-      '<p class="v7a-note">Ask for ideas in plain words — I turn it into Pinterest searches and show real pins. ' +
-      "No Taste Graph, no personalisation. Needs a free LLM key (GROQ_API_KEY or GEMINI_API_KEY) in the Render env.</p>" +
       '<div class="v7a-msgs"></div>' +
       '<div class="v7a-suggest">' +
       '<button type="button" data-q="Cozy bedroom ideas">Cozy bedroom ideas</button>' +
@@ -104,14 +104,19 @@
       '<form class="v7a-form">' +
       '<button type="button" class="v7a-mic" aria-label="Voice input" title="Voice input"><i class="bi bi-mic"></i></button>' +
       '<input type="text" class="v7a-input" placeholder="Ask for ideas…" autocomplete="off" maxlength="500" />' +
-      '<button type="submit" class="v7a-send" aria-label="Send"><i class="bi bi-send-fill"></i></button>' +
-      "</form>";
+      '<button type="submit" class="v7a-send">Send</button>' +
+      "</form>" +
+      '<p class="v7a-tos">Shows real pins only — no Taste Graph, no personalisation.</p>';
     document.body.appendChild(panel);
 
     msgs = panel.querySelector(".v7a-msgs");
     input = panel.querySelector(".v7a-input");
     sendBtn = panel.querySelector(".v7a-send");
     micBtn = panel.querySelector(".v7a-mic");
+    suggest = panel.querySelector(".v7a-suggest");
+    // Scalar greeting: one centered line, empty state only.
+    greet = el("p", "v7a-greeting", "Hi — tell me what you're planning (a room, an outfit, a meal…) and I'll find real pins for it.");
+    msgs.appendChild(greet);
     panel.querySelector(".v7a-close").addEventListener("click", closePanel);
     panel.querySelector(".v7a-form").addEventListener("submit", function (e) {
       e.preventDefault();
@@ -143,8 +148,6 @@
         } catch (e) { toast("Voice input isn't available here"); }
       });
     }
-    // Welcome message
-    addMsg("assistant", "Hi — tell me what you're planning (a room, an outfit, a meal…) and I'll find real pins for it.");
     return panel;
   }
 
@@ -175,6 +178,14 @@
     msgs.appendChild(row);
     msgs.scrollTop = msgs.scrollHeight;
     return row;
+  }
+  // Scalar key box: shown only when the backend says needsKey, never as a
+  // permanent paragraph. One line, muted, no jargon beyond the env names.
+  function addKeyBox() {
+    if (panel.querySelector(".v7a-keybox")) return;
+    var box = el("div", "v7a-keybox", "Ask AI needs a free LLM key — set GROQ_API_KEY (free, console.groq.com) or GEMINI_API_KEY in the Render env, then redeploy.");
+    msgs.appendChild(box);
+    msgs.scrollTop = msgs.scrollHeight;
   }
   function addTyping() {
     var row = el("div", "v7a-msg asst");
@@ -220,6 +231,9 @@
     build();
     openPanel();
     input.value = "";
+    // First message ends the empty state: greeting line + starter chips go away.
+    if (greet) { greet.remove(); greet = null; }
+    if (suggest) { suggest.style.display = "none"; }
     addMsg("user", text);
     history.push({ role: "user", content: text });
     if (history.length > 10) history = history.slice(-10);
@@ -236,7 +250,8 @@
       try { data = await res.json(); } catch (e) {}
       typing.remove();
       if (res.status === 503 && data && data.needsKey) {
-        addMsg("assistant", "AI chat needs a key — set GROQ_API_KEY (free, console.groq.com) or GEMINI_API_KEY in the Render env, then redeploy. I can't answer without a model, so I won't guess.");
+        addKeyBox();
+        addMsg("assistant", "I can't answer without a model, so I won't guess.");
         history.pop();
       } else if (!res.ok || !data || data.status !== true) {
         addMsg("assistant", "Sorry — the assistant is unavailable right now (" + esc((data && data.error) || ("HTTP " + res.status)) + "). Try the search bar instead.");
