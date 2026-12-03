@@ -2472,8 +2472,9 @@ header{background:rgba(0,0,0,.86)!important;backdrop-filter:blur(12px);-webkit-b
 /* Icon-only camera buttons keep a tappable 36px box at ALL widths — the
  * rule inside the desktop media query above does not apply on mobile,
  * where #pin-search-cam collapsed to 0x0 (icon font blocked) and the
- * Lens entry was untappable. */
-#header-search-cam,#pin-search-cam{width:36px;height:36px;flex:none}
+ * Lens entry was untappable. #pin-docs (mobile header Docs button) gets
+ * the same box for the same reason. */
+#header-search-cam,#pin-search-cam,#pin-docs{width:36px;height:36px;flex:none}
 
 /* Footer — dark (was light #F7F6F5 from the pre-v6 restyle; on refresh the
    page is short before the feed renders, so the white footer flashed in
@@ -2484,6 +2485,10 @@ footer{background:#0F0F0F!important;border-top:1px solid #2b2b2b!important;color
 .footer-col a{color:#B8B8B2!important}
 .footer-col a:hover{color:#E60023!important}
 .footer-bottom{border-top:1px solid #2b2b2b!important;color:#91918c!important}
+/* Footer lives on the Docs section only (Pinterest has no footer on the
+   main feed) — syncFooter() toggles .docs-visible. */
+footer{display:none}
+footer.docs-visible{display:block}
 
 /* Hero / controls / docs — dark surfaces */
 .hero-stat{background:#181816;border-color:#2b2b2b}
@@ -3128,6 +3133,7 @@ html, body { overflow-x:clip; }
   <div class="pin-header-actions">
     <button id="pin-create" type="button" title="Create" aria-label="Create"><i class="bi bi-plus-lg"></i></button>
     <button id="pin-messages" type="button" title="Messages" aria-label="Messages"><i class="bi bi-chat-dots"></i><span class="msg-dot"></span></button>
+    <button id="pin-docs" type="button" title="Docs" aria-label="Docs"><i class="bi bi-book"></i></button>
   </div>
 </div>
 
@@ -4366,7 +4372,8 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     section:"home", selectedItems:new Set(), bulkMode:false,
     unlimited:false, feedMode:false, feedItems:[], feedSeen:new Set(),
     lessAI:false, hiddenIds:new Set(), searchType:"all", shopOnly:false,
-    feedTopics:[], feedTopicIdx:0, feedLoading:false, feedExhausted:false
+    feedTopics:[], feedTopicIdx:0, feedLoading:false, feedExhausted:false,
+    scrollToResults:false
   };
 
   const $ = id => document.getElementById(id);
@@ -4440,7 +4447,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       onSearch: value => {
         const q = (value || "").trim();
         if (!q) { toast("Type a search query first"); return; }
-        doSearch(q, 1);
+        state.scrollToResults = true; doSearch(q, 1);
       },
       onTabChange: value => setMode(value, true),
     });
@@ -4473,7 +4480,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       el.className = "recent-chip";
       el.innerHTML = `<span></span><span class="rm">&times;</span>`;
       el.querySelector("span:first-child").textContent = q;
-      el.querySelector("span:first-child").onclick = ev => { ev.stopPropagation(); setGooeyValue(q); doSearch(q, 1); };
+      el.querySelector("span:first-child").onclick = ev => { ev.stopPropagation(); setGooeyValue(q); state.scrollToResults = true; doSearch(q, 1); };
       el.querySelector(".rm").onclick = ev => { ev.stopPropagation(); removeRecent(q); };
       container.appendChild(el);
     });
@@ -4552,7 +4559,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
               const q = this.dataset.q;
               setGooeyValue(q);
               setMode("search");
-              doSearch(q, 1);
+              state.scrollToResults = true; doSearch(q, 1);
               $("trending-section").classList.remove("open");
             });
           });
@@ -4931,8 +4938,8 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
         ${item.type === "video" && item.duration ? `<span class="card-duration">${fmtDur(item.duration)}</span>` : ""}
         ${item.is_shopping && item.price != null ? `<span class="card-price">${fmtPrice(item)}</span>` : ""}
         ${isVideo
-          ? (hasThumb ? `<img loading="lazy" src="${esc(item.thumb)}" alt="" />` : `<div class="video-placeholder"><i class="bi bi-film"></i></div>`)
-          : `<img loading="lazy" src="${esc(src)}" alt=""${(item.width && item.height) ? ` style="aspect-ratio:${item.width}/${item.height};${item.dominant_color ? `background:${esc(item.dominant_color)};` : ""}"` : ""}
+          ? (hasThumb ? `<img loading="lazy" src="${esc(item.thumb)}" alt="" style="aspect-ratio:${(item.width && item.height) ? item.width + "/" + item.height : "3/4"};${item.dominant_color ? `background:${esc(item.dominant_color)};` : ""}" />` : `<div class="video-placeholder"><i class="bi bi-film"></i></div>`)
+          : `<img loading="lazy" src="${esc(src)}" alt=""${` style="aspect-ratio:${(item.width && item.height) ? item.width + "/" + item.height : "3/4"};${item.dominant_color ? `background:${esc(item.dominant_color)};` : ""}`}
                onerror="this.onerror=null;if(this.src!=='${esc(item.original)}')this.src='${esc(item.original)}';" />`}
         ${savesVal ? `<span class="card-saves"><i class="bi bi-bookmark-fill"></i> ${savesVal > 999 ? (savesVal/1000).toFixed(1)+"k" : savesVal}</span>` : ""}
         ${descSnippet ? `<div class="card-desc-overlay"><div class="card-desc-text">${descSnippet}</div></div>` : ""}
@@ -4955,7 +4962,11 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     $("btn-prev").disabled = d.page <= 1;
     $("btn-next").disabled = d.page >= d.total_pages;
     resultsWrap.hidden = false;
-    resultsWrap.scrollIntoView({behavior:"smooth", block:"start"});
+    // Scroll to the results only when the user just started a fresh search
+    // (state.scrollToResults, set at the search entry points, consumed here).
+    // Stream batches, retries and re-renders must never yank the viewport
+    // while images are still loading in.
+    if (state.scrollToResults) { state.scrollToResults = false; resultsWrap.scrollIntoView({behavior:"smooth", block:"start"}); }
 
     document.querySelectorAll(".card-fav").forEach(btn => {
       btn.addEventListener("click", e => {
@@ -5726,8 +5737,8 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
   });
 
   // ── Pager ──────────────────────────────────────────────
-  $("btn-prev").addEventListener("click", () => { if(state.page>1) doSearch(state.query, state.page-1); });
-  $("btn-next").addEventListener("click", () => doSearch(state.query, state.page+1));
+  $("btn-prev").addEventListener("click", () => { if(state.page>1) { state.scrollToResults = true; doSearch(state.query, state.page-1); } });
+  $("btn-next").addEventListener("click", () => { state.scrollToResults = true; doSearch(state.query, state.page+1); });
 
   // ── Search submit (gooey bar's onSearch fires doSearch) ───
   // (old #search-btn / #search-input handlers removed with the old bar)
@@ -5737,7 +5748,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     const chip = e.target.closest(".chip");
     if (!chip) return;
     setGooeyValue(chip.textContent.trim());
-    doSearch(chip.textContent.trim(), 1);
+    state.scrollToResults = true; doSearch(chip.textContent.trim(), 1);
   });
 
   // ── Nav ────────────────────────────────────────────────
@@ -5748,6 +5759,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       link.classList.add("active");
       const sec = link.dataset.section;
       document.querySelectorAll("main > .section").forEach(s => s.classList.toggle("active", s.id === "section-" + sec));
+      syncFooter();
       window.scrollTo({ top: 0, behavior: "auto" });
     });
   });
@@ -5926,8 +5938,8 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
         ${item.type === "video" && item.duration ? `<span class="card-duration">${fmtDur(item.duration)}</span>` : ""}
         ${item.is_shopping && item.price != null ? `<span class="card-price">${fmtPrice(item)}</span>` : ""}
         ${isVideo
-          ? (hasThumb ? `<img loading="lazy" src="${esc(item.thumb)}" alt="" />` : `<div class="video-placeholder"><i class="bi bi-film"></i></div>`)
-          : `<img loading="lazy" src="${esc(src)}" alt=""${(item.width && item.height) ? ` style="aspect-ratio:${item.width}/${item.height};${item.dominant_color ? `background:${esc(item.dominant_color)};` : ""}"` : ""} onerror="this.onerror=null;if(this.src!=='${esc(item.original)}')this.src='${esc(item.original)}';" />`}
+          ? (hasThumb ? `<img loading="lazy" src="${esc(item.thumb)}" alt="" style="aspect-ratio:${(item.width && item.height) ? item.width + "/" + item.height : "3/4"};${item.dominant_color ? `background:${esc(item.dominant_color)};` : ""}" />` : `<div class="video-placeholder"><i class="bi bi-film"></i></div>`)
+          : `<img loading="lazy" src="${esc(src)}" alt=""${` style="aspect-ratio:${(item.width && item.height) ? item.width + "/" + item.height : "3/4"};${item.dominant_color ? `background:${esc(item.dominant_color)};` : ""}`} onerror="this.onerror=null;if(this.src!=='${esc(item.original)}')this.src='${esc(item.original)}';" />`}
         ${savesVal ? `<span class="card-saves"><i class="bi bi-bookmark-fill"></i> ${savesVal > 999 ? (savesVal/1000).toFixed(1)+"k" : savesVal}</span>` : ""}
         ${descSnippet ? `<div class="card-desc-overlay"><div class="card-desc-text">${descSnippet}</div></div>` : ""}
         <div class="card-overlay">
@@ -6199,8 +6211,8 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       ${item.type === "video" && item.duration ? `<span class="card-duration">${fmtDur(item.duration)}</span>` : ""}
       ${item.is_shopping && item.price != null ? `<span class="card-price">${fmtPrice(item)}</span>` : ""}
       ${isVideo
-        ? (hasThumb ? `<img loading="lazy" src="${esc(item.thumb)}" alt="" />` : `<div class="video-placeholder"><i class="bi bi-film"></i></div>`)
-        : `<img loading="lazy" src="${esc(src)}" alt=""${(item.width && item.height) ? ` style="aspect-ratio:${item.width}/${item.height};${item.dominant_color ? `background:${esc(item.dominant_color)};` : ""}"` : ""} onerror="this.onerror=null;if(this.src!=='${esc(item.original)}')this.src='${esc(item.original)}';" />`}
+        ? (hasThumb ? `<img loading="lazy" src="${esc(item.thumb)}" alt="" style="aspect-ratio:${(item.width && item.height) ? item.width + "/" + item.height : "3/4"};${item.dominant_color ? `background:${esc(item.dominant_color)};` : ""}" />` : `<div class="video-placeholder"><i class="bi bi-film"></i></div>`)
+        : `<img loading="lazy" src="${esc(src)}" alt=""${` style="aspect-ratio:${(item.width && item.height) ? item.width + "/" + item.height : "3/4"};${item.dominant_color ? `background:${esc(item.dominant_color)};` : ""}`} onerror="this.onerror=null;if(this.src!=='${esc(item.original)}')this.src='${esc(item.original)}';" />`}
       <div class="card-overlay">
         <button class="icon-btn" data-act="copy" type="button" title="Copy URL"><i class="bi bi-link-45deg"></i></button>
         <button class="icon-btn" data-act="download" type="button" title="Download"><i class="bi bi-cloud-arrow-down"></i></button>
@@ -6240,12 +6252,22 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       if (ic && PILL_ICONS[b.dataset.view]) ic.className = "bi " + PILL_ICONS[b.dataset.view][on ? 1 : 0];
     });
   }
+  // Footer lives on the Docs section only (Pinterest has no footer on the
+  // main feed). Called from switchView + the nav links + once at boot.
+  function syncFooter() {
+    var active = document.querySelector("main > .section.active");
+    var sec = active ? active.id.replace("section-", "") : "home";
+    var f = document.querySelector("footer");
+    if (f) f.classList.toggle("docs-visible", sec === "docs");
+  }
+  syncFooter();
   function switchView(sec) {
     if (!VIEWS.includes(sec)) sec = "home";
     state.section = sec;
     document.querySelectorAll("main > .section").forEach(s => s.classList.toggle("active", s.id === "section-" + sec));
     document.querySelectorAll("[data-section]").forEach(l => l.classList.toggle("active", l.dataset.section === sec));
     syncPill(sec);
+    syncFooter();
     window.scrollTo({ top: 0, behavior: "auto" });
     if (sec === "search") { loadIdeas(); renderSearchRecent(); }
     if (sec === "profile") renderProfile();
@@ -6267,7 +6289,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
   // Header search + avatar + mobile header buttons
   const headerInput = $("header-search-input");
   if (headerInput) headerInput.addEventListener("keydown", e => {
-    if (e.key === "Enter") { const q = e.target.value.trim(); if (q) { doSearch(q, 1); switchView("home"); } }
+    if (e.key === "Enter") { const q = e.target.value.trim(); if (q) { state.scrollToResults = true; doSearch(q, 1); switchView("home"); } }
   });
   $("header-search-cam").addEventListener("click", () => { switchView("downloader"); setTimeout(() => $("dl-input").focus(), 300); toastInfo("Visual search", "Paste an image URL or a pin link to resolve it"); });
   $("header-avatar").addEventListener("click", () => switchView("profile"));
@@ -6292,6 +6314,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     }));
   }
   $("pin-create").addEventListener("click", () => { switchView("downloader"); setTimeout(() => $("dl-input").focus(), 300); });
+  $("pin-docs").addEventListener("click", () => switchView("docs"));
   $("pin-messages").addEventListener("click", () => toastInfo("Messages need a Pinterest login", "This demo has no login — your profile here is local only"));
 
   // ── Deep-pass helpers ──────────────────────────────────
@@ -6502,7 +6525,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
   function renderIdeaTiles(gridEl, topics) {
     gridEl.innerHTML = topics.map(t => `<div class="idea-tile" data-q="${esc(t)}"><span>${esc(t)}</span></div>`).join("");
     gridEl.querySelectorAll(".idea-tile").forEach(tile => {
-      tile.addEventListener("click", () => { doSearch(tile.dataset.q, 1); switchView("home"); });
+      tile.addEventListener("click", () => { state.scrollToResults = true; doSearch(tile.dataset.q, 1); switchView("home"); });
       tileThumb(tile.dataset.q).then(res => {
         if (res && res.src) {
           const img = document.createElement("img");
@@ -6537,10 +6560,10 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     const wrap = $("search-recent");
     if (!wrap) return;
     wrap.innerHTML = list.map(q => `<button class="chip" type="button" data-q="${esc(q)}">${esc(q)}</button>`).join("");
-    wrap.querySelectorAll(".chip").forEach(ch => ch.addEventListener("click", () => { doSearch(ch.dataset.q, 1); switchView("home"); }));
+    wrap.querySelectorAll(".chip").forEach(ch => ch.addEventListener("click", () => { state.scrollToResults = true; doSearch(ch.dataset.q, 1); switchView("home"); }));
   }
   $("pin-search-input").addEventListener("keydown", e => {
-    if (e.key === "Enter") { const q = e.target.value.trim(); if (q) { doSearch(q, 1); switchView("home"); } }
+    if (e.key === "Enter") { const q = e.target.value.trim(); if (q) { state.scrollToResults = true; doSearch(q, 1); switchView("home"); } }
   });
   $("pin-search-cam").addEventListener("click", () => { switchView("downloader"); setTimeout(() => $("dl-input").focus(), 300); toastInfo("Visual search", "Paste an image URL or a pin link to resolve it"); });
   $("pin-surprise").addEventListener("click", () => {

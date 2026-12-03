@@ -1,9 +1,14 @@
-/* PinterestAPI v7 — Assistant chat panel styles (dark theme, matches site). */
-.v7a-fab{position:fixed;right:16px;bottom:96px;z-index:8500;display:flex;align-items:center;gap:8px;padding:12px 16px;border:0;border-radius:999px;background:#E60023;color:#fff;font:600 14px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.55);cursor:pointer}
+/* PinterestAPI v7 — Assistant chat panel styles (dark theme, matches site).
+ * Entry + modal follow the Scalar Ask AI pattern (see ApiHub): bottom-center
+ * pill, glass-blur overlay, centered panel sliding up from the pill. */
+.v7a-fab{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:8500;display:flex;align-items:center;gap:8px;padding:11px 20px;border:0;border-radius:999px;background:#E60023;color:#fff;font:600 14px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.55);cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
+.v7a-fab:hover{transform:translateX(-50%) translateY(-2px)}
 .v7a-fab i{font-size:17px}
-.v7a-fab:active{transform:scale(.96)}
-.v7a-panel{position:fixed;top:0;right:0;bottom:0;width:min(400px,100vw);z-index:9500;display:flex;flex-direction:column;background:#111;border-left:1px solid #2c2c2c;box-shadow:-12px 0 40px rgba(0,0,0,.6);transform:translateX(105%);transition:transform .28s ease;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-.v7a-panel.open{transform:translateX(0)}
+.v7a-fab:active{transform:translateX(-50%) scale(.96)}
+.v7a-overlay{position:fixed;inset:0;z-index:9400;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .2s ease}
+.v7a-overlay.open{opacity:1;pointer-events:auto}
+.v7a-panel{position:fixed;left:50%;bottom:84px;width:min(680px,94vw);max-height:min(72vh,660px);z-index:9500;display:flex;flex-direction:column;overflow:hidden;background:#111;border:1px solid #2c2c2c;border-radius:20px;box-shadow:0 16px 48px rgba(0,0,0,.6);transform:translateX(-50%) translateY(16px);opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.22,.61,.36,1),opacity .28s ease;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.v7a-panel.open{transform:translateX(-50%) translateY(0);opacity:1;pointer-events:auto}
 .v7a-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #2c2c2c}
 .v7a-head-t{display:flex;align-items:center;gap:10px;font-size:16px}
 .v7a-head-t>i{color:#E60023;font-size:20px}
@@ -51,12 +56,14 @@
 .v7a-lb-visit{display:inline-block;margin:6px 16px 0;color:#fff;background:#E60023;border-radius:999px;padding:9px 15px;font-size:13.5px;text-decoration:none}
 .v7a-toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,20px);z-index:9700;background:#242424;color:#fff;border:1px solid #3a3a3a;border-radius:999px;padding:10px 16px;font-size:13px;opacity:0;pointer-events:none;transition:.25s}
 .v7a-toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:480px){
-  .v7a-fab{bottom:88px;right:12px;padding:11px 14px}
-  .v7a-fab span{display:none}
-  .v7a-fab i{font-size:19px}
+@media(max-width:900px){
+  /* Pill nav (56px buttons at bottom:16px) occupies the bottom centre, so the
+     pill + panel sit above it instead of at the very bottom. */
+  .v7a-fab{bottom:88px;padding:11px 16px}
+  .v7a-panel{bottom:148px;max-height:min(64vh,560px)}
+  .v7a-toast{bottom:150px}
 }
 @media(prefers-reduced-motion:reduce){
-  .v7a-panel,.v7a-toast{transition:none}
+  .v7a-panel,.v7a-overlay,.v7a-toast{transition:none}
   .v7a-typing span{animation:none;opacity:.6}
 }

@@ -69,16 +69,21 @@
     if (lb) { lb.remove(); lb = null; document.body.style.overflow = ""; }
   }
 
-  /* ---------- panel ---------- */
-  var panel, msgs, input, sendBtn, micBtn;
+  /* ---------- panel (Scalar Ask AI pattern: bottom-center pill + glass overlay + centered modal) ---------- */
+  var panel, overlay, msgs, input, sendBtn, micBtn;
   function build() {
     if (panel) return panel;
     // Floating entry button
-    var fab = el("button", "v7a-fab", '<i class="bi bi-stars"></i><span>Assistant</span>');
+    var fab = el("button", "v7a-fab", '<i class="bi bi-stars"></i><span>Ask AI</span>');
     fab.type = "button";
-    fab.setAttribute("aria-label", "Open Assistant chat");
+    fab.setAttribute("aria-label", "Open Ask AI chat");
     fab.addEventListener("click", openPanel);
     document.body.appendChild(fab);
+
+    // Glass overlay behind the panel (click closes)
+    overlay = el("div", "v7a-overlay");
+    overlay.addEventListener("click", closePanel);
+    document.body.appendChild(overlay);
 
     panel = el("div", "v7a-panel");
     panel.setAttribute("aria-hidden", "true");
@@ -146,11 +151,13 @@
   function openPanel() {
     build();
     panel.classList.add("open");
+    if (overlay) overlay.classList.add("open");
     panel.setAttribute("aria-hidden", "false");
     setTimeout(function () { input.focus(); }, 80);
   }
   function closePanel() {
     if (panel) { panel.classList.remove("open"); panel.setAttribute("aria-hidden", "true"); }
+    if (overlay) overlay.classList.remove("open");
   }
 
   function addMsg(role, text) {
