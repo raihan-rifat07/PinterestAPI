@@ -76,8 +76,8 @@ app.use((req, res, next) => {
   //   fonts:   self + data: + cdn.jsdelivr.net (bootstrap-icons woff2)
   //            + fonts.gstatic.com
   //   images:  self + data: + blob: (Lens uploads) + i.pinimg.com
-  //   media:   self + blob: + data: + v.pinimg.com (HLS/mp4) + i.pinimg.com
-  //   connect: self + v.pinimg.com + i.pinimg.com (hls.js fetches segments)
+  //   media:   self + blob: + data: + v.pinimg.com + v1.pinimg.com (HLS/mp4) + i.pinimg.com
+  //   connect: self + v.pinimg.com + v1.pinimg.com + i.pinimg.com (hls.js fetches segments)
   //   workers: self + blob: (hls.js transmux worker)
   // No iframes anywhere in the UI, no other external host is fetched.
   res.setHeader(
@@ -88,8 +88,8 @@ app.use((req, res, next) => {
       "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
       "font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com",
       "img-src 'self' data: blob: https://i.pinimg.com",
-      "media-src 'self' blob: data: https://v.pinimg.com https://i.pinimg.com",
-      "connect-src 'self' https://v.pinimg.com https://i.pinimg.com",
+      "media-src 'self' blob: data: https://v.pinimg.com https://v1.pinimg.com https://i.pinimg.com",
+      "connect-src 'self' https://v.pinimg.com https://v1.pinimg.com https://i.pinimg.com",
       "worker-src 'self' blob:",
       "object-src 'none'",
       "base-uri 'self'",
