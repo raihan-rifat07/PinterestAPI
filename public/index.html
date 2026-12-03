@@ -2774,6 +2774,16 @@ footer.docs-visible{display:block}
 .vp-hint-back{left:12%}.vp-hint-fwd{right:12%}
 .vp-error{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:rgba(0,0,0,.75);color:#fff;text-align:center;padding:20px}
 .vp-error button{background:#E60023;color:#fff;border:0;border-radius:999px;padding:10px 20px;font-weight:700;cursor:pointer}
+
+/* Floating header (user: header pochondo hocche na — capsule, detached, glass).
+ * v5.1 had a floating white capsule; the v6 dark restyle turned the header
+ * back into a full-width dark bar and left the white pill inside it. This
+ * restores the capsule in dark glass: the header element is just a centered
+ * fixed wrapper, the capsule lives on .header-inner. Mobile .pin-header gets
+ * the same treatment (sticky capsule, detached from the top edge). */
+header{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(980px,calc(100% - 24px));background:transparent!important;border-bottom:0!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+.header-inner{width:100%!important;max-width:none!important;margin:0!important;padding:8px 10px 8px 16px!important;background:rgba(36,36,33,.72)!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:999px!important;box-shadow:0 8px 24px rgba(0,0,0,.45)!important;backdrop-filter:blur(16px) saturate(1.2)!important;-webkit-backdrop-filter:blur(16px) saturate(1.2)!important}
+.pin-header{top:calc(8px + var(--safe-t))!important;margin:8px 12px 0!important;border-radius:999px!important;background:rgba(36,36,33,.72)!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 8px 24px rgba(0,0,0,.45)!important;backdrop-filter:blur(16px) saturate(1.2)!important;-webkit-backdrop-filter:blur(16px) saturate(1.2)!important;padding:calc(8px + var(--safe-t)) 16px 8px!important}
 </style>
 <style id="v6-deep">
 /* v6.0.0 deep pass — video duration + shopping price badges, detail desc,
@@ -6841,5 +6851,6 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
 <script src="/v7/discover.js" defer></script>
 <script src="/v7/shop.js" defer></script>
 <script src="/v7/assistant.js" defer></script>
+<script src="/v7/liquid-glass.js" defer></script>
 </body>
 </html>
