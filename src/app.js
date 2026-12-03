@@ -23,7 +23,7 @@ const { buildCollage } = require("./collage");
 const { createCache } = require("./cache");
 const { buildRSS } = require("./rss");
 const { createJob, updateJob, getJob, fireWebhook } = require("./webhook");
-const { middleware: rateLimitMiddleware } = require("./ratelimit");
+const { middleware: rateLimitMiddleware, isEnabled: rateLimitEnabled } = require("./ratelimit");
 const { isEnabled: proxyEnabled, getProxyList } = require("./proxy");
 
 const CREATOR = "raihan07";
@@ -35,14 +35,68 @@ const PINVID_RE = /^https:\/\/v1?\.pinimg\.com\//;
 const app = express();
 const cache = createCache();
 
+// Behind Render's proxy: req.ip must be the real client IP (rate limiting
+// and logging depend on it) and req.protocol must reflect the forwarded
+// scheme (RSS site URLs). Without this every client shares one IP bucket.
+app.set("trust proxy", 1);
+
 app.set("json spaces", 2);
 app.disable("x-powered-by");
-app.use(cors());
+// Phase 1 Security Pack: CORS allowlist — the app's own live origins +
+// localhost for dev. The UI is same-origin (API_BASE = ""), so this does
+// not affect it. No credentials: the API uses no cookies/auth.
+const CORS_ALLOWLIST = new Set([
+  "https://pinterestapiii.onrender.com",
+  "https://raihan07-pinterestapi.vercel.app",
+]);
+const LOCALHOST_RE = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+app.use(cors({
+  origin(origin, cb) {
+    // No Origin header (same-origin fetch, curl, server-side) → allow.
+    if (!origin) return cb(null, true);
+    if (CORS_ALLOWLIST.has(origin) || LOCALHOST_RE.test(origin)) return cb(null, true);
+    return cb(null, false);
+  },
+}));
 app.use(compression({ level: 6, threshold: 1024 }));
 app.use(rateLimitMiddleware());
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
+  // Referrer-Policy: no-referrer is stricter than the pack's
+  // strict-origin-when-cross-origin — keep it (do not loosen).
   res.setHeader("Referrer-Policy", "no-referrer");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  // CSP: permissive enough to never break the UI. What the frontend
+  // actually loads — verified by grepping public/:
+  //   scripts: inline + self + cdn.jsdelivr.net (hls.js)
+  //   styles:  inline + self + cdn.jsdelivr.net (bootstrap-icons CSS)
+  //            + fonts.googleapis.com
+  //   fonts:   self + data: + cdn.jsdelivr.net (bootstrap-icons woff2)
+  //            + fonts.gstatic.com
+  //   images:  self + data: + blob: (Lens uploads) + i.pinimg.com
+  //   media:   self + blob: + data: + v.pinimg.com (HLS/mp4) + i.pinimg.com
+  //   connect: self + v.pinimg.com + i.pinimg.com (hls.js fetches segments)
+  //   workers: self + blob: (hls.js transmux worker)
+  // No iframes anywhere in the UI, no other external host is fetched.
+  res.setHeader(
+    "Content-Security-Policy",
+    [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+      "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
+      "font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com",
+      "img-src 'self' data: blob: https://i.pinimg.com",
+      "media-src 'self' blob: data: https://v.pinimg.com https://i.pinimg.com",
+      "connect-src 'self' https://v.pinimg.com https://i.pinimg.com",
+      "worker-src 'self' blob:",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'self'",
+    ].join("; ")
+  );
   next();
 });
 
@@ -191,7 +245,7 @@ app.get(["/api", "/api/health"], (req, res) => {
       multi_locale_merge: true,
       proxy_rotation: proxyEnabled(),
       proxy_count: getProxyList().length,
-      rate_limiting: process.env.ENABLE_RATE_LIMIT === "true",
+      rate_limiting: rateLimitEnabled(),
       redis_cache: !!process.env.REDIS_URL,
       phash_dedup: true,
       rss_feeds: true,
@@ -1028,7 +1082,8 @@ app.get("/api/pin/proxy", async (req, res) => {
     const ct = upstream.headers.get("content-type") || "image/jpeg";
     const cl = upstream.headers.get("content-length");
     res.setHeader("Content-Type", ct);
-    res.setHeader("Access-Control-Allow-Origin", "*");
+    // No wildcard ACAO here any more: the global CORS allowlist applies
+    // (the UI calls this same-origin; <img> tags need no CORS at all).
     res.setHeader("Cache-Control", "public, max-age=2592000");
     if (cl) res.setHeader("Content-Length", cl);
     Readable.fromWeb(upstream.body).on("error", () => { try { res.destroy(); } catch {} }).pipe(res);
@@ -1370,7 +1425,7 @@ app.get("/metrics", async (req, res) => {
     errors_total: errorCount,
     cache_backend: process.env.REDIS_URL ? "redis" : "memory",
     proxy_pool_size: getProxyList().length,
-    rate_limit_enabled: process.env.ENABLE_RATE_LIMIT === "true",
+    rate_limit_enabled: rateLimitEnabled(),
     node_version: process.version,
     memory_mb: +(process.memoryUsage().rss / 1024 / 1024).toFixed(1),
   });

@@ -1,0 +1,15 @@
+# PinterestAPI — robots.txt
+# Public pages and the read API may be crawled. Download/proxy/streaming
+# endpoints and the LLM-backed assistant are not for crawlers: they cost
+# an upstream Pinterest scrape on every hit.
+User-agent: *
+Allow: /
+Disallow: /api/download*
+Disallow: /api/pin/download*
+Disallow: /api/pin/proxy*
+Disallow: /api/pin/job*
+Disallow: /api/pin/export/*
+Disallow: /api/pin/search/stream*
+Disallow: /api/pin/stream*
+Disallow: /api/assistant/*
+Disallow: /metrics

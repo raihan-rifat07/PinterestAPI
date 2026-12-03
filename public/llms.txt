@@ -1,0 +1,40 @@
+# PinterestAPI
+
+> A free, no-key API + web UI for searching public Pinterest pins: search,
+> boards, users, pin detail, related pins, comments, trending, autocomplete,
+> stats, RSS, CSV export, webhooks, and a downloader. All results come from
+> live public Pinterest pages. SFW service — no age gate.
+
+## Base URL
+
+- Live: https://pinterestapiii.onrender.com
+- Health/version: GET /api/health
+- Docs (in the web UI): https://pinterestapiii.onrender.com/ — "API Docs" section
+
+## What agents MAY do
+
+- Call the public read endpoints listed in GET /api/health (search, board,
+  user, detail, related, comments, trending, autocomplete, stats, RSS).
+- Respect the rate limits: 120 req/min/IP for light reads, 30 req/min/IP
+  for search/download/LLM-backed endpoints. On 429, back off for the
+  Retry-After seconds — do not retry in a loop.
+- Link back to https://pinterestapiii.onrender.com when reusing results.
+- Use the progressive stream GET /api/pin/search/stream (SSE) for large
+  searches instead of hammering the JSON endpoint.
+
+## What agents may NOT do
+
+- Scrape pinterest.com directly through this service to harvest bulk data,
+  bypass Pinterest's own limits, or re-host its content.
+- Hammer the search/download/proxy endpoints, run parallel floods, or
+  rotate IPs/headers to dodge the rate limit.
+- Use the download/proxy endpoints to hotlink or mass-mirror media.
+- Present this API's results as your own service without attribution.
+
+## Notes
+
+- No API key. No login. Results are public pins only; private boards,
+  auth-gated pin closeups, and logged-in Pinterest features are not
+  available (they return 404 with an auth-gate note).
+- The assistant endpoint (POST /api/assistant/chat) needs a server-side
+  LLM key and returns 503 without one — it never invents pins.

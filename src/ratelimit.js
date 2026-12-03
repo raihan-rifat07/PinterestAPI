@@ -1,7 +1,25 @@
 "use strict";
 
+// Phase 1 Security Pack: two-tier per-IP rate limiting.
+// - General (light reads, static assets): 120 req/min/IP
+// - Heavy (scrape / download / LLM-backed): 30 req/min/IP
+// - Health/version/metrics: EXEMPT (never limited).
+// - On limit: 429 + Retry-After + X-RateLimit-* headers. No retry storm.
+// - Enabled by default; opt out ONLY via ENABLE_RATE_LIMIT=false.
+// - Keyed by client IP only. (The old code keyed by the X-Api-Key header,
+//   which let anyone rotate a random header value for a fresh bucket.)
+// - Client IP: app.js sets `trust proxy` so req.ip is the real client IP
+//   behind Render's proxy; without it every client would share one bucket.
+
 const buckets = new Map();
 const WINDOW_MS = 60_000;
+
+const GENERAL_LIMIT = parseInt(process.env.RATE_LIMIT_PER_MIN || "120", 10);
+const HEAVY_LIMIT = parseInt(process.env.RATE_LIMIT_HEAVY_PER_MIN || "30", 10);
+
+function isEnabled() {
+  return process.env.ENABLE_RATE_LIMIT !== "false";
+}
 
 function cleanup() {
   const now = Date.now();
@@ -11,13 +29,48 @@ function cleanup() {
 }
 setInterval(cleanup, 120_000).unref?.();
 
+// Paths that cost an upstream scrape, a proxied download, or an LLM call.
+const HEAVY_PREFIXES = [
+  "/api/pin/search", // includes /api/pin/search/stream
+  "/api/pin/stream",
+  "/api/pin/batch",
+  "/api/pin/board",
+  "/api/pin/user",
+  "/api/pin/stats",
+  "/api/pin/rss",
+  "/api/pin/export",
+  "/api/pin/job",
+  "/api/resolve",
+  "/api/pin/download",
+  "/api/download",
+  "/api/pin/image",
+  "/api/pin/proxy",
+  "/api/assistant",
+  "/api/pin/bulk",
+  "/api/pin/collage",
+];
+const HEAVY_EXACT = new Set(["/api/pin"]);
+
+// Never limited: health/version + metrics (monitoring must not 429).
+const EXEMPT_EXACT = new Set(["/api", "/api/health", "/metrics"]);
+
+function isHeavy(req) {
+  const p = req.path || "";
+  if (HEAVY_EXACT.has(p)) return true;
+  return HEAVY_PREFIXES.some((prefix) => p === prefix || p.startsWith(prefix + "/"));
+}
+
+function isExempt(req) {
+  return EXEMPT_EXACT.has(req.path || "");
+}
+
 function middleware() {
   return (req, res, next) => {
-    const enabled = process.env.ENABLE_RATE_LIMIT === "true";
-    if (!enabled) return next();
+    if (!isEnabled() || isExempt(req)) return next();
 
-    const limit = parseInt(process.env.RATE_LIMIT_PER_MIN || "60", 10);
-    const key = req.header("x-api-key") || req.ip || "anon";
+    const heavy = isHeavy(req);
+    const limit = heavy ? HEAVY_LIMIT : GENERAL_LIMIT;
+    const key = `${heavy ? "heavy" : "general"}:${req.ip || "anon"}`;
     const now = Date.now();
 
     let bucket = buckets.get(key);
@@ -35,11 +88,11 @@ function middleware() {
       res.setHeader("Retry-After", retryAfter);
       return res.status(429).json({
         status: false,
-        error: `Rate limit exceeded. Retry after ${retryAfter}s.`,
+        error: `Rate limit exceeded (${limit} requests/min for this endpoint). Retry after ${retryAfter}s.`,
       });
     }
     next();
   };
 }
 
-module.exports = { middleware };
+module.exports = { middleware, isEnabled, GENERAL_LIMIT, HEAVY_LIMIT };
