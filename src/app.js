@@ -715,32 +715,49 @@ async function callGemini(system, messages) {
   // Try gemini-3.5-flash first (verified working on the free tier), then
   // gemini-3.8-flash (Google's own named replacement in the 404 message).
   // GEMINI_MODEL env pins a single model instead of the fallback chain.
+  // 3.x Flash models reason by default (slow — the 25s timeout kept firing),
+  // so thinking is disabled for a fast chat reply; if a model rejects
+  // thinkingBudget, the same model is retried without it. A timeout on one
+  // model falls through to the next instead of killing the request.
   const models = process.env.GEMINI_MODEL
     ? [process.env.GEMINI_MODEL]
     : ["gemini-3.5-flash", "gemini-3.8-flash"];
   let lastErr = null;
   for (const model of models) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`;
-    const { res, json } = await fetchJsonWithTimeout(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: "application/json", temperature: 0.5, maxOutputTokens: 300 },
-      }),
-    });
-    if (res.ok) {
-      const content = json?.candidates?.[0]?.content?.parts
-        ?.map((p) => p.text || "")
-        .join("");
-      if (!content || !content.trim()) throw new Error("Gemini returned an empty reply.");
-      return content;
+    for (const thinking of [0, null]) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`;
+      const generationConfig = { responseMimeType: "application/json", temperature: 0.5, maxOutputTokens: 300 };
+      if (thinking !== null) generationConfig.thinkingConfig = { thinkingBudget: 0 };
+      let res, json;
+      try {
+        ({ res, json } = await fetchJsonWithTimeout(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig,
+          }),
+        }));
+      } catch (e) {
+        if (e.name === "AbortError") { lastErr = e; break; }
+        throw e;
+      }
+      if (res.ok) {
+        const content = json?.candidates?.[0]?.content?.parts
+          ?.map((p) => p.text || "")
+          .join("");
+        if (!content || !content.trim()) throw new Error("Gemini returned an empty reply.");
+        return content;
+      }
+      lastErr = new Error(`Gemini API error (HTTP ${res.status})${json?.error?.message ? `: ${json.error.message}` : ""} [model ${model}]`);
+      // 400 with thinkingBudget set → the model may not accept it; retry plain.
+      if (res.status === 400 && thinking === 0) continue;
+      // Only retry with the next model on errors that can be model-specific
+      // (retired model 404, overload 429/503, upstream 5xx). Auth errors
+      // (400/401/403) would fail identically on every model, so stop at once.
+      if (![404, 429, 500, 502, 503].includes(res.status)) throw lastErr;
+      break;
     }
-    lastErr = new Error(`Gemini API error (HTTP ${res.status})${json?.error?.message ? `: ${json.error.message}` : ""} [model ${model}]`);
-    // Only retry with the next model on errors that can be model-specific
-    // (retired model 404, overload 429/503, upstream 5xx). Auth errors (400/401/403)
-    // would fail identically on every model, so stop at once.
-    if (![404, 429, 500, 502, 503].includes(res.status)) break;
   }
   throw lastErr || new Error("Gemini request failed.");
 }
