@@ -167,7 +167,19 @@ async function readBodyWithTimeout(res, ms, asJson) {
   let timer;
   const timeout = new Promise((_, reject) => {
     timer = setTimeout(() => {
-      try { if (res.body && typeof res.body.cancel === "function") res.body.cancel(); } catch {}
+      // NB: cancel() on a LOCKED stream (a res.text()/res.json() read is
+      // in flight) does not throw synchronously — it returns a REJECTED
+      // promise. An unhandled rejection crashes the whole Node process
+      // (this killed the live service on 2026-12-04: ERR_INVALID_STATE
+      // "ReadableStream is locked" at pinterest.js:170, instance
+      // restarted). Swallow the rejection, and skip the cancel entirely
+      // when the stream is already locked.
+      try {
+        if (res.body && typeof res.body.cancel === "function" && !res.body.locked) {
+          const p = res.body.cancel();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        }
+      } catch {}
       reject(new Error("body read timeout"));
     }, ms);
   });
