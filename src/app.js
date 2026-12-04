@@ -905,10 +905,12 @@ app.post("/api/assistant/chat", express.json(), assistantRateLimit, async (req, 
   const messages = [{ role: "system", content: system }, ...history, { role: "user", content: message }];
 
   let raw;
+  let model = null; // name of the provider that answered (reported in the response)
   let lastErr = null;
   for (const p of providers) {
     try {
       raw = await p.fn();
+      model = p.name;
       break;
     } catch (err) {
       console.error(`Assistant provider ${p.name} failed:`, err.message);
