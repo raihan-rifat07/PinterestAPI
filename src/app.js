@@ -23,6 +23,7 @@ const { buildCollage } = require("./collage");
 const { createCache } = require("./cache");
 const { buildRSS } = require("./rss");
 const { createJob, updateJob, getJob, fireWebhook } = require("./webhook");
+const { validateCallbackUrl } = require("./ssrf");
 const { middleware: rateLimitMiddleware, isEnabled: rateLimitEnabled } = require("./ratelimit");
 const { isEnabled: proxyEnabled, getProxyList } = require("./proxy");
 
@@ -1104,7 +1105,12 @@ app.post("/api/pin/job", express.json(), async (req, res) => {
   const query = String(req.body?.query || req.query.query || "").trim();
   const callbackUrl = String(req.body?.callback_url || req.query.callback_url || "").trim();
   if (!query) return badRequest(res, "The 'query' field is required.");
-  if (!callbackUrl || !/^https?:\/\//.test(callbackUrl)) return badRequest(res, "A valid callback_url (http/https) is required.");
+  if (!callbackUrl) return badRequest(res, "A valid callback_url (http/https) is required.");
+  // SSRF guard: private/loopback/link-local hosts, DNS-resolved IPs and
+  // every redirect hop are validated (src/ssrf.js); fail-closed on bad DNS.
+  const callbackCheck = await validateCallbackUrl(callbackUrl);
+  if (!callbackCheck.ok) return badRequest(res, `callback_url rejected: ${callbackCheck.error}`);
+  const safeCallbackUrl = callbackCheck.url.href;
 
   const num = clampInt(req.body?.num || req.query.num, 1, MAX_TARGET_CEILING, 1000);
   const unlimited = !!(req.body?.unlimited || req.query.unlimited === "true");
@@ -1117,13 +1123,13 @@ app.post("/api/pin/job", express.json(), async (req, res) => {
     try {
       const items = await dedupedSearch(query, num, { unlimited, locales: 1 });
       updateJob(jobId, { status: "done", result: { total: items.length, query } });
-      await fireWebhook(callbackUrl, {
+      await fireWebhook(safeCallbackUrl, {
         job_id: jobId, status: "done", query, total: items.length,
         results: items.slice(0, num).map(i => i.original),
       });
     } catch (err) {
       updateJob(jobId, { status: "failed", error: err.message });
-      await fireWebhook(callbackUrl, { job_id: jobId, status: "failed", error: err.message });
+      await fireWebhook(safeCallbackUrl, { job_id: jobId, status: "failed", error: err.message });
     }
   })();
 });
