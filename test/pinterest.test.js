@@ -102,13 +102,22 @@ test("assistant chat: missing/empty/oversize message → 400", async () => {
   assert.equal(tooLong.json.status, false);
 });
 
-test("assistant chat: no LLM key set → 503 with needsKey (no fake answer)", async () => {
+test("assistant chat: no LLM key set → keyless Pollinations fallback is tried (no fake 503)", async () => {
   const { res, json } = await postJson("/api/assistant/chat", { message: "easy vegan weeknight dinners" });
-  assert.equal(res.status, 503);
-  assert.equal(json.status, false);
-  assert.equal(json.needsKey, true);
-  assert.match(json.error || "", /GROQ_API_KEY|GEMINI_API_KEY/);
+  // No keys are set in the test env, so the keyless Pollinations fallback
+  // runs. It succeeds when the shared IP still has daily quota, else it
+  // fails honestly with a 502 naming Pollinations (HTTP 402, daily cap).
+  // Either way there must be no invented answer and no 503 needsKey.
+  assert.notEqual(res.status, 503, "keyless fallback must be attempted, not 503");
+  assert.equal(json.needsKey, undefined);
   assert.equal(json.reply, undefined, "must not invent an answer without a model");
+  if (res.status === 200) {
+    assert.equal(json.status, true);
+    assert.ok(Array.isArray(json.results), "success must carry real pin results");
+  } else {
+    assert.equal(res.status, 502);
+    assert.match(json.error || "", /Pollinations/, "failure must name the provider that failed");
+  }
 });
 
 test("assistant chat: malformed history/contextPins → 400", async () => {

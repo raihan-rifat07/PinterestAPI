@@ -762,6 +762,57 @@ async function callGemini(system, messages) {
   throw lastErr || new Error("Gemini request failed.");
 }
 
+// Keyless fallback: Pollinations Classic API — free, no signup, no key.
+// One text model (gpt-oss-20b), OpenAI-compatible endpoint. Free-lane
+// limits are per IP: 1 request at a time, >=45s apart, 100 replies/day;
+// beyond that HTTP 402. A server-side queue enforces the spacing, so a
+// request waits its turn instead of failing on our side; the daily cap
+// surfaces honestly as a 402 (it cannot be raised without a key, and
+// proxy rotation to evade the per-IP limit would break their terms).
+// POLLINATIONS_ENABLED=0 disables the fallback; POLLINATIONS_MODEL pins
+// another model id from https://text.pollinations.ai/models.
+const POLLINATIONS_URL = "https://text.pollinations.ai/openai/chat/completions";
+const POLLINATIONS_MODEL = process.env.POLLINATIONS_MODEL || "gpt-oss-20b";
+const POLLINATIONS_MIN_GAP_MS = 46000;
+let pollinationsLastStart = 0;
+let pollinationsChain = Promise.resolve();
+function pollinationsSlot() {
+  const run = pollinationsChain.then(async () => {
+    const wait = pollinationsLastStart + POLLINATIONS_MIN_GAP_MS - Date.now();
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    pollinationsLastStart = Date.now();
+  });
+  // Keep the chain alive even if a caller fails.
+  pollinationsChain = run.catch(() => {});
+  return run;
+}
+
+async function callPollinations(messages) {
+  if (process.env.POLLINATIONS_ENABLED === "0") throw new Error("Pollinations fallback is disabled.");
+  await pollinationsSlot();
+  const { res, json } = await fetchJsonWithTimeout(POLLINATIONS_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Referer: "https://pinterestapiii.onrender.com",
+    },
+    body: JSON.stringify({
+      model: POLLINATIONS_MODEL,
+      messages,
+      temperature: 0.5,
+      max_tokens: 300,
+      response_format: { type: "json_object" },
+    }),
+  });
+  if (!res.ok) {
+    const detail = json?.error?.message || json?.error || "";
+    throw new Error(`Pollinations API error (HTTP ${res.status})${detail ? `: ${detail}` : ""}`);
+  }
+  const content = json?.choices?.[0]?.message?.content;
+  if (typeof content !== "string" || !content.trim()) throw new Error("Pollinations returned an empty reply.");
+  return content;
+}
+
 // The model may not return clean JSON — try a strict parse, then a JSON
 // object extracted from the text, then quoted strings; last resort is the
 // user's own message as the single query. Never invents queries.
@@ -833,10 +884,14 @@ app.post("/api/assistant/chat", express.json(), assistantRateLimit, async (req, 
     contextPins = body.contextPins.filter((s) => typeof s === "string" && s.trim()).map((s) => s.trim()).slice(0, 5);
   }
 
-  const hasGroq = !!process.env.GROQ_API_KEY;
-  const hasGemini = !!process.env.GEMINI_API_KEY;
-  const model = hasGroq ? "groq" : hasGemini ? "gemini" : null;
-  if (!model) {
+  // Provider chain: keyed providers first (fast, reliable), keyless
+  // Pollinations last (best-effort, no key needed). Each failure falls
+  // through to the next provider; only when all fail is a 502 returned.
+  const providers = [];
+  if (process.env.GROQ_API_KEY) providers.push({ name: "groq", fn: () => callGroq(messages) });
+  if (process.env.GEMINI_API_KEY) providers.push({ name: "gemini", fn: () => callGemini(system, messages) });
+  if (process.env.POLLINATIONS_ENABLED !== "0") providers.push({ name: "pollinations", fn: () => callPollinations(messages) });
+  if (providers.length === 0) {
     return res.status(503).json({
       status: false, creator: CREATOR,
       error: "AI chat needs a key — set GROQ_API_KEY (free) or GEMINI_API_KEY in the Render env",
@@ -850,14 +905,21 @@ app.post("/api/assistant/chat", express.json(), assistantRateLimit, async (req, 
   const messages = [{ role: "system", content: system }, ...history, { role: "user", content: message }];
 
   let raw;
-  try {
-    raw = model === "groq" ? await callGroq(messages) : await callGemini(system, messages);
-  } catch (err) {
-    console.error("Assistant model error:", err.message);
-    if (err.name === "AbortError") {
+  let lastErr = null;
+  for (const p of providers) {
+    try {
+      raw = await p.fn();
+      break;
+    } catch (err) {
+      console.error(`Assistant provider ${p.name} failed:`, err.message);
+      lastErr = err;
+    }
+  }
+  if (raw === undefined) {
+    if (lastErr && lastErr.name === "AbortError") {
       return res.status(502).json({ status: false, creator: CREATOR, error: "AI request timed out after 25s. Please try again." });
     }
-    return res.status(502).json({ status: false, creator: CREATOR, error: `AI provider error: ${err.message}` });
+    return res.status(502).json({ status: false, creator: CREATOR, error: `AI provider error: ${lastErr ? lastErr.message : "all providers failed"}` });
   }
 
   const { reply, queries } = parseAssistantReply(raw, message);
