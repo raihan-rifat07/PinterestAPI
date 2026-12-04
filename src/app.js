@@ -675,6 +675,10 @@ async function fetchJsonWithTimeout(url, options, timeoutMs = ASSISTANT_TIMEOUT_
 }
 
 async function callGroq(messages) {
+  // llama-3.1-8b-instant was shut down for free/dev tiers 2026-08-16;
+  // Groq's recommended replacement is openai/gpt-oss-20b (same free tier).
+  // GROQ_MODEL env overrides the default.
+  const model = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
   const { res, json } = await fetchJsonWithTimeout(
     "https://api.groq.com/openai/v1/chat/completions",
     {
@@ -684,7 +688,7 @@ async function callGroq(messages) {
         Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
       },
       body: JSON.stringify({
-        model: "llama-3.1-8b-instant",
+        model,
         messages,
         temperature: 0.5,
         max_tokens: 300,
@@ -707,23 +711,38 @@ async function callGemini(system, messages) {
       .filter((m) => m.role !== "system")
       .map((m) => `${m.role === "assistant" ? "Assistant" : "User"}: ${m.content}`),
   ].join("\n");
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`;
-  const { res, json } = await fetchJsonWithTimeout(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
-      generationConfig: { responseMimeType: "application/json", temperature: 0.5, maxOutputTokens: 300 },
-    }),
-  });
-  if (!res.ok) {
-    throw new Error(`Gemini API error (HTTP ${res.status})${json?.error?.message ? `: ${json.error.message}` : ""}`);
+  // gemini-2.0-flash was shut down 2026-06-01 (HTTP 404 "no longer available").
+  // Try gemini-3.5-flash first (verified working on the free tier), then
+  // gemini-3.8-flash (Google's own named replacement in the 404 message).
+  // GEMINI_MODEL env pins a single model instead of the fallback chain.
+  const models = process.env.GEMINI_MODEL
+    ? [process.env.GEMINI_MODEL]
+    : ["gemini-3.5-flash", "gemini-3.8-flash"];
+  let lastErr = null;
+  for (const model of models) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`;
+    const { res, json } = await fetchJsonWithTimeout(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: "application/json", temperature: 0.5, maxOutputTokens: 300 },
+      }),
+    });
+    if (res.ok) {
+      const content = json?.candidates?.[0]?.content?.parts
+        ?.map((p) => p.text || "")
+        .join("");
+      if (!content || !content.trim()) throw new Error("Gemini returned an empty reply.");
+      return content;
+    }
+    lastErr = new Error(`Gemini API error (HTTP ${res.status})${json?.error?.message ? `: ${json.error.message}` : ""} [model ${model}]`);
+    // Only retry with the next model on errors that can be model-specific
+    // (retired model 404, overload 429/503, upstream 5xx). Auth errors (400/401/403)
+    // would fail identically on every model, so stop at once.
+    if (![404, 429, 500, 502, 503].includes(res.status)) break;
   }
-  const content = json?.candidates?.[0]?.content?.parts
-    ?.map((p) => p.text || "")
-    .join("");
-  if (!content || !content.trim()) throw new Error("Gemini returned an empty reply.");
-  return content;
+  throw lastErr || new Error("Gemini request failed.");
 }
 
 // The model may not return clean JSON — try a strict parse, then a JSON
