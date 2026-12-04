@@ -73,3 +73,11 @@
   .v7a-panel,.v7a-overlay,.v7a-toast{transition:none}
   .v7a-typing span{animation:none;opacity:.6}
 }
+
+/* Liquid-glass rim light (v7a-lg-frost): the polished "liquid edge" that
+ * every browser draws. Chromium gets it on top of the real refraction;
+ * Safari/iOS/Firefox get it instead of refraction (their engines can't
+ * draw backdrop-filter:url() at all). Bright top edge + inner rim, so the
+ * panel still reads as liquid glass even where the lens can't render. */
+.v7a-panel.v7a-lg-frost{box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 1px 0 0 rgba(255,255,255,.10),inset -1px 0 0 rgba(255,255,255,.06),inset 0 -1px 0 rgba(255,255,255,.10),0 16px 48px rgba(0,0,0,.6)}
+.v7a-fab.v7a-lg-frost{box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 8px 24px rgba(0,0,0,.45)}

@@ -1,30 +1,44 @@
 /* PinterestAPI v7 — Liquid Glass refraction for the Ask AI modal + pill.
+ * v2: refraction is Chromium-only. v1 trusted CSS.supports() and that LIES:
+ * Safari/Firefox parse backdrop-filter:url() fine, report support, then
+ * draw nothing — and drop the blur in the same declaration too. So v1
+ * killed even the blur on iPhone. v2 detects the engine instead; iOS and
+ * Firefox get a polished frosted fallback (rim light, blur untouched).
  * Technique inspired by @zakisheriff/liquid-glass v4.0.3 (MIT, Zaki Sheriff):
  * a canvas ray-traces a per-element displacement map from the rounded-rect
  * bevel; the map feeds an SVG feDisplacementMap applied through
  * backdrop-filter: url(#...). The code below is written FRESH for this
  * vanilla-JS site (no React, no dependency, no build step, no copied code).
  * NO bounce/wobble: static refraction only. No press/drag spring animation,
- * no jelly wobble — the user asked for the bounce to stay off.
- * Progressive enhancement: if the browser cannot do backdrop-filter:url(),
- * nothing is applied and the existing CSS glass (blur + tint) stays as-is. */
+ * no jelly wobble — the user asked for the bounce to stay off. */
 (function () {
   "use strict";
 
   var SVGNS = "http://www.w3.org/2000/svg";
   var XLINKNS = "http://www.w3.org/1999/xlink";
   var MAX_GRID = 180; // long side of the displacement map, px (smooth field, cheap)
-  var BEVEL = 26; // rim refraction width, css px
-  var MAX_DISP = 16; // max backdrop shift at the rim, css px
+  var BEVEL = 30; // rim refraction width, css px
+  var MAX_DISP = 20; // max backdrop shift at the rim, css px
 
-  function supportsUrlBackdrop() {
+  /* Refraction renders in Chromium ONLY. CSS.supports("backdrop-filter",
+   * "url(#x)") LIES: Safari and Firefox parse the value fine, report
+   * support, then draw nothing — and they drop the blur written in the
+   * same declaration too. Detect the engine instead: every browser on iOS
+   * is WebKit, so iPhone/iPad never refracts, whatever the browser is
+   * called. Non-Chromium gets a polished frosted fallback (rim light via
+   * CSS class) and its blur is left untouched. */
+  function isChromium() {
+    var ua = navigator.userAgent || "";
+    if (/iPhone|iPad|iPod/.test(ua)) return false; // iOS = WebKit always
     try {
-      return !!(window.CSS && CSS.supports &&
-        (CSS.supports("backdrop-filter", "url(#v7a-lg-test)") ||
-         CSS.supports("-webkit-backdrop-filter", "url(#v7a-lg-test)")));
-    } catch (e) { return false; }
+      var brands = (navigator.userAgentData && navigator.userAgentData.brands) || [];
+      for (var i = 0; i < brands.length; i++) {
+        if (brands[i].brand === "Chromium") return true;
+      }
+    } catch (e) { /* fall through to UA check */ }
+    return /Chrom(e|ium)\//.test(ua);
   }
-  if (!supportsUrlBackdrop()) return; // keep the CSS glass fallback
+  var CHROMIUM = isChromium();
 
   function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
   function smoothstep(a, b, x) {
@@ -137,6 +151,7 @@
     el.style.backdropFilter = bf;
     el.style.webkitBackdropFilter = bf;
     el.setAttribute("data-liquid-glass", "1");
+    el.classList.add("v7a-lg-frost"); // rim light on top of the refraction
   }
 
   var targets = [
@@ -161,13 +176,24 @@
     });
   }
 
+  /* Frosted fallback (non-Chromium): rim light only, blur untouched. */
+  function addFrostClass() {
+    targets.forEach(function (t) {
+      var el = document.querySelector(t.sel);
+      if (el) el.classList.add("v7a-lg-frost");
+    });
+  }
+
   function init() {
-    applyAll();
+    if (!CHROMIUM) { addFrostClass(); } else { applyAll(); }
     // The panel is built by assistant.js at DOMContentLoaded; if it is not
     // there yet (script order), wait for it instead of failing silently.
     if (!document.querySelector(".v7a-panel") && window.MutationObserver) {
       var mo = new MutationObserver(function () {
-        if (document.querySelector(".v7a-panel")) { mo.disconnect(); applyAll(); }
+        if (document.querySelector(".v7a-panel")) {
+          mo.disconnect();
+          if (!CHROMIUM) { addFrostClass(); } else { applyAll(); }
+        }
       });
       mo.observe(document.body, { childList: true, subtree: true });
     }
