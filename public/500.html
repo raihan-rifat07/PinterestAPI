@@ -3,1151 +3,365 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#F0E9D8" />
-<title>500 — Something broke on our side</title>
-<meta name="description" content="A server hiccup — not your fault. We're already on it." />
+<meta name="theme-color" content="#ffffff" />
+<title>500 — Something broke · Pinterest API</title>
+<meta name="description" content="A server hiccup — not your fault. We'll retry for you." />
 
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23000'/%3E%3Cpath d='M8 0a8 8 0 0 0-2.915 15.452c-.07-.633-.134-1.606.027-2.297.146-.625.938-3.977.938-3.977s-.239-.479-.239-1.187c0-1.113.645-1.943 1.448-1.943.682 0 1.012.512 1.012 1.127 0 .686-.437 1.712-.663 2.663-.188.796.4 1.446 1.185 1.446 1.422 0 2.515-1.5 2.515-3.664 0-1.915-1.377-3.254-3.342-3.254-2.276 0-3.612 1.707-3.612 3.471 0 .688.265 1.425.595 1.826a.24.24 0 0 1 .056.23c-.061.252-.196.796-.222.907-.035.146-.116.177-.268.107-1-.465-1.624-1.926-1.624-3.1 0-2.523 1.834-4.84 5.286-4.84 2.775 0 4.932 1.977 4.932 4.62 0 2.757-1.739 4.976-4.151 4.976-.811 0-1.573-.421-1.834-.919l-.498 1.902c-.181.695-.669 1.566-.995 2.097A8 8 0 1 0 8 0' fill='%23FFE500'/%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23E60023'/%3E%3Cpath d='M8 0a8 8 0 0 0-2.915 15.452c-.07-.633-.134-1.606.027-2.297.146-.625.938-3.977.938-3.977s-.239-.479-.239-1.187c0-1.113.645-1.943 1.448-1.943.682 0 1.012.512 1.012 1.127 0 .686-.437 1.712-.663 2.663-.188.796.4 1.446 1.185 1.446 1.422 0 2.515-1.5 2.515-3.664 0-1.915-1.377-3.254-3.342-3.254-2.276 0-3.612 1.707-3.612 3.471 0 .688.265 1.425.595 1.826a.24.24 0 0 1 .056.23c-.061.252-.196.796-.222.907-.035.146-.116.177-.268.107-1-.465-1.624-1.926-1.624-3.1 0-2.523 1.834-4.84 5.286-4.84 2.775 0 4.932 1.977 4.932 4.62 0 2.757-1.739 4.976-4.151 4.976-.811 0-1.573-.421-1.834-.919l-.498 1.902c-.181.695-.669 1.566-.995 2.097A8 8 0 1 0 8 0' fill='%23FFFFFF'/%3E%3C/svg%3E" />
 
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
 <style>
-@layer reset, tokens, base, layout, components, effects, utilities, motion;
-
-@layer reset {
 *,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
-html { scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
-button { font:inherit; cursor:pointer; background:none; border:none; color:inherit; }
-a { color:inherit; text-decoration:none; }
-img,svg,canvas { display:block; max-width:100%; }
-::selection { background:var(--red); color:#fff; }
-}
-
-@layer tokens {
 :root {
-  --bg:#F0E9D8;
-  --paper:#FFFCF2;
-  --paper-2:#FAF5E6;
-  --paper-3:#F2EBD9;
-  --ink:#0A0A0A;
-  --ink-2:#1A1A1A;
-  --muted:#6A6558;
-  --dim:#A8A192;
-  --red:#FF3B30;
-  --red-deep:#C41E14;
-  --yellow:#FFE500;
-  --yellow-deep:#E6CE00;
-  --cyan:#00E5FF;
-  --lime:#B4FF3A;
-  --pink:#FF5C8A;
-  --violet:#8B5CF6;
-  --green:#22C55E;
-  --orange:#FF9500;
-
-  --bd-1:1.5px solid var(--ink);
-  --bd-2:2px solid var(--ink);
-  --bd-3:3px solid var(--ink);
-
-  --sh-1:2px 2px 0 var(--ink);
-  --sh-2:3px 3px 0 var(--ink);
-  --sh-3:5px 5px 0 var(--ink);
-  --sh-4:8px 8px 0 var(--ink);
-
-  --r-1:6px;
-  --r-2:10px;
-  --r-3:14px;
-  --r-4:18px;
-  --r-5:24px;
-  --r-pill:999px;
-
-  --f-display:'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
-  --f-body:'Inter', ui-sans-serif, system-ui, sans-serif;
-  --f-mono:'JetBrains Mono', ui-monospace, monospace;
-
-  --fs-xs:clamp(10px,.6vw + 8px,11px);
-  --fs-sm:clamp(11px,.7vw + 9px,12px);
-  --fs-base:clamp(12px,.8vw + 10px,13px);
-  --fs-md:clamp(13px,.9vw + 11px,14px);
-  --fs-lg:clamp(15px,1.2vw + 12px,17px);
-  --fs-xl:clamp(18px,1.6vw + 13px,22px);
-  --fs-2xl:clamp(22px,2.4vw + 15px,32px);
-  --fs-3xl:clamp(28px,3.6vw + 18px,44px);
-  --fs-5xl:clamp(64px,10vw + 32px,140px);
-
-  --sp-2xs:4px;
-  --sp-xs:8px;
-  --sp-sm:12px;
-  --sp-md:16px;
-  --sp-lg:24px;
-  --sp-xl:36px;
-  --sp-2xl:56px;
-
-  --t-fast:120ms cubic-bezier(.2,.9,.2,1);
-  --t-base:200ms cubic-bezier(.2,.9,.2,1);
-  --t-slow:340ms cubic-bezier(.2,.9,.2,1);
-  --t-pop:500ms cubic-bezier(.34,1.56,.64,1);
-
+  --bg:#FFFFFF;
+  --paper:#FFFFFF;
+  --paper-2:#F7F6F5;
+  --paper-3:#EFEFEF;
+  --ink:#111111;
+  --muted:#767676;
+  --red:#E60023;
+  --red-deep:#AD081B;
+  --green:#00875A;
+  --bd:1px solid #E8E4E1;
+  --sh-1:0 1px 2px rgba(17,17,17,.06),0 2px 8px rgba(17,17,17,.05);
+  --sh-2:0 2px 6px rgba(17,17,17,.06),0 8px 24px rgba(17,17,17,.07);
+  --sh-3:0 4px 12px rgba(17,17,17,.07),0 16px 40px rgba(17,17,17,.09);
+  --r-1:10px; --r-2:14px; --r-3:16px; --r-4:24px; --r-pill:999px;
+  --f-display:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --f-body:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,monospace;
   --safe-t:env(safe-area-inset-top,0);
   --safe-b:env(safe-area-inset-bottom,0);
-  --safe-l:env(safe-area-inset-left,0);
-  --safe-r:env(safe-area-inset-right,0);
 }
-}
-
-@layer base {
+html { -webkit-text-size-adjust:100%; }
 body {
-  background:var(--bg);
-  color:var(--ink);
-  font-family:var(--f-body);
-  font-size:var(--fs-base);
-  line-height:1.55;
-  min-height:100vh;
-  min-height:100dvh;
-  overflow-x:hidden;
-  display:flex;
-  flex-direction:column;
+  background:var(--bg); color:var(--ink);
+  font-family:var(--f-body); font-size:14px; line-height:1.55;
+  min-height:100vh; min-height:100dvh;
   -webkit-font-smoothing:antialiased;
-  text-rendering:optimizeLegibility;
-  font-feature-settings:'ss01' 1, 'cv11' 1, 'tnum' 1;
   padding-top:var(--safe-t);
-  padding-left:var(--safe-l);
-  padding-right:var(--safe-r);
 }
-
-body::before {
-  content:'';
-  position:fixed;
-  inset:0;
-  pointer-events:none;
-  z-index:0;
-  background-image:
-    linear-gradient(rgba(0,0,0,.05) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(0,0,0,.05) 1px,transparent 1px);
-  background-size:32px 32px;
-  mask-image:radial-gradient(ellipse 90% 70% at 50% 40%,black 20%,transparent 85%);
-  -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 40%,black 20%,transparent 85%);
-}
-
-h1,h2,h3,h4,h5 {
-  font-family:var(--f-display);
-  letter-spacing:-.025em;
-  line-height:1.05;
-  text-wrap:balance;
-}
-
-code { font-family:var(--f-mono); }
-
+a { color:inherit; text-decoration:none; }
+button { font:inherit; cursor:pointer; background:none; border:none; color:inherit; }
+::selection { background:var(--red); color:#fff; }
 ::-webkit-scrollbar { width:11px; height:11px; }
-::-webkit-scrollbar-track { background:var(--bg); border-left:var(--bd-1); }
-::-webkit-scrollbar-thumb { background:var(--ink); border:2px solid var(--bg); border-radius:var(--r-pill); }
+::-webkit-scrollbar-track { background:var(--bg); }
+::-webkit-scrollbar-thumb { background:#d8d3d0; border:2px solid var(--bg); border-radius:var(--r-pill); }
 ::-webkit-scrollbar-thumb:hover { background:var(--red); }
-}
 
-@layer layout {
-.page {
-  flex:1;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  padding:var(--sp-lg) clamp(14px,3vw,32px) calc(var(--sp-lg) + var(--safe-b));
-  position:relative;
-  z-index:1;
-  min-height:100vh;
-  min-height:100dvh;
-}
-
-.shell {
-  width:100%;
-  max-width:760px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:var(--sp-md);
-}
-
-.footer {
-  width:100%;
-  max-width:760px;
-  margin-top:var(--sp-lg);
-  padding-top:var(--sp-lg);
-  border-top:var(--bd-1);
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:var(--sp-sm);
-  flex-wrap:wrap;
-  font-family:var(--f-mono);
-  font-size:var(--fs-xs);
-  font-weight:600;
-  text-transform:uppercase;
-  letter-spacing:.06em;
-  opacity:.65;
-}
-.footer a { transition:opacity var(--t-fast), color var(--t-fast); }
-.footer a:hover { color:var(--red); opacity:1; }
-}
-
-@layer components {
-.topbar {
-  display:flex;
-  align-items:center;
-  gap:var(--sp-xs);
-  margin-bottom:var(--sp-xs);
-  flex-wrap:wrap;
-  justify-content:center;
-}
-
-.brand {
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  font-family:var(--f-display);
-  font-size:var(--fs-md);
-  font-weight:700;
-  text-transform:uppercase;
-  letter-spacing:-.02em;
-  background:var(--yellow);
-  border:var(--bd-2);
-  border-radius:var(--r-2);
-  box-shadow:var(--sh-1);
-  padding:6px 12px;
-  transition:transform var(--t-fast), box-shadow var(--t-fast);
-}
-.brand:hover { transform:translate(2px,2px); box-shadow:0 0 0 var(--ink); }
-.brand i { font-size:14px; }
-
-.greeting {
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  padding:6px 12px;
-  background:var(--paper);
-  border:var(--bd-1);
+/* ---- floating glass header (same as main UI) ---- */
+header { position:fixed; top:0; left:0; right:0; z-index:60; }
+.header-inner {
+  width:min(980px,calc(100% - 24px)); max-width:980px; margin:0 auto;
+  display:flex; align-items:center; gap:12px;
+  padding:8px 10px 8px 16px;
+  background:rgba(36,36,33,.72);
+  border:1px solid rgba(255,255,255,.08);
   border-radius:var(--r-pill);
-  box-shadow:var(--sh-1);
-  font-family:var(--f-mono);
-  font-weight:700;
-  font-size:var(--fs-xs);
-  text-transform:uppercase;
-  letter-spacing:.06em;
+  box-shadow:0 8px 24px rgba(0,0,0,.45);
+  backdrop-filter:blur(16px) saturate(1.2);
+  -webkit-backdrop-filter:blur(16px) saturate(1.2);
+  margin-top:12px;
 }
-.greeting .dot {
-  width:8px; height:8px;
-  background:var(--red);
-  border:1.5px solid var(--ink);
-  border-radius:50%;
-  animation:pulse-dot 1.6s ease-in-out infinite;
+.logo {
+  display:inline-flex; align-items:center; gap:8px;
+  background:#E60023; color:#fff; border-radius:var(--r-pill);
+  padding:7px 14px 7px 8px; font-family:var(--f-display);
+  font-weight:700; font-size:15px; letter-spacing:-.01em; flex-shrink:0;
 }
+.logo i {
+  display:flex; align-items:center; justify-content:center;
+  width:26px; height:26px; background:#fff; color:#E60023;
+  border-radius:50%; font-size:15px;
+}
+.nav-links { display:flex; gap:2px; margin-left:4px; }
+.nav-links a {
+  color:rgba(255,255,255,.85); font-weight:600; font-size:14px;
+  padding:7px 12px; border-radius:var(--r-pill); transition:background .15s,color .15s;
+}
+.nav-links a:hover { background:rgba(255,255,255,.12); color:#fff; }
+.header-status {
+  margin-left:auto; display:flex; align-items:center; gap:7px;
+  color:rgba(255,255,255,.85); font-size:13px; font-weight:500; white-space:nowrap;
+}
+.header-status .dot { width:8px; height:8px; border-radius:50%; background:#ffb020; flex-shrink:0; }
+.header-status .dot.ok { background:#2ecc71; }
+.header-status .dot.err { background:#ff4d4f; }
+.header-github {
+  display:inline-flex; align-items:center; gap:7px;
+  color:rgba(255,255,255,.85); font-weight:600; font-size:14px;
+  padding:7px 12px; border-radius:var(--r-pill); transition:background .15s,color .15s;
+}
+.header-github:hover { background:rgba(255,255,255,.12); color:#fff; }
+
+.pin-header { display:none; }
+
+/* ---- page ---- */
+.page {
+  display:flex; flex-direction:column; align-items:center;
+  padding:128px clamp(14px,3vw,32px) 0;
+  min-height:100vh; min-height:100dvh;
+}
+.shell { width:100%; max-width:760px; display:flex; flex-direction:column; align-items:center; gap:16px; }
 
 .tag {
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  padding:4px 11px;
-  background:var(--paper);
-  border:var(--bd-1);
-  border-radius:var(--r-pill);
-  box-shadow:var(--sh-1);
-  font-family:var(--f-mono);
-  font-weight:700;
-  font-size:var(--fs-xs);
-  text-transform:uppercase;
-  letter-spacing:.08em;
+  display:inline-flex; align-items:center; gap:7px;
+  padding:6px 14px; background:var(--paper-2); border:var(--bd);
+  border-radius:var(--r-pill); font-family:var(--f-mono);
+  font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; color:var(--muted);
 }
-.tag .dot {
-  width:8px; height:8px;
-  background:var(--red);
-  border:1.5px solid var(--ink);
-  border-radius:50%;
-  animation:pulse-dot 1.6s ease-in-out infinite;
-}
-@keyframes pulse-dot {
-  0%,100% { transform:scale(1); opacity:1; }
-  50% { transform:scale(1.25); opacity:.55; }
-}
+.tag .dot { width:8px; height:8px; border-radius:50%; background:var(--red); animation:pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { transform:scale(1); opacity:1; } 50% { transform:scale(1.25); opacity:.55; } }
 
-.code-wrap {
-  position:relative;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:var(--sp-xs);
-  user-select:none;
-  margin:var(--sp-sm) 0;
-}
-
+.code-wrap { display:flex; align-items:center; justify-content:center; gap:4px; user-select:none; margin:8px 0 0; }
 .code-digit {
-  font-family:var(--f-display);
-  font-size:var(--fs-5xl);
-  font-weight:800;
-  line-height:.85;
-  letter-spacing:-.06em;
-  display:inline-block;
-  position:relative;
+  font-family:var(--f-display); font-size:clamp(96px,20vw,140px);
+  font-weight:700; line-height:.85; letter-spacing:-.06em;
 }
-
-.code-digit.left {
-  animation:digit-shake 3.6s ease-in-out infinite;
-}
-.code-digit.left::after {
-  content:'';
-  position:absolute;
-  inset:auto -8px -14px auto;
-  width:14px;
-  height:14px;
-  background:var(--pink);
-  border:var(--bd-2);
-  border-radius:50%;
-  box-shadow:var(--sh-1);
-  animation:orbit 6s linear infinite;
-}
-
-@keyframes digit-shake {
-  0%,90%,100% { transform:translate(0,0) rotate(0deg); }
-  92% { transform:translate(-3px,-2px) rotate(-3deg); }
-  94% { transform:translate(3px,2px) rotate(3deg); }
-  96% { transform:translate(-2px,1px) rotate(-2deg); }
-  98% { transform:translate(2px,-1px) rotate(2deg); }
-}
-@keyframes orbit {
-  0%,100% { transform:translate(0,0) rotate(0deg); }
-  25% { transform:translate(-8px,0) rotate(90deg); }
-  50% { transform:translate(-8px,-8px) rotate(180deg); }
-  75% { transform:translate(0,-8px) rotate(270deg); }
-}
-
-.code-digit.zero {
-  display:inline-grid;
-  place-items:center;
-  padding:0 .04em;
-  cursor:pointer;
-}
-
-.zero-orb {
-  display:grid;
-  place-items:center;
-  width:1em;
-  height:1em;
-  background:var(--red);
-  border-radius:50%;
-  position:relative;
-  overflow:hidden;
-  box-shadow:inset 0 0 0 6px var(--yellow), inset 0 0 0 8px var(--ink), var(--sh-3);
-  transition:transform var(--t-base) var(--t-pop);
-  will-change:transform;
+.orb {
+  display:grid; place-items:center;
+  width:clamp(96px,20vw,140px); height:clamp(96px,20vw,140px);
+  background:var(--red); border-radius:50%; position:relative;
+  box-shadow:var(--sh-3), inset 0 0 0 6px rgba(255,255,255,.25);
+  cursor:pointer; transition:transform .2s cubic-bezier(.34,1.56,.64,1);
   animation:orb-wobble 2.4s ease-in-out infinite;
 }
-.code-digit.zero:hover .zero-orb { transform:scale(1.06) rotate(8deg); }
-
-@keyframes orb-wobble {
-  0%,100% { transform:rotate(-2deg); }
-  50% { transform:rotate(2deg); }
-}
-
-.eye {
-  position:absolute;
-  width:.17em;
-  height:.17em;
-  background:var(--yellow);
-  border-radius:50%;
-  top:36%;
-  transition:transform var(--t-base), width var(--t-base), height var(--t-base);
-  will-change:transform;
-}
-.eye.left { left:28%; }
-.eye.right { right:28%; }
-
-.eye .pupil {
-  position:absolute;
-  width:.09em;
-  height:.09em;
-  background:var(--ink);
-  border-radius:50%;
-  top:22%;
-  left:22%;
+@keyframes orb-wobble { 0%,100% { transform:rotate(-2deg); } 50% { transform:rotate(2deg); } }
+.orb:hover { transform:scale(1.05) rotate(6deg); }
+.orb .eye {
+  position:absolute; width:17%; height:17%; background:#fff; border-radius:50%; top:36%;
   transition:transform 80ms linear;
-  will-change:transform;
 }
+.orb .eye.left { left:27%; } .orb .eye.right { right:27%; }
+.orb .eye .pupil {
+  position:absolute; width:52%; height:52%; background:var(--ink);
+  border-radius:50%; top:24%; left:24%; transition:transform 80ms linear;
+}
+.orb .mouth {
+  position:absolute; bottom:24%; left:50%; transform:translateX(-50%);
+  width:18%; height:18%; border:3px solid #fff; border-radius:50%;
+}
+.orb .sweat {
+  position:absolute; top:18%; right:10%; width:8%; height:13%;
+  background:#0E7CFF; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+  animation:sweat 2.4s ease-in-out infinite;
+}
+@keyframes sweat { 0%,70%,100% { transform:translateY(0); opacity:0; } 20% { opacity:1; } 50% { transform:translateY(6px); opacity:.6; } }
 
-.spiral {
-  position:absolute;
-  inset:12%;
-  border-radius:50%;
-  background:
-    conic-gradient(from 0deg,
-      transparent 0deg, rgba(255,229,0,.3) 30deg, transparent 60deg,
-      transparent 90deg, rgba(255,229,0,.3) 120deg, transparent 150deg,
-      transparent 180deg, rgba(255,229,0,.3) 210deg, transparent 240deg,
-      transparent 270deg, rgba(255,229,0,.3) 300deg, transparent 330deg,
-      transparent 360deg);
-  animation:spiral-spin 6s linear infinite;
-  pointer-events:none;
-  opacity:0;
-  transition:opacity var(--t-base);
+h1.title {
+  font-family:var(--f-display); font-size:clamp(26px,4vw,36px); font-weight:700;
+  letter-spacing:-.02em; line-height:1.1; text-align:center; max-width:600px;
 }
-.zero-orb.dizzy .spiral { opacity:1; }
+h1.title em { font-style:normal; color:var(--red); }
+.subtitle { color:var(--muted); text-align:center; max-width:560px; font-size:15px; }
 
-@keyframes spiral-spin {
-  to { transform:rotate(360deg); }
-}
-
-.mouth {
-  position:absolute;
-  bottom:26%;
-  left:50%;
-  transform:translateX(-50%);
-  width:.32em;
-  height:.11em;
-  border:0.028em solid var(--yellow);
-  border-top:none;
-  border-left-color:transparent;
-  border-right-color:transparent;
-  border-radius:0 0 .28em .28em;
-  transition:all var(--t-base);
-}
-.zero-orb.dizzy .mouth {
-  width:.18em;
-  height:.18em;
-  border:.028em solid var(--yellow);
-  border-radius:50%;
-  bottom:24%;
-}
-
-.sweat {
-  position:absolute;
-  top:20%;
-  right:8%;
-  width:.08em;
-  height:.13em;
-  background:var(--cyan);
-  border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
-  opacity:0;
-  transition:opacity var(--t-base);
-  animation:sweat-drop 2.4s ease-in-out infinite;
-}
-.zero-orb.dizzy .sweat { opacity:1; }
-
-@keyframes sweat-drop {
-  0%,70%,100% { transform:translateY(0); opacity:0; }
-  20% { transform:translateY(0); opacity:1; }
-  50% { transform:translateY(6px); opacity:.6; }
-}
-
-.code-letter {
-  font-family:var(--f-display);
-  font-size:var(--fs-5xl);
-  font-weight:800;
-  line-height:.85;
-  letter-spacing:-.06em;
-  display:inline-block;
-  background:var(--yellow);
-  padding:.02em .08em;
-  border:var(--bd-3);
-  border-radius:var(--r-3);
-  box-shadow:var(--sh-3);
-  transform:rotate(-2deg);
-  animation:letter-tilt 4.2s ease-in-out infinite;
-}
-@keyframes letter-tilt {
-  0%,100% { transform:rotate(-2deg); }
-  50% { transform:rotate(3deg) scale(1.02); }
-}
-
-.title {
-  font-size:var(--fs-2xl);
-  font-weight:800;
-  text-transform:uppercase;
-  text-align:center;
-  letter-spacing:-.03em;
-  max-width:600px;
-  line-height:1.05;
-}
-.title em {
-  font-style:normal;
-  color:var(--red);
-  position:relative;
-  display:inline-block;
-}
-.title em::after {
-  content:'';
-  position:absolute;
-  left:-2px;
-  right:-2px;
-  bottom:2px;
-  height:6px;
-  background:var(--yellow);
-  z-index:-1;
-  transform:rotate(-1deg);
-}
-
-.subtitle {
-  font-family:var(--f-mono);
-  font-size:var(--fs-sm);
-  font-weight:600;
-  text-transform:uppercase;
-  letter-spacing:.04em;
-  opacity:.75;
-  text-align:center;
-  max-width:560px;
-  line-height:1.75;
-  min-height:2.4em;
-}
-.subtitle .caret {
-  display:inline-block;
-  width:8px;
-  height:14px;
-  background:var(--red);
-  margin-left:2px;
-  vertical-align:-2px;
-  animation:caret-blink 1s steps(2) infinite;
-}
-@keyframes caret-blink {
-  0%,50% { opacity:1; }
-  51%,100% { opacity:0; }
-}
-
-.mascot {
-  position:relative;
-  margin:var(--sp-xs) 0 var(--sp-sm);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  transition:transform var(--t-pop);
-}
-
-.mascot-face {
-  width:96px;
-  height:96px;
-  background:var(--yellow);
-  border:var(--bd-2);
-  border-radius:var(--r-5);
-  box-shadow:var(--sh-3);
-  display:grid;
-  place-items:center;
-  position:relative;
-  transform:rotate(-4deg);
-  animation:face-wobble 4s ease-in-out infinite;
-  cursor:pointer;
-  user-select:none;
-  transition:box-shadow var(--t-fast);
-}
-.mascot-face:hover { box-shadow:var(--sh-4); }
-
-@keyframes face-wobble {
-  0%,100% { transform:rotate(-4deg) translateY(0); }
-  50% { transform:rotate(2deg) translateY(-4px); }
-}
-
-.mascot-face .face-eye {
-  position:absolute;
-  top:26%;
-  width:12px;
-  height:12px;
-  background:var(--ink);
-  border-radius:50%;
-  transition:all var(--t-base);
-  will-change:transform;
-}
-.mascot-face .face-eye.left { left:24%; }
-.mascot-face .face-eye.right { right:24%; }
-.mascot-face.blink .face-eye {
-  height:3px;
-  border-radius:2px;
-}
-
-.mascot-face .face-mouth {
-  position:absolute;
-  bottom:28%;
-  left:50%;
-  transform:translateX(-50%);
-  width:26px;
-  height:12px;
-  border:2.5px solid var(--ink);
-  border-top:none;
-  border-left-color:transparent;
-  border-right-color:transparent;
-  border-radius:0 0 34px 34px;
-  transition:all var(--t-base);
-}
-
-.mascot-face.ouchie .face-mouth {
-  width:22px;
-  height:22px;
-  border:2.5px solid var(--ink);
-  border-radius:50%;
-  bottom:22%;
-}
-
-.bandage {
-  position:absolute;
-  top:12%;
-  right:14%;
-  width:22px;
-  height:12px;
-  background:var(--cyan);
-  border:var(--bd-2);
-  border-radius:2px;
-  transform:rotate(24deg);
-  box-shadow:var(--sh-1);
-}
-.bandage::before,
-.bandage::after {
-  content:'';
-  position:absolute;
-  top:50%;
-  width:4px;
-  height:4px;
-  background:var(--ink);
-  border-radius:50%;
-  transform:translateY(-50%);
-}
-.bandage::before { left:4px; }
-.bandage::after { right:4px; }
-
-.mascot-bubble {
-  position:absolute;
-  top:-18px;
-  right:-118px;
-  background:var(--paper);
-  border:var(--bd-2);
-  border-radius:var(--r-3);
-  box-shadow:var(--sh-2);
-  padding:7px 12px;
-  font-family:var(--f-mono);
-  font-size:var(--fs-xs);
-  font-weight:700;
-  text-transform:uppercase;
-  letter-spacing:.06em;
-  white-space:nowrap;
-  transform:rotate(3deg);
-  animation:float-bubble 5s ease-in-out infinite;
-  pointer-events:none;
-  transition:opacity var(--t-base), transform var(--t-base);
-}
-.mascot-bubble::after {
-  content:'';
-  position:absolute;
-  bottom:-8px;
-  left:20px;
-  width:14px;
-  height:14px;
-  background:var(--paper);
-  border-right:var(--bd-2);
-  border-bottom:var(--bd-2);
-  transform:rotate(45deg);
-}
-
-@keyframes float-bubble {
-  0%,100% { transform:rotate(3deg) translateY(0); }
-  50% { transform:rotate(3deg) translateY(-4px); }
-}
-
-.actions {
-  display:flex;
-  flex-wrap:wrap;
-  gap:var(--sp-xs);
-  justify-content:center;
-  margin-top:var(--sp-xs);
-}
-
+.actions { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:4px; }
 .btn {
-  position:relative;
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  padding:12px 22px;
-  border:var(--bd-2);
-  border-radius:var(--r-2);
-  font-family:var(--f-display);
-  font-weight:700;
-  font-size:var(--fs-sm);
-  text-transform:uppercase;
-  letter-spacing:.06em;
-  box-shadow:var(--sh-2);
-  transition:transform var(--t-fast), box-shadow var(--t-fast), background var(--t-fast), color var(--t-fast);
-  cursor:pointer;
-  text-decoration:none;
-  will-change:transform;
-  overflow:hidden;
+  display:inline-flex; align-items:center; gap:8px;
+  padding:12px 22px; border-radius:var(--r-pill);
+  font-family:var(--f-display); font-weight:700; font-size:13px; letter-spacing:.02em;
+  transition:transform .15s, box-shadow .15s, background .15s, color .15s, border-color .15s;
 }
-.btn i { font-size:14px; position:relative; z-index:2; }
-.btn span { position:relative; z-index:2; }
+.btn i { font-size:15px; }
+.btn-primary { background:var(--red); color:#fff; box-shadow:var(--sh-2); }
+.btn-primary:hover { background:var(--red-deep); transform:translateY(-1px); box-shadow:var(--sh-3); }
+.btn-ghost { background:var(--paper); color:var(--ink); border:var(--bd); box-shadow:var(--sh-1); }
+.btn-ghost:hover { border-color:var(--red); color:var(--red); transform:translateY(-1px); box-shadow:var(--sh-2); }
 
-.btn-primary {
-  background:var(--ink);
-  color:var(--yellow);
+.retry-timer {
+  display:flex; align-items:center; gap:10px; width:100%; max-width:460px;
+  padding:10px 16px; background:var(--paper-2); border:var(--bd);
+  border-radius:var(--r-pill); box-shadow:var(--sh-1);
+  font-family:var(--f-mono); font-size:12px; font-weight:600; color:var(--ink);
 }
-.btn-primary:hover {
-  background:var(--red);
-  color:var(--paper);
-  box-shadow:var(--sh-3);
+.retry-timer i { color:var(--red); font-size:15px; }
+.retry-timer .timer-bar {
+  flex:1; height:6px; background:var(--paper-3); border:1px solid #E8E4E1;
+  border-radius:var(--r-pill); overflow:hidden; min-width:100px;
 }
-
-.btn-ghost {
-  background:var(--paper);
-  color:var(--ink);
-}
-.btn-ghost:hover {
-  background:var(--cyan);
-  box-shadow:var(--sh-3);
-}
-
-.btn-accent {
-  background:var(--yellow);
-  color:var(--ink);
-}
-.btn-accent:hover {
-  background:var(--pink);
-  color:#fff;
-  box-shadow:var(--sh-3);
-}
+.retry-timer .timer-fill { height:100%; background:var(--red); width:100%; transition:width 1s linear; }
 
 .path-info {
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:var(--sp-xs);
-  margin-top:var(--sp-xs);
-  padding:var(--sp-md) var(--sp-lg);
-  background:var(--paper);
-  border:var(--bd-2);
-  border-radius:var(--r-3);
-  box-shadow:var(--sh-1);
-  max-width:100%;
-  width:100%;
-  overflow:hidden;
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  width:100%; padding:16px 20px; background:var(--paper-2);
+  border:var(--bd); border-radius:var(--r-3); box-shadow:var(--sh-1);
 }
 .path-label {
-  font-family:var(--f-mono);
-  font-size:var(--fs-xs);
-  font-weight:700;
-  text-transform:uppercase;
-  letter-spacing:.1em;
-  opacity:.6;
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
+  font-family:var(--f-mono); font-size:11px; font-weight:600;
+  text-transform:uppercase; letter-spacing:.1em; color:var(--muted);
+  display:inline-flex; align-items:center; gap:6px;
 }
 .path-value {
-  font-family:var(--f-mono);
-  font-size:var(--fs-sm);
-  font-weight:600;
-  background:var(--ink);
-  color:var(--yellow);
-  padding:6px 14px;
-  border-radius:var(--r-2);
-  border:var(--bd-1);
-  max-width:100%;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
+  font-family:var(--f-mono); font-size:13px; font-weight:600;
+  background:var(--ink); color:#fff; padding:7px 14px; border-radius:var(--r-1);
+  max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
 
 .diagnostic {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
-  gap:var(--sp-xs);
-  width:100%;
-  margin-top:var(--sp-md);
+  display:grid; grid-template-columns:repeat(4,1fr); gap:12px; width:100%;
 }
 .diag-item {
-  background:var(--paper);
-  border:var(--bd-1);
-  border-radius:var(--r-2);
-  box-shadow:var(--sh-1);
-  padding:var(--sp-sm) var(--sp-md);
-  display:flex;
-  flex-direction:column;
-  gap:4px;
+  background:var(--paper); border:var(--bd); border-radius:var(--r-2);
+  box-shadow:var(--sh-1); padding:14px 16px; display:flex; flex-direction:column; gap:6px;
 }
 .diag-label {
-  font-family:var(--f-mono);
-  font-size:9.5px;
-  font-weight:700;
-  text-transform:uppercase;
-  letter-spacing:.1em;
-  opacity:.55;
-  display:flex;
-  align-items:center;
-  gap:5px;
+  font-family:var(--f-mono); font-size:10px; font-weight:700;
+  text-transform:uppercase; letter-spacing:.1em; color:var(--muted);
+  display:flex; align-items:center; gap:5px;
 }
-.diag-label i { font-size:11px; }
-.diag-value {
-  font-family:var(--f-display);
-  font-size:var(--fs-md);
-  font-weight:800;
-  letter-spacing:-.02em;
-  display:flex;
-  align-items:center;
-  gap:6px;
-}
-.diag-value .status-dot {
-  width:8px;
-  height:8px;
-  border-radius:50%;
-  border:1.5px solid var(--ink);
-}
-.diag-value .status-dot.ok { background:var(--lime); }
-.diag-value .status-dot.warn { background:var(--yellow); }
-.diag-value .status-dot.err { background:var(--red); animation:pulse-dot 1.6s ease-in-out infinite; }
+.diag-value { font-family:var(--f-display); font-size:15px; font-weight:700; display:flex; align-items:center; gap:7px; }
+.status-dot { width:9px; height:9px; border-radius:50%; background:#ffb020; flex-shrink:0; }
+.status-dot.ok { background:#2ecc71; }
+.status-dot.err { background:#ff4d4f; animation:pulse 1.6s ease-in-out infinite; }
 
 .help-cards {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
-  gap:var(--sp-xs);
-  width:100%;
-  margin-top:var(--sp-md);
-  perspective:800px;
+  display:grid; grid-template-columns:repeat(3,1fr); gap:12px; width:100%;
 }
-
 .help-card {
-  padding:var(--sp-md);
-  background:var(--paper);
-  border:var(--bd-2);
-  border-radius:var(--r-3);
-  box-shadow:var(--sh-1);
-  text-align:left;
-  cursor:pointer;
-  text-decoration:none;
-  color:var(--ink);
-  display:flex;
-  align-items:center;
-  gap:var(--sp-sm);
-  transition:box-shadow var(--t-fast), background var(--t-fast), color var(--t-fast);
-  transform-style:preserve-3d;
-  will-change:transform;
-  position:relative;
+  padding:18px; background:var(--paper); border:var(--bd); border-radius:var(--r-3);
+  box-shadow:var(--sh-1); display:flex; align-items:center; gap:12px;
+  transition:transform .15s, box-shadow .15s, border-color .15s;
 }
-.help-card:hover { box-shadow:var(--sh-3); }
-.help-card:nth-child(1):hover { background:var(--cyan); }
-.help-card:nth-child(2):hover { background:var(--lime); }
-.help-card:nth-child(3):hover { background:var(--pink); color:#fff; }
-.help-card:nth-child(3):hover .h-icon { background:var(--yellow); color:var(--ink); }
-
+.help-card:hover { transform:translateY(-2px); box-shadow:var(--sh-2); border-color:var(--red); }
 .help-card .h-icon {
-  display:grid;
-  place-items:center;
-  width:36px;
-  height:36px;
-  background:var(--yellow);
-  border:var(--bd-1);
-  border-radius:var(--r-2);
-  box-shadow:var(--sh-1);
-  font-size:16px;
-  flex-shrink:0;
-  transition:all var(--t-fast);
+  display:grid; place-items:center; width:38px; height:38px; flex-shrink:0;
+  background:var(--paper-2); border:var(--bd); border-radius:12px;
+  font-size:17px; color:var(--ink); transition:background .15s, color .15s;
 }
+.help-card:hover .h-icon { background:var(--red); color:#fff; border-color:var(--red); }
+.help-card h4 { font-family:var(--f-display); font-size:14px; font-weight:700; margin-bottom:2px; }
+.help-card p { font-family:var(--f-mono); font-size:11px; color:var(--muted); line-height:1.5; }
 
-.help-card h4 {
-  font-family:var(--f-display);
-  font-size:var(--fs-sm);
-  font-weight:700;
-  text-transform:uppercase;
-  letter-spacing:.04em;
-  margin-bottom:2px;
+.tip {
+  display:flex; align-items:flex-start; gap:10px; width:100%;
+  padding:14px 16px; background:var(--paper-2); border:var(--bd);
+  border-radius:var(--r-3); box-shadow:var(--sh-1);
+  font-family:var(--f-mono); font-size:12px; line-height:1.6; color:var(--ink);
 }
-.help-card p {
-  font-family:var(--f-mono);
-  font-size:var(--fs-xs);
-  opacity:.72;
-  line-height:1.5;
-}
+.tip i { color:var(--red); font-size:14px; flex-shrink:0; margin-top:2px; }
+.tip strong { font-family:var(--f-display); text-transform:uppercase; letter-spacing:.04em; }
 
-.tip-card {
-  display:flex;
-  align-items:flex-start;
-  gap:var(--sp-xs);
-  width:100%;
-  margin-top:var(--sp-md);
-  padding:var(--sp-sm) var(--sp-md);
-  background:var(--paper-2);
-  border:var(--bd-1);
-  border-radius:var(--r-3);
-  box-shadow:var(--sh-1);
-  font-family:var(--f-mono);
-  font-size:var(--fs-xs);
-  line-height:1.6;
-  position:relative;
-  overflow:hidden;
-  transition:opacity var(--t-slow);
+/* ---- dark footer (same as main UI) ---- */
+footer {
+  width:100%; margin-top:56px; padding:36px clamp(14px,2vw,28px) calc(36px + var(--safe-b));
+  background:var(--ink); color:#fff;
 }
-.tip-card::before {
-  content:'';
-  position:absolute;
-  left:0;
-  top:0;
-  bottom:0;
-  width:4px;
-  background:var(--orange);
+.footer-inner { max-width:1400px; margin:0 auto; display:flex; flex-direction:column; gap:24px; }
+.footer-top { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.footer-brand { display:flex; align-items:center; gap:10px; font-family:var(--f-display); font-weight:700; font-size:17px; }
+.footer-brand i {
+  display:flex; align-items:center; justify-content:center;
+  width:30px; height:30px; background:var(--red); color:#fff; border-radius:50%; font-size:16px;
 }
-.tip-card .tip-icon {
-  display:grid;
-  place-items:center;
-  width:24px;
-  height:24px;
-  background:var(--orange);
-  color:#fff;
-  border:var(--bd-1);
-  border-radius:50%;
-  box-shadow:var(--sh-1);
-  font-size:12px;
-  flex-shrink:0;
+.footer-links { display:flex; gap:4px; margin-left:auto; }
+.footer-links a {
+  font-family:var(--f-mono); font-size:12px; color:rgba(255,255,255,.75);
+  padding:7px 12px; border-radius:var(--r-pill); transition:color .15s, background .15s;
 }
-.tip-card .tip-text {
-  flex:1;
-  opacity:.85;
-}
-.tip-card .tip-text strong {
-  font-family:var(--f-display);
-  font-weight:700;
-  text-transform:uppercase;
-  letter-spacing:.04em;
-}
-
-.stats-row {
-  display:flex;
-  gap:var(--sp-sm);
-  flex-wrap:wrap;
-  justify-content:center;
-  margin-top:var(--sp-md);
-}
-.stat-pill {
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  padding:5px 12px;
-  background:var(--paper);
-  border:var(--bd-1);
-  border-radius:var(--r-pill);
-  box-shadow:var(--sh-1);
-  font-family:var(--f-mono);
-  font-size:var(--fs-xs);
-  font-weight:700;
-  text-transform:uppercase;
-  letter-spacing:.06em;
-}
-.stat-pill i { font-size:12px; opacity:.6; }
-.stat-pill strong { color:var(--red); font-family:var(--f-display); font-weight:800; }
-
-.retry-timer {
-  display:flex;
-  align-items:center;
-  gap:var(--sp-xs);
-  margin-top:var(--sp-sm);
-  padding:var(--sp-xs) var(--sp-md);
-  background:var(--paper);
-  border:var(--bd-1);
-  border-radius:var(--r-pill);
-  box-shadow:var(--sh-1);
-  font-family:var(--f-mono);
-  font-size:var(--fs-xs);
-  font-weight:700;
-  text-transform:uppercase;
-  letter-spacing:.06em;
-}
-.retry-timer .timer-bar {
-  flex:1;
-  height:6px;
-  background:var(--paper-3);
-  border:1px solid var(--ink);
-  border-radius:var(--r-pill);
-  overflow:hidden;
-  min-width:120px;
-}
-.retry-timer .timer-fill {
-  height:100%;
-  background:var(--orange);
-  width:100%;
-  transition:width 1s linear;
-}
-
-.konami-hint {
-  margin-top:var(--sp-sm);
-  font-family:var(--f-mono);
-  font-size:9.5px;
-  text-transform:uppercase;
-  letter-spacing:.1em;
-  opacity:.35;
-  text-align:center;
-  animation:hint-pulse 3s ease-in-out infinite;
-}
-@keyframes hint-pulse {
-  0%,100% { opacity:.3; }
-  50% { opacity:.6; }
-}
-}
-
-@layer effects {
-#trailCanvas {
-  position:fixed;
-  inset:0;
-  pointer-events:none;
-  z-index:98;
-  opacity:.9;
-}
-
-#confettiCanvas {
-  position:fixed;
-  inset:0;
-  pointer-events:none;
-  z-index:99;
+.footer-links a:hover { color:#fff; background:rgba(255,255,255,.1); }
+.footer-bottom {
+  padding-top:20px; border-top:1px solid rgba(255,255,255,.14);
+  font-family:var(--f-mono); font-size:11px; color:rgba(255,255,255,.55);
+  display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;
 }
 
 .toast {
-  position:fixed;
-  bottom:calc(24px + var(--safe-b));
-  left:50%;
-  transform:translateX(-50%) translateY(20px);
-  background:var(--ink);
-  color:var(--yellow);
-  border:var(--bd-2);
-  border-radius:var(--r-2);
-  box-shadow:4px 4px 0 var(--red);
-  font-family:var(--f-display);
-  font-weight:700;
-  font-size:var(--fs-sm);
-  text-transform:uppercase;
-  letter-spacing:.06em;
-  padding:11px 20px;
-  opacity:0;
-  pointer-events:none;
-  transition:all var(--t-slow);
-  z-index:200;
-  white-space:nowrap;
-  max-width:calc(100vw - 40px);
+  position:fixed; bottom:calc(24px + var(--safe-b)); left:50%;
+  transform:translateX(-50%) translateY(16px);
+  background:rgba(36,36,33,.92); color:#fff;
+  border:1px solid rgba(255,255,255,.12); border-radius:var(--r-pill);
+  box-shadow:0 8px 24px rgba(0,0,0,.35);
+  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  font-family:var(--f-display); font-weight:700; font-size:13px;
+  padding:11px 20px; opacity:0; pointer-events:none; transition:opacity .25s, transform .25s;
+  z-index:200; white-space:nowrap; max-width:calc(100vw - 40px);
 }
-.toast.show {
-  opacity:1;
-  transform:translateX(-50%) translateY(0);
-}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
 
-.sparkle {
-  position:fixed;
-  pointer-events:none;
-  font-size:16px;
-  z-index:97;
-  animation:sparkle-pop 1s cubic-bezier(.34,1.56,.64,1) forwards;
-}
-@keyframes sparkle-pop {
-  0% { transform:scale(0) rotate(0deg); opacity:0; }
-  40% { transform:scale(1.2) rotate(60deg); opacity:1; }
-  100% { transform:scale(0) rotate(180deg) translateY(-30px); opacity:0; }
-}
-}
-
-@layer utilities {
-@media (max-width:620px) {
-  .mascot-bubble {
-    right:-40px;
-    top:-34px;
-    font-size:9px;
-    padding:5px 9px;
+@media (max-width:720px) {
+  header { display:none; }
+  .pin-header {
+    display:flex; align-items:center; justify-content:space-between;
+    position:sticky; top:calc(8px + var(--safe-t)); z-index:60;
+    margin:8px 12px 0; padding:8px 8px 8px 16px;
+    background:rgba(36,36,33,.72); border:1px solid rgba(255,255,255,.08);
+    border-radius:var(--r-pill); box-shadow:0 8px 24px rgba(0,0,0,.45);
+    backdrop-filter:blur(16px) saturate(1.2); -webkit-backdrop-filter:blur(16px) saturate(1.2);
   }
-  .code-digit,
-  .code-letter { font-size:clamp(72px,22vw,120px); }
-  .zero-orb { box-shadow:inset 0 0 0 5px var(--yellow), inset 0 0 0 7px var(--ink), var(--sh-2); }
-  .title { font-size:var(--fs-xl); }
-  .btn { padding:10px 14px; font-size:var(--fs-xs); }
+  .pin-wordmark { display:flex; align-items:center; gap:8px; color:#fff; font-family:var(--f-display); font-weight:700; font-size:15px; }
+  .pin-wordmark i {
+    display:flex; align-items:center; justify-content:center;
+    width:26px; height:26px; background:var(--red); color:#fff; border-radius:50%; font-size:14px;
+  }
+  .pin-header-actions { display:flex; gap:6px; }
+  .pin-header-actions a {
+    display:grid; place-items:center; width:38px; height:38px;
+    color:rgba(255,255,255,.9); border-radius:50%; font-size:18px;
+    transition:background .15s;
+  }
+  .pin-header-actions a:hover { background:rgba(255,255,255,.12); }
+  .page { padding-top:24px; }
   .help-cards { grid-template-columns:1fr; }
-  .topbar { gap:6px; }
-  .greeting { font-size:9px; padding:5px 9px; }
+  .diagnostic { grid-template-columns:repeat(2,1fr); }
+  .code-digit { font-size:clamp(72px,22vw,120px); }
+  .orb { width:clamp(72px,22vw,120px); height:clamp(72px,22vw,120px); }
+  .btn { padding:11px 16px; font-size:12px; }
+  .footer-links { margin-left:0; }
 }
-
-@media (max-height:680px) {
-  .page { justify-content:flex-start; padding-top:var(--sp-md); }
-  .mascot { margin:0; }
-  .mascot-face { width:78px; height:78px; }
-}
-
-@media (hover:none) {
-  #trailCanvas { display:none; }
-  .help-card { transform:none !important; }
-}
-
 @media (prefers-reduced-motion:reduce) {
-  *,*::before,*::after {
-    animation-duration:.01ms !important;
-    animation-iteration-count:1 !important;
-    transition-duration:.01ms !important;
-  }
-  #trailCanvas,
-  #confettiCanvas { display:none; }
-}
+  *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
 </style>
 </head>
 <body>
 
-<canvas id="trailCanvas"></canvas>
-<canvas id="confettiCanvas"></canvas>
+<header>
+  <div class="header-inner">
+    <a class="logo" href="/"><i class="bi bi-pinterest"></i>Pinterest API</a>
+    <nav class="nav-links">
+      <a href="/">Home</a>
+      <a href="/docs">Docs</a>
+    </nav>
+    <div class="header-status"><span class="dot" id="statusDot"></span><span id="statusText">Checking…</span></div>
+    <a class="header-github" href="https://github.com/raihan07" target="_blank" rel="noopener"><i class="bi bi-github"></i><span>GitHub</span></a>
+  </div>
+</header>
+
+<div class="pin-header">
+  <a class="pin-wordmark" href="/"><i class="bi bi-pinterest"></i><span>Pinterest</span></a>
+  <div class="pin-header-actions">
+    <a href="/" title="Home" aria-label="Home"><i class="bi bi-house-door-fill"></i></a>
+    <a href="/docs" title="Docs" aria-label="Docs"><i class="bi bi-book"></i></a>
+  </div>
+</div>
 
 <div class="page">
   <div class="shell">
 
-    <div class="topbar">
-      <a class="brand" href="/">
-        <i class="bi bi-house-door-fill"></i>
-        Home
-      </a>
-      <span class="greeting">
-        <span class="dot"></span>
-        <span id="greetingText">Server is having a moment</span>
+    <div class="tag"><span class="dot"></span>Internal server error</div>
+
+    <div class="code-wrap" aria-label="500">
+      <span class="code-digit">5</span>
+      <span class="orb" id="orb" title="Boop the server">
+        <span class="sweat"></span>
+        <span class="eye left"><span class="pupil"></span></span>
+        <span class="eye right"><span class="pupil"></span></span>
+        <span class="mouth"></span>
       </span>
+      <span class="code-digit">0</span>
     </div>
 
-    <div class="tag">
-      <span class="dot"></span>
-      Internal server error
-    </div>
-
-    <div class="code-wrap">
-      <span class="code-digit left">5</span>
-      <span class="code-digit zero" id="zeroDigit" title="Boop the server">
-        <span class="zero-orb" id="zeroOrb">
-          <span class="spiral"></span>
-          <span class="sweat"></span>
-          <span class="eye left"><span class="pupil"></span></span>
-          <span class="eye right"><span class="pupil"></span></span>
-          <span class="mouth"></span>
-        </span>
-      </span>
-      <span class="code-letter">0</span>
-    </div>
-
-    <h1 class="title">
-      Something <em>broke</em> on our side
-    </h1>
-
-    <p class="subtitle">
-      <span id="typewriter"></span><span class="caret"></span>
-    </p>
-
-    <div class="mascot">
-      <div class="mascot-face" id="mascotFace">
-        <span class="bandage"></span>
-        <span class="face-eye left"></span>
-        <span class="face-eye right"></span>
-        <span class="face-mouth"></span>
-      </div>
-      <div class="mascot-bubble" id="mascotBubble">mea culpa :(</div>
-    </div>
+    <h1 class="title">Something <em>broke</em> on our side</h1>
+    <p class="subtitle">This one's on us, not you. The server tripped — give it a moment, or retry right now.</p>
 
     <div class="actions">
-      <button class="btn btn-primary magnetic" onclick="retryNow(event)">
-        <i class="bi bi-arrow-clockwise"></i>
-        <span>Retry now</span>
-      </button>
-      <button class="btn btn-ghost magnetic" onclick="history.back()">
-        <i class="bi bi-clock-history"></i>
-        <span>Go back</span>
-      </button>
-      <a class="btn btn-accent magnetic" href="/">
-        <i class="bi bi-house-door-fill"></i>
-        <span>Home</span>
-      </a>
+      <button class="btn btn-primary" onclick="retryNow()"><i class="bi bi-arrow-clockwise"></i><span>Retry now</span></button>
+      <button class="btn btn-ghost" onclick="history.back()"><i class="bi bi-clock-history"></i><span>Go back</span></button>
+      <a class="btn btn-ghost" href="/"><i class="bi bi-house-door-fill"></i><span>Home</span></a>
     </div>
 
     <div class="retry-timer" id="retryTimer">
@@ -1159,90 +373,67 @@ code { font-family:var(--f-mono); }
     </div>
 
     <div class="path-info">
-      <span class="path-label">
-        <i class="bi bi-link-45deg"></i>
-        Failed request
-      </span>
+      <span class="path-label"><i class="bi bi-link-45deg"></i>Failed request</span>
       <span class="path-value" id="pathValue">—</span>
     </div>
 
     <div class="diagnostic">
       <div class="diag-item">
-        <span class="diag-label"><i class="bi bi-hdd-network"></i> API</span>
-        <span class="diag-value">
-          <span class="status-dot" id="apiDot"></span>
-          <span id="apiStatus">Checking...</span>
-        </span>
+        <span class="diag-label"><i class="bi bi-hdd-network"></i>API</span>
+        <span class="diag-value"><span class="status-dot" id="apiDot"></span><span id="apiStatus">Checking…</span></span>
       </div>
       <div class="diag-item">
-        <span class="diag-label"><i class="bi bi-clock"></i> Time</span>
+        <span class="diag-label"><i class="bi bi-wifi"></i>Network</span>
+        <span class="diag-value"><span class="status-dot" id="netDot"></span><span id="netStatus">Checking…</span></span>
+      </div>
+      <div class="diag-item">
+        <span class="diag-label"><i class="bi bi-clock"></i>Time</span>
         <span class="diag-value" id="timeNow">—</span>
       </div>
       <div class="diag-item">
-        <span class="diag-label"><i class="bi bi-wifi"></i> Network</span>
-        <span class="diag-value">
-          <span class="status-dot" id="netDot"></span>
-          <span id="netStatus">Checking...</span>
-        </span>
-      </div>
-      <div class="diag-item">
-        <span class="diag-label"><i class="bi bi-info-circle"></i> Status</span>
-        <span class="diag-value" id="errorCode">500</span>
+        <span class="diag-label"><i class="bi bi-info-circle"></i>Status</span>
+        <span class="diag-value">500</span>
       </div>
     </div>
 
     <div class="help-cards">
-      <a class="help-card tilt" href="/">
+      <a class="help-card" href="/">
         <span class="h-icon"><i class="bi bi-house-door-fill"></i></span>
-        <div>
-          <h4>Try home</h4>
-          <p>Start fresh from the homepage</p>
-        </div>
+        <div><h4>Try home</h4><p>Start fresh from the homepage</p></div>
       </a>
-      <a class="help-card tilt" href="/docs">
+      <a class="help-card" href="/docs">
         <span class="h-icon"><i class="bi bi-book-fill"></i></span>
-        <div>
-          <h4>Docs</h4>
-          <p>API reference and guides</p>
-        </div>
+        <div><h4>Docs</h4><p>API reference and guides</p></div>
       </a>
-      <a class="help-card tilt" href="https://github.com/raihan07" target="_blank" rel="noopener">
+      <a class="help-card" href="https://github.com/raihan07" target="_blank" rel="noopener">
         <span class="h-icon"><i class="bi bi-github"></i></span>
-        <div>
-          <h4>Report</h4>
-          <p>Tell us what happened</p>
-        </div>
+        <div><h4>Report</h4><p>Tell us what happened</p></div>
       </a>
     </div>
 
-    <div class="tip-card" id="tipCard">
-      <span class="tip-icon"><i class="bi bi-lightbulb-fill"></i></span>
-      <span class="tip-text" id="tipText">
-        <strong>What now?</strong> — Server errors are usually temporary. Wait a moment and retry.
-      </span>
-    </div>
-
-    <div class="stats-row">
-      <span class="stat-pill">
-        <i class="bi bi-arrow-repeat"></i>
-        Retries <strong id="retryCount">0</strong>
-      </span>
-      <span class="stat-pill">
-        <i class="bi bi-clock-history"></i>
-        Session <strong id="sessionTime">0s</strong>
-      </span>
-    </div>
-
-    <div class="konami-hint">
-      ↑ ↑ ↓ ↓ ← → ← → B A · something fun happens
-    </div>
-
-    <div class="footer">
-      <span>Pinterest API · raihan07</span>
-      <span>Not affiliated with Pinterest, Inc.</span>
+    <div class="tip">
+      <i class="bi bi-lightbulb-fill"></i>
+      <span><strong>What now?</strong> — Server errors are usually temporary. Wait for the auto-retry, or hit Retry now.</span>
     </div>
 
   </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-top">
+        <span class="footer-brand"><i class="bi bi-pinterest"></i>Pinterest API</span>
+        <div class="footer-links">
+          <a href="/">Home</a>
+          <a href="/docs">Docs</a>
+          <a href="https://github.com/raihan07" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>Pinterest API · Raihan A.</span>
+        <span>Not affiliated with Pinterest, Inc.</span>
+      </div>
+    </div>
+  </footer>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -1250,57 +441,8 @@ code { font-family:var(--f-mono); }
 <script>
 (function() {
   "use strict";
-
-  const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const TOUCH = window.matchMedia("(hover: none)").matches;
-
   const $ = (id) => document.getElementById(id);
-  const $$ = (sel) => document.querySelectorAll(sel);
-
-  const state = {
-    mouseX: window.innerWidth / 2,
-    mouseY: window.innerHeight / 2,
-    trail: [],
-    confetti: [],
-    poked: 0,
-    retries: 0,
-    sessionStart: Date.now(),
-    retrySeconds: 30,
-    retryTimer: null
-  };
-
-  const GREETINGS = [
-    "Server is having a moment",
-    "We broke something",
-    "Bear with us",
-    "Small hiccup incoming",
-    "Back in a sec",
-    "On it right now",
-    "Tiny detour, big fix"
-  ];
-
-  const SUBTITLES = [
-    "This is on us, not you. We're already looking into it.",
-    "Servers trip sometimes. Nothing wrong on your end.",
-    "A wild exception appeared. We caught it.",
-    "Someone tripped over a cable. We're on it.",
-    "Server hiccup. Give it a moment to catch its breath.",
-    "This one's our fault. Promise it's temporary.",
-    "Things broke. Things are being fixed."
-  ];
-
-  const TIPS = [
-    { icon: "bi-arrow-clockwise", title: "Try again", text: "Server errors are usually temporary — retry in a few seconds." },
-    { icon: "bi-house-door-fill", title: "Go home", text: "The homepage should still work fine." },
-    { icon: "bi-emoji-smile", title: "Stay calm", text: "It's not you, it's us. Truly." },
-    { icon: "bi-bug-fill", title: "Report it", text: "If this keeps happening, let us know on GitHub." },
-    { icon: "bi-shield-check", title: "Your data", text: "No data was lost. Everything is safe." },
-    { icon: "bi-hourglass-split", title: "Auto retry", text: "We'll try again for you every 30 seconds." }
-  ];
-
-  function randomFrom(arr) {
-    return arr[Math.floor(Math.random() * arr.length)];
-  }
+  const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function toast(msg) {
     const t = $("toast");
@@ -1310,559 +452,90 @@ code { font-family:var(--f-mono); }
     t._t = setTimeout(() => t.classList.remove("show"), 2200);
   }
 
-  function setGreeting() {
-    const h = new Date().getHours();
-    let base;
-    if (h < 5) base = "Late-night hiccup";
-    else if (h < 12) base = "Morning oops";
-    else if (h < 17) base = "Afternoon snag";
-    else if (h < 21) base = "Evening glitch";
-    else base = "Late-night hiccup";
-    $("greetingText").textContent = base + " · " + randomFrom(GREETINGS).toLowerCase();
+  // API + network status (same /api/health the main UI uses)
+  function checkApi() {
+    fetch("/api/health", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        const ok = d.status === "healthy";
+        $("apiDot").className = "status-dot " + (ok ? "ok" : "err");
+        $("apiStatus").textContent = ok ? "Online" : "Degraded";
+        $("statusDot").className = "dot " + (ok ? "ok" : "err");
+        $("statusText").textContent = ok ? "Online" : "Degraded";
+      })
+      .catch(() => {
+        $("apiDot").className = "status-dot err";
+        $("apiStatus").textContent = "Down";
+        $("statusDot").className = "dot err";
+        $("statusText").textContent = "Offline";
+      });
   }
-  setGreeting();
+  checkApi();
 
-  function setPath() {
-    const full = window.location.pathname + window.location.search;
-    $("pathValue").textContent = full || "/";
+  function updateNet() {
+    const on = navigator.onLine;
+    $("netDot").className = "status-dot " + (on ? "ok" : "err");
+    $("netStatus").textContent = on ? "Connected" : "Offline";
   }
-  setPath();
+  updateNet();
+  addEventListener("online", updateNet);
+  addEventListener("offline", updateNet);
 
   function setClock() {
     const d = new Date();
-    const hh = String(d.getHours()).padStart(2, "0");
-    const mm = String(d.getMinutes()).padStart(2, "0");
-    $("timeNow").textContent = hh + ":" + mm;
+    $("timeNow").textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
   }
   setClock();
   setInterval(setClock, 30000);
 
-  function setRandomTip() {
-    const tip = randomFrom(TIPS);
-    $("tipText").innerHTML = "<strong>" + tip.title + "</strong> — " + tip.text;
-    const icon = $("tipCard").querySelector(".tip-icon i");
-    icon.className = "bi " + tip.icon;
+  $("pathValue").textContent = window.location.pathname + window.location.search || "/";
+
+  // Eyes on the "0" follow the cursor
+  const orb = $("orb");
+  const pupils = orb.querySelectorAll(".pupil");
+  let mx = innerWidth / 2, my = innerHeight / 2;
+  function updateEyes() {
+    const r = orb.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const dx = mx - cx, dy = my - cy, dist = Math.hypot(dx, dy) || 1;
+    const max = r.width * 0.06;
+    pupils.forEach((p) => { p.style.transform = "translate(" + (dx / dist * max) + "px," + (dy / dist * max) + "px)"; });
   }
-  setRandomTip();
-  setInterval(() => {
-    const card = $("tipCard");
-    card.style.opacity = "0";
-    setTimeout(() => {
-      setRandomTip();
-      card.style.opacity = "1";
-    }, 340);
-  }, 9000);
-
-  function updateSessionTime() {
-    const s = Math.floor((Date.now() - state.sessionStart) / 1000);
-    $("sessionTime").textContent = s + "s";
+  if (!REDUCED) {
+    updateEyes();
+    addEventListener("mousemove", (e) => { mx = e.clientX; my = e.clientY; updateEyes(); });
+    addEventListener("resize", updateEyes);
   }
-  updateSessionTime();
-  setInterval(updateSessionTime, 1000);
+  orb.addEventListener("click", () => { toast("The server is dizzy enough already"); });
 
-  function typewriter() {
-    const el = $("typewriter");
-    const text = randomFrom(SUBTITLES);
-    if (REDUCED) { el.textContent = text; return; }
-    el.textContent = "";
-    let i = 0;
-    const tick = () => {
-      if (i <= text.length) {
-        el.textContent = text.slice(0, i);
-        i++;
-        setTimeout(tick, 22 + Math.random() * 26);
-      }
-    };
-    tick();
-  }
-  typewriter();
-
-  function initTrailCanvas() {
-    if (TOUCH || REDUCED) return;
-    const canvas = $("trailCanvas");
-    const ctx = canvas.getContext("2d");
-    let W = 0, H = 0, dpr = 1;
-
-    function resize() {
-      dpr = window.devicePixelRatio || 1;
-      W = window.innerWidth;
-      H = window.innerHeight;
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
-      canvas.style.width = W + "px";
-      canvas.style.height = H + "px";
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    resize();
-    window.addEventListener("resize", resize);
-
-    const COLORS = ["#FF3B30", "#FFE500", "#00E5FF", "#B4FF3A", "#FF5C8A", "#8B5CF6", "#FF9500"];
-
-    function spawn(x, y) {
-      state.trail.push({
-        x, y,
-        vx: (Math.random() - 0.5) * 1.2,
-        vy: (Math.random() - 0.5) * 1.2 - 0.4,
-        life: 1,
-        size: 3 + Math.random() * 3,
-        color: randomFrom(COLORS)
-      });
-      if (state.trail.length > 60) state.trail.shift();
-    }
-
-    let lastX = 0, lastY = 0, throttle = 0;
-
-    window.addEventListener("mousemove", (e) => {
-      state.mouseX = e.clientX;
-      state.mouseY = e.clientY;
-      const dx = e.clientX - lastX;
-      const dy = e.clientY - lastY;
-      const dist = Math.hypot(dx, dy);
-      lastX = e.clientX;
-      lastY = e.clientY;
-      throttle += dist;
-      if (throttle > 14) { throttle = 0; spawn(e.clientX, e.clientY); }
-    });
-
-    function loop() {
-      ctx.clearRect(0, 0, W, H);
-      for (let i = state.trail.length - 1; i >= 0; i--) {
-        const p = state.trail[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.04;
-        p.life -= 0.024;
-        if (p.life <= 0) { state.trail.splice(i, 1); continue; }
-        ctx.globalAlpha = p.life;
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-      requestAnimationFrame(loop);
-    }
-    loop();
-  }
-  initTrailCanvas();
-
-  function initConfettiCanvas() {
-    if (REDUCED) return;
-    const canvas = $("confettiCanvas");
-    const ctx = canvas.getContext("2d");
-    let W = 0, H = 0, dpr = 1;
-
-    function resize() {
-      dpr = window.devicePixelRatio || 1;
-      W = window.innerWidth;
-      H = window.innerHeight;
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
-      canvas.style.width = W + "px";
-      canvas.style.height = H + "px";
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    resize();
-    window.addEventListener("resize", resize);
-
-    const COLORS = ["#FF3B30", "#FFE500", "#00E5FF", "#B4FF3A", "#FF5C8A", "#8B5CF6", "#FF9500", "#0A0A0A"];
-    const SHAPES = ["square", "circle", "line"];
-
-    window.spawnConfetti = function(x, y, count) {
-      count = count || 40;
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.5;
-        const speed = 4 + Math.random() * 6;
-        state.confetti.push({
-          x, y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 4,
-          life: 1,
-          size: 4 + Math.random() * 6,
-          rot: Math.random() * Math.PI * 2,
-          rotV: (Math.random() - 0.5) * 0.3,
-          color: randomFrom(COLORS),
-          shape: randomFrom(SHAPES)
-        });
-      }
-    };
-
-    function loop() {
-      ctx.clearRect(0, 0, W, H);
-      for (let i = state.confetti.length - 1; i >= 0; i--) {
-        const p = state.confetti[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.28;
-        p.vx *= 0.99;
-        p.rot += p.rotV;
-        p.life -= 0.012;
-        if (p.life <= 0 || p.y > H + 40) { state.confetti.splice(i, 1); continue; }
-        ctx.save();
-        ctx.globalAlpha = p.life;
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
-        ctx.fillStyle = p.color;
-        if (p.shape === "square") ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
-        else if (p.shape === "circle") { ctx.beginPath(); ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2); ctx.fill(); }
-        else ctx.fillRect(-p.size / 2, -1.5, p.size, 3);
-        ctx.restore();
-      }
-      requestAnimationFrame(loop);
-    }
-    loop();
-  }
-  initConfettiCanvas();
-
-  function initEyes() {
-    const orb = $("zeroOrb");
-    const eyes = [orb.querySelector(".eye.left .pupil"), orb.querySelector(".eye.right .pupil")];
-    const faceEyes = document.querySelectorAll(".mascot-face .face-eye");
-
-    function update() {
-      const orbRect = orb.getBoundingClientRect();
-      const orbCX = orbRect.left + orbRect.width / 2;
-      const orbCY = orbRect.top + orbRect.height / 2;
-      const maxOffset = orbRect.width * 0.08;
-      const dx = state.mouseX - orbCX;
-      const dy = state.mouseY - orbCY;
-      const dist = Math.hypot(dx, dy) || 1;
-      const nx = dx / dist;
-      const ny = dy / dist;
-      eyes.forEach((eye) => {
-        eye.style.transform = `translate(${nx * maxOffset}px, ${ny * maxOffset}px)`;
-      });
-      const faceRect = document.querySelector(".mascot-face").getBoundingClientRect();
-      const faceCX = faceRect.left + faceRect.width / 2;
-      const faceCY = faceRect.top + faceRect.height / 2;
-      const fdx = state.mouseX - faceCX;
-      const fdy = state.mouseY - faceCY;
-      const fdist = Math.hypot(fdx, fdy) || 1;
-      const fmaxOff = faceRect.width * 0.06;
-      const fnx = fdx / fdist;
-      const fny = fdy / fdist;
-      faceEyes.forEach((eye) => {
-        eye.style.transform = `translate(${fnx * fmaxOff}px, ${fny * fmaxOff}px)`;
-      });
-    }
-    update();
-    window.addEventListener("mousemove", update);
-    window.addEventListener("resize", update);
-    window.addEventListener("scroll", update, { passive: true });
-  }
-  initEyes();
-
-  function initBlink() {
-    const face = $("mascotFace");
-    if (!face) return;
-    const schedule = () => {
-      const delay = 2400 + Math.random() * 4000;
-      setTimeout(() => {
-        face.classList.add("blink");
-        setTimeout(() => { face.classList.remove("blink"); schedule(); }, 140);
-      }, delay);
-    };
-    schedule();
-  }
-  initBlink();
-
-  function initMascot() {
-    const face = $("mascotFace");
-    const bubble = $("mascotBubble");
-    if (!face) return;
-
-    const messages = [
-      "sorry sorry", "mea culpa", "fixing it!", "bear with me",
-      "on it, promise", "don't panic", "we got this", "small oops",
-      "we're fine :)", "brb"
-    ];
-
-    face.addEventListener("click", () => {
-      face.classList.add("ouchie");
-      bubble.textContent = randomFrom(messages);
-      bubble.style.transform = "rotate(-3deg) scale(1.08)";
-      setTimeout(() => {
-        face.classList.remove("ouchie");
-        bubble.style.transform = "";
-      }, 1000);
-      if (!REDUCED && typeof window.spawnConfetti === "function") {
-        const r = face.getBoundingClientRect();
-        window.spawnConfetti(r.left + r.width / 2, r.top + r.height / 2, 12);
-      }
-    });
-  }
-  initMascot();
-
-  function initZeroBoop() {
-    const digit = $("zeroDigit");
-    const orb = $("zeroOrb");
-    if (!digit || !orb) return;
-
-    digit.addEventListener("click", (e) => {
-      e.stopPropagation();
-      state.poked++;
-      orb.style.transform = "scale(1.14) rotate(-12deg)";
-      setTimeout(() => { orb.style.transform = ""; }, 280);
-
-      orb.classList.add("dizzy");
-      setTimeout(() => orb.classList.remove("dizzy"), 1400);
-
-      if (!REDUCED && typeof window.spawnConfetti === "function") {
-        const r = orb.getBoundingClientRect();
-        window.spawnConfetti(r.left + r.width / 2, r.top + r.height / 2, 8);
-      }
-
-      if (state.poked === 5) toast("The server is dizzy now");
-      else if (state.poked === 10) toast("Okay okay, it's broken. Be nice.");
-      else if (state.poked === 20) {
-        toast("Achievement: server whisperer");
-        if (!REDUCED && typeof window.spawnConfetti === "function") {
-          const r = orb.getBoundingClientRect();
-          window.spawnConfetti(r.left + r.width / 2, r.top + r.height / 2, 80);
-        }
-      }
-    });
-  }
-  initZeroBoop();
-
-  function initMagnetic() {
-    if (TOUCH || REDUCED) return;
-    $$(".magnetic").forEach((btn) => {
-      let raf = 0, tx = 0, ty = 0, cx = 0, cy = 0;
-      const strength = 0.25, maxOff = 8;
-
-      function animate() {
-        cx += (tx - cx) * 0.18;
-        cy += (ty - cy) * 0.18;
-        btn.style.transform = `translate(${cx}px, ${cy}px)`;
-        if (Math.abs(tx - cx) > 0.1 || Math.abs(ty - cy) > 0.1) raf = requestAnimationFrame(animate);
-        else raf = 0;
-      }
-      function start() { if (!raf) raf = requestAnimationFrame(animate); }
-
-      btn.addEventListener("mousemove", (e) => {
-        const r = btn.getBoundingClientRect();
-        tx = Math.max(-maxOff, Math.min(maxOff, (e.clientX - (r.left + r.width / 2)) * strength));
-        ty = Math.max(-maxOff, Math.min(maxOff, (e.clientY - (r.top + r.height / 2)) * strength));
-        start();
-      });
-      btn.addEventListener("mouseleave", () => { tx = 0; ty = 0; start(); });
-    });
-  }
-  initMagnetic();
-
-  function initTilt() {
-    if (TOUCH || REDUCED) return;
-    $$(".tilt").forEach((card) => {
-      let raf = 0, trx = 0, try_ = 0, crx = 0, cry = 0;
-      function animate() {
-        crx += (trx - crx) * 0.15;
-        cry += (try_ - cry) * 0.15;
-        card.style.transform = `perspective(800px) rotateX(${crx}deg) rotateY(${cry}deg) translateZ(0)`;
-        if (Math.abs(trx - crx) > 0.05 || Math.abs(try_ - cry) > 0.05) raf = requestAnimationFrame(animate);
-        else raf = 0;
-      }
-      function start() { if (!raf) raf = requestAnimationFrame(animate); }
-      card.addEventListener("mousemove", (e) => {
-        const r = card.getBoundingClientRect();
-        const px = (e.clientX - r.left) / r.width;
-        const py = (e.clientY - r.top) / r.height;
-        trx = (0.5 - py) * 8;
-        try_ = (px - 0.5) * 8;
-        start();
-      });
-      card.addEventListener("mouseleave", () => { trx = 0; try_ = 0; start(); });
-    });
-  }
-  initTilt();
-
-  function initRipple() {
-    if (REDUCED) return;
-    $$(".btn").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        const r = btn.getBoundingClientRect();
-        const x = ((e.clientX - r.left) / r.width) * 100;
-        const y = ((e.clientY - r.top) / r.height) * 100;
-        const ripple = document.createElement("span");
-        ripple.style.cssText = [
-          "position:absolute",
-          "left:" + x + "%",
-          "top:" + y + "%",
-          "width:6px",
-          "height:6px",
-          "background:rgba(255,229,0,.7)",
-          "border-radius:50%",
-          "transform:translate(-50%,-50%) scale(0)",
-          "pointer-events:none",
-          "z-index:1",
-          "animation:ripple-expand 600ms cubic-bezier(.2,.9,.2,1)"
-        ].join(";");
-        btn.appendChild(ripple);
-        setTimeout(() => ripple.remove(), 620);
-      });
-    });
-    const style = document.createElement("style");
-    style.textContent = "@keyframes ripple-expand { to { transform:translate(-50%,-50%) scale(20); opacity:0; } }";
-    document.head.appendChild(style);
-  }
-  initRipple();
-
-  function initDiagnostics() {
-    const apiDot = $("apiDot");
-    const apiStatus = $("apiStatus");
-    const netDot = $("netDot");
-    const netStatus = $("netStatus");
-
-    fetch("/api/health", { cache: "no-store", signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined })
-      .then((r) => r.json())
-      .then((data) => {
-        apiDot.className = "status-dot " + (data.status === "healthy" ? "ok" : "warn");
-        apiStatus.textContent = data.status === "healthy" ? "Online" : "Degraded";
-      })
-      .catch(() => {
-        apiDot.className = "status-dot err";
-        apiStatus.textContent = "Down";
-      });
-
-    const updateNet = () => {
-      if (navigator.onLine) {
-        netDot.className = "status-dot ok";
-        netStatus.textContent = "Connected";
-      } else {
-        netDot.className = "status-dot err";
-        netStatus.textContent = "Offline";
-      }
-    };
-    updateNet();
-    window.addEventListener("online", updateNet);
-    window.addEventListener("offline", updateNet);
-  }
-  initDiagnostics();
-
-  function startRetryCountdown() {
-    const total = 30;
-    state.retrySeconds = total;
-    const el = $("retryCountdown");
-    const fill = $("timerFill");
-
-    if (state.retryTimer) clearInterval(state.retryTimer);
-
-    state.retryTimer = setInterval(() => {
-      state.retrySeconds--;
-      if (el) el.textContent = state.retrySeconds;
-      if (fill) fill.style.width = ((state.retrySeconds / total) * 100) + "%";
-      if (state.retrySeconds <= 0) {
-        clearInterval(state.retryTimer);
-        state.retryTimer = null;
-        window.location.reload();
-      }
+  // Auto-retry countdown (30s) with progress bar
+  const TOTAL = 30;
+  let seconds = TOTAL, timer = null, retries = 0;
+  function startCountdown() {
+    clearInterval(timer);
+    seconds = TOTAL;
+    $("retryCountdown").textContent = seconds;
+    $("timerFill").style.width = "100%";
+    timer = setInterval(() => {
+      seconds--;
+      $("retryCountdown").textContent = seconds;
+      $("timerFill").style.width = ((seconds / TOTAL) * 100) + "%";
+      if (seconds <= 0) { clearInterval(timer); location.reload(); }
     }, 1000);
   }
-  startRetryCountdown();
+  startCountdown();
 
-  function resetRetryCountdown() {
-    if (state.retryTimer) clearInterval(state.retryTimer);
-    startRetryCountdown();
-  }
-
-  window.retryNow = function(e) {
-    state.retries++;
-    $("retryCount").textContent = state.retries;
-    if (!REDUCED && typeof window.spawnConfetti === "function") {
-      const r = e.currentTarget.getBoundingClientRect();
-      window.spawnConfetti(r.left + r.width / 2, r.top + r.height / 2, 30);
-    }
-    resetRetryCountdown();
-    setTimeout(() => window.location.reload(), 400);
+  window.retryNow = function() {
+    retries++;
+    toast("Retrying…");
+    clearInterval(timer);
+    setTimeout(() => location.reload(), 400);
   };
 
-  function initKonami() {
-    const code = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
-    let idx = 0;
-    document.addEventListener("keydown", (e) => {
-      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-      if (k === code[idx]) {
-        idx++;
-        if (idx === code.length) { idx = 0; activateRainbow(); }
-      } else {
-        idx = 0;
-        if (k === code[0]) idx = 1;
-      }
-    });
-  }
-  initKonami();
-
-  function activateRainbow() {
-    document.body.style.transition = "filter .4s ease";
-    let hue = 0;
-    const interval = setInterval(() => {
-      hue = (hue + 15) % 360;
-      document.body.style.filter = `hue-rotate(${hue}deg)`;
-    }, 80);
-    toast("★ Rainbow mode unlocked ★");
-    if (!REDUCED && typeof window.spawnConfetti === "function") {
-      let burst = 0;
-      const b = setInterval(() => {
-        window.spawnConfetti(
-          window.innerWidth * (0.15 + Math.random() * 0.7),
-          window.innerHeight * (0.2 + Math.random() * 0.5),
-          30
-        );
-        burst++;
-        if (burst >= 6) clearInterval(b);
-      }, 180);
-    }
-    setTimeout(() => {
-      clearInterval(interval);
-      document.body.style.filter = "";
-      toast("Back to normal");
-    }, 9000);
-  }
-
-  function initSparkles() {
-    if (REDUCED) return;
-    const chars = ["✦", "✧", "★", "·"];
-    const colors = ["#FFE500", "#FF5C8A", "#00E5FF", "#B4FF3A"];
-
-    document.addEventListener("click", (e) => {
-      if (e.target.closest(".btn")) return;
-      if (e.target.closest(".zero-digit, .zero-orb")) return;
-      if (e.target.closest(".mascot-face")) return;
-      if (e.target.closest(".help-card")) return;
-      for (let i = 0; i < 3; i++) {
-        const sparkle = document.createElement("span");
-        sparkle.className = "sparkle";
-        sparkle.textContent = randomFrom(chars);
-        sparkle.style.left = (e.clientX + (Math.random() - 0.5) * 30) + "px";
-        sparkle.style.top = (e.clientY + (Math.random() - 0.5) * 30) + "px";
-        sparkle.style.color = randomFrom(colors);
-        sparkle.style.fontSize = (10 + Math.random() * 10) + "px";
-        document.body.appendChild(sparkle);
-        setTimeout(() => sparkle.remove(), 1000);
-      }
-    });
-  }
-  initSparkles();
-
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      const active = document.activeElement;
-      if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA")) return;
-      history.back();
-    }
-    if (e.key === "r" && (e.ctrlKey || e.metaKey)) {
-      e.preventDefault();
-      window.retryNow({ currentTarget: $("retryTimer") });
-    }
+    if (e.key === "Escape") history.back();
   });
-
-  window.addEventListener("hashchange", () => setPath());
-
-  console.log("%c500 · pookie edition", "background:#FF3B30;color:#FFFCF2;font-weight:800;padding:6px 14px;border-radius:6px;font-family:'Bricolage Grotesque';font-size:14px");
-  console.log("%cPsst — try the Konami code ↑↑↓↓←→←→BA", "color:#FF3B30;font-weight:700;font-family:'JetBrains Mono';font-size:11px");
-
 })();
 </script>
-
 </body>
 </html>
