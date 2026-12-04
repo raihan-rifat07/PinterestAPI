@@ -1,5 +1,7 @@
 "use strict";
 
+const { fetchWebhook } = require("./ssrf");
+
 const jobs = new Map();
 const JOB_TTL_MS = 30 * 60 * 1000;
 
@@ -25,19 +27,12 @@ function getJob(id) {
   return job;
 }
 
+// Delivery goes through the SSRF guard (src/ssrf.js): the callback host/IP
+// is re-validated here right before the POST, redirects are followed
+// manually with each hop re-validated, and the payload is HMAC-signed when
+// WEBHOOK_SECRET is set. Returns true if any HTTP response was received.
 async function fireWebhook(url, payload) {
-  try {
-    await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(15000),
-    });
-    return true;
-  } catch (err) {
-    console.warn("[webhook] delivery failed:", err.message);
-    return false;
-  }
+  return fetchWebhook(url, payload);
 }
 
 function sweepJobs() {
