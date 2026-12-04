@@ -6216,6 +6216,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     $("results-meta").innerHTML = `<strong><i class="bi bi-stars"></i> For you</strong><span class="stat">Auto-curated, like your Pinterest home feed</span>`;
     $("pager").hidden = true;
     showSkeletons();
+    loadFeedChips(); // fill the chip row with trending topics (was stuck grey forever)
     // Two different topics in parallel — sequential batches made the first
     // paint take ~30s (each upstream search is ~15s).
     await Promise.all([fetchFeedBatch(), fetchFeedBatch()]);
@@ -6693,6 +6694,34 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
 
   // ── Search view: ideas tiles from real trending ──────────
   let ideasLoaded = false, trendingCache = null;
+  // ── Home feed chips: trending topics (not search suggestions) ──
+  // Bug fix: startAutoFeed() → showSkeletons() puts 4 grey .chip-sk pills
+  // into #topic-chips, but nothing on the feed path ever replaced them —
+  // loadTopicChips() is only called from doSearch(). So the pills stayed
+  // grey forever on Home. This fills them from /api/pin/trending; on
+  // failure the row hides instead of showing an infinite skeleton.
+  async function loadFeedChips() {
+    const wrap = $("topic-chips");
+    if (!wrap) return;
+    let topics = (trendingCache && trendingCache.length) ? trendingCache.slice() : [];
+    if (!topics.length) {
+      try {
+        const ctrl = new AbortController();
+        const to = setTimeout(() => ctrl.abort(), 10000);
+        const r = await fetch(API_BASE + "/api/pin/trending", { signal: ctrl.signal });
+        clearTimeout(to);
+        const j = await r.json();
+        if (j.status && Array.isArray(j.topics))
+          topics = j.topics.map(t => (typeof t === "string" ? t : (t.topic || ""))).filter(Boolean).slice(0, 5);
+        if (topics.length) trendingCache = topics;
+      } catch {}
+    }
+    if (!state.feedMode) return; // user started a search meanwhile — doSearch owns the row now
+    if (!topics.length) { wrap.hidden = true; return; }
+    wrap.innerHTML = topics.slice(0, 5).map((s, i) =>
+      `<button class="topic-chip" type="button" style="background:${CHIP_COLORS[i % CHIP_COLORS.length]}" data-q="${esc(s)}">${esc(s)}</button>`).join("");
+    wrap.querySelectorAll(".topic-chip[data-q]").forEach(ch => ch.addEventListener("click", () => doSearch(ch.dataset.q, 1)));
+  }
   // Tile thumbs share the upstream with real searches — run at most 3 at a
   // time, and drop them the moment a real search starts. A single search
   // takes ~15s; 15 concurrent ones take ~2min each (upstream throttle).
