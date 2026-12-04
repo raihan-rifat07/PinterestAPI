@@ -916,6 +916,8 @@ function itemFromPin(pin) {
         username: pinnerRaw.username,
         full_name: pinnerRaw.full_name || pinnerRaw.username,
         image_url: pinnerRaw.image_medium_url || pinnerRaw.image_large_url || null,
+        // Templates read `avatar` — same real URL, no second fetch.
+        avatar: pinnerRaw.image_medium_url || pinnerRaw.image_large_url || null,
       }
     : null;
   const boardRaw = pin.board || {};

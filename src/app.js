@@ -76,6 +76,7 @@ app.use((req, res, next) => {
   //   fonts:   self + data: + cdn.jsdelivr.net (bootstrap-icons woff2)
   //            + fonts.gstatic.com
   //   images:  self + data: + blob: (Lens uploads) + i.pinimg.com
+  //            + s.pinimg.com (Pinterest default avatar image)
   //   media:   self + blob: + data: + v.pinimg.com + v1.pinimg.com (HLS/mp4) + i.pinimg.com
   //   connect: self + v.pinimg.com + v1.pinimg.com + i.pinimg.com (hls.js fetches segments)
   //   workers: self + blob: (hls.js transmux worker)
@@ -87,7 +88,7 @@ app.use((req, res, next) => {
       "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
       "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
       "font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com",
-      "img-src 'self' data: blob: https://i.pinimg.com",
+      "img-src 'self' data: blob: https://i.pinimg.com https://s.pinimg.com",
       "media-src 'self' blob: data: https://v.pinimg.com https://v1.pinimg.com https://i.pinimg.com",
       "connect-src 'self' https://v.pinimg.com https://v1.pinimg.com https://i.pinimg.com",
       "worker-src 'self' blob:",
@@ -181,6 +182,7 @@ const ALL_FIELDS = [
   "duration", "formats", "download", "image", "title", "description", "link",
   "domain", "dominant_color", "saves", "comment_count", "reaction_count",
   "created_at", "pinner", "board", "is_shopping", "price", "currency",
+  "video_formats",
 ];
 
 function formatItem(item, index, query, start, fields) {
@@ -197,6 +199,7 @@ function formatItem(item, index, query, start, fields) {
     height: item.height || null,
     duration: item.duration || null,
     formats: item.formats || null,
+    video_formats: isVideo ? (item.video_formats || null) : null,
     ...(isVideo
       ? { download: `/api/pin/download/video?url=${encodeURIComponent(item.original)}` }
       : {
@@ -1092,6 +1095,90 @@ app.get("/api/pin/proxy", async (req, res) => {
   }
 });
 
+// ── Upstream fetch with one retry ──────────────────────────────────────────
+// A single reset mid-download used to surface in Chrome as a failed
+// "download.json" (the <a download> link saves any error body under the
+// URL's last path segment). Retrying once before giving up kills most of
+// those.
+async function fetchUpstream(url, timeoutMs, tries = 2) {
+  let lastErr = null;
+  for (let i = 0; i < tries; i++) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      return await fetch(url, { headers: { "User-Agent": UA_MOBILE }, signal: ctrl.signal });
+    } catch (e) {
+      lastErr = e;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  throw lastErr || new Error("upstream fetch failed");
+}
+
+// Pinterest video pins usually have an HLS-only original (.m3u8 playlist,
+// no mp4 variant in video_list). Downloading the playlist file itself is
+// useless, so resolve it to real video bytes: byte-range fMP4 playlists
+// (Pinterest style) are served as the underlying .cmfv file renamed .mp4,
+// plain .ts playlists as one concatenated MPEG-TS file. Encrypted streams
+// (#EXT-X-KEY) and oversized ones fall back to the playlist.
+const HLS_MAX_SEGMENTS = 400;
+const HLS_MAX_BYTES = 150 * 1024 * 1024;
+async function fetchHlsAsTs(playlistUrl) {
+  const norm = (s) => s.replace(/\r\n?/g, "\n");
+  const text = norm(await (await fetchUpstream(playlistUrl, 15000)).text());
+  if (/#EXT-X-KEY/i.test(text)) throw new Error("encrypted HLS");
+  let mediaUrl = playlistUrl;
+  let mediaText = text;
+  // Master playlist? Pick the highest-bandwidth variant.
+  const variants = [...text.matchAll(/#EXT-X-STREAM-INF:[^\n]*BANDWIDTH=(\d+)[^\n]*\n([^\n#][^\n]*)/g)]
+    .map((m) => ({ bw: +m[1], uri: m[2].trim() }))
+    .filter((v) => v.uri);
+  if (variants.length) {
+    variants.sort((a, b) => b.bw - a.bw);
+    mediaUrl = new URL(variants[0].uri, playlistUrl).href;
+    mediaText = norm(await (await fetchUpstream(mediaUrl, 15000)).text());
+    if (/#EXT-X-KEY/i.test(mediaText)) throw new Error("encrypted HLS");
+  }
+  const segLines = [...mediaText.matchAll(/^[^#\n][^\n]*$/gm)].map((m) => m[0].trim()).filter(Boolean);
+  if (!segLines.length) throw new Error("no segments in playlist");
+  // Byte-range fMP4 (Pinterest style): #EXT-X-MAP + #EXT-X-BYTERANGE
+  // segments are all byte ranges of ONE .cmfv/.mp4 file. Serve that file
+  // itself as .mp4 — a real, playable video file (video track only; the
+  // audio lives in a separate .cmfa stream we cannot mux without ffmpeg).
+  const mapUris = [...mediaText.matchAll(/#EXT-X-MAP:URI="([^"]+)"/g)].map((m) => m[1]);
+  const uniqueFiles = [...new Set([...mapUris, ...segLines])];
+  if (uniqueFiles.length === 1) {
+    const fileUrl = new URL(uniqueFiles[0], mediaUrl).href;
+    const r = await fetchUpstream(fileUrl, 60000);
+    if (!r.ok || !r.body) throw new Error(`media file ${r.status}`);
+    const buf = Buffer.from(await r.arrayBuffer());
+    if (buf.length > HLS_MAX_BYTES) throw new Error("video too large");
+    return { buffer: buf, ext: ".mp4", contentType: "video/mp4" };
+  }
+  // Plain .ts segments: concatenate into one MPEG-TS file.
+  const tsUris = segLines.filter((u) => /\.ts(\?|$)/i.test(u));
+  if (!tsUris.length) throw new Error("no downloadable segments in playlist");
+  if (tsUris.length > HLS_MAX_SEGMENTS) throw new Error("too many segments");
+  const segUrls = tsUris.map((u) => new URL(u, mediaUrl).href);
+  const chunks = [];
+  let total = 0;
+  const CONC = 4;
+  for (let i = 0; i < segUrls.length; i += CONC) {
+    const batch = await Promise.all(segUrls.slice(i, i + CONC).map(async (u) => {
+      const r = await fetchUpstream(u, 30000);
+      if (!r.ok || !r.body) throw new Error(`segment ${r.status}`);
+      return Buffer.from(await r.arrayBuffer());
+    }));
+    for (const b of batch) {
+      total += b.length;
+      if (total > HLS_MAX_BYTES) throw new Error("video too large");
+      chunks.push(b);
+    }
+  }
+  return { buffer: Buffer.concat(chunks), ext: ".ts", contentType: "video/mp2t" };
+}
+
 app.get("/api/pin/download", async (req, res) => {
   let url, filename;
   if (req.query.url) {
@@ -1111,9 +1198,7 @@ app.get("/api/pin/download", async (req, res) => {
     filename = cleanDownloadName({ query, title: item.title, number, ext: `.${item.ext}` });
   }
   try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 30000);
-    const upstream = await fetch(url, { headers: { "User-Agent": UA_MOBILE }, signal: ctrl.signal }).finally(() => clearTimeout(timer));
+    const upstream = await fetchUpstream(url, 30000);
     if (!upstream.ok || !upstream.body) return res.status(502).json({ status: false, creator: CREATOR, error: `Download failed (status ${upstream.status})` });
     res.setHeader("Content-Type", upstream.headers.get("content-type") || "image/jpeg");
     const cl = upstream.headers.get("content-length");
@@ -1130,11 +1215,24 @@ app.get("/api/pin/download/video", async (req, res) => {
   const url = String(req.query.url || "").trim();
   if (!url) return badRequest(res, "The 'url' parameter is required.");
   if (!PINVID_RE.test(url)) return badRequest(res, "Only https://v.pinimg.com/ or https://v1.pinimg.com/ video URLs are accepted.");
+  // HLS-only originals: serve one concatenated .ts file (a real video),
+  // not the 1 KB playlist. Falls back to the playlist if that fails.
+  if (/\.m3u8(\?|$)/i.test(url)) {
+    try {
+      const vid = await fetchHlsAsTs(url);
+      const filename = cleanDownloadName({ query: req.query.query, number: req.query.number, ext: vid.ext });
+      res.setHeader("Content-Type", vid.contentType);
+      res.setHeader("Content-Length", vid.buffer.length);
+      res.setHeader("Cache-Control", "public, max-age=2592000");
+      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+      return res.end(vid.buffer);
+    } catch (err) {
+      console.error("HLS->file failed, falling back to playlist:", err.message);
+    }
+  }
   const filename = cleanDownloadName({ query: req.query.query, number: req.query.number, ext: path.extname(url.split("?")[0]) || ".mp4" });
   try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 60000);
-    const upstream = await fetch(url, { headers: { "User-Agent": UA_MOBILE }, signal: ctrl.signal }).finally(() => clearTimeout(timer));
+    const upstream = await fetchUpstream(url, 60000);
     if (!upstream.ok || !upstream.body) return res.status(502).json({ status: false, creator: CREATOR, error: `Video download failed (status ${upstream.status})` });
     res.setHeader("Content-Type", upstream.headers.get("content-type") || "video/mp4");
     const cl = upstream.headers.get("content-length");

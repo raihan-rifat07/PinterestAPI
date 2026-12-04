@@ -2266,7 +2266,7 @@ body { background:#fff; padding-bottom:104px; }
 
 /* floating glass header bar */
 header { position:fixed; top:calc(12px + var(--safe-t)); left:0; right:0; z-index:60; background:transparent !important; border-bottom:none; backdrop-filter:none; -webkit-backdrop-filter:none; padding:0; }
-.header-inner { width:min(980px,calc(100% - 24px)); max-width:980px; margin:0 auto; padding:8px 10px 8px 16px; background:rgba(255,255,255,.86); border:1px solid rgba(232,228,225,.9); border-radius:999px; box-shadow:0 8px 30px rgba(17,17,17,.08); backdrop-filter:blur(18px) saturate(1.3); -webkit-backdrop-filter:blur(18px) saturate(1.3); }
+.header-inner { width:min(1400px,calc(100% - 24px)); max-width:1400px; margin:0 auto; padding:8px 10px 8px 16px; background:rgba(255,255,255,.86); border:1px solid rgba(232,228,225,.9); border-radius:999px; box-shadow:0 8px 30px rgba(17,17,17,.08); backdrop-filter:blur(18px) saturate(1.3); -webkit-backdrop-filter:blur(18px) saturate(1.3); }
 .logo { background:#E60023; color:#fff; border:none; border-radius:999px; box-shadow:none; padding:7px 14px 7px 8px; text-transform:none; letter-spacing:-.01em; }
 .logo i { display:flex; align-items:center; justify-content:center; width:26px; height:26px; background:#fff; color:#E60023; border-radius:50%; font-size:15px; }
 .logo:hover { transform:translateY(-1px); box-shadow:0 6px 16px rgba(230,0,35,.28); }
@@ -2781,7 +2781,7 @@ footer.docs-visible{display:block}
  * restores the capsule in dark glass: the header element is just a centered
  * fixed wrapper, the capsule lives on .header-inner. Mobile .pin-header gets
  * the same treatment (sticky capsule, detached from the top edge). */
-header{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(980px,calc(100% - 24px));background:transparent!important;border-bottom:0!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+header{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(1400px,calc(100% - 24px));background:transparent!important;border-bottom:0!important;backdrop-filter:none;-webkit-backdrop-filter:none}
 .header-inner{width:100%!important;max-width:none!important;margin:0!important;padding:8px 10px 8px 16px!important;background:rgba(36,36,33,.72)!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:999px!important;box-shadow:0 8px 24px rgba(0,0,0,.45)!important;backdrop-filter:blur(16px) saturate(1.2)!important;-webkit-backdrop-filter:blur(16px) saturate(1.2)!important}
 .pin-header{top:calc(8px + var(--safe-t))!important;margin:8px 12px 0!important;border-radius:999px!important;background:rgba(36,36,33,.72)!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 8px 24px rgba(0,0,0,.45)!important;backdrop-filter:blur(16px) saturate(1.2)!important;-webkit-backdrop-filter:blur(16px) saturate(1.2)!important;padding:calc(8px + var(--safe-t)) 16px 8px!important}
 </style>
@@ -2979,6 +2979,12 @@ html, body { overflow-x:clip; }
 .header-inner > * { min-width:0; }
 .header-search { flex:1 1 auto; min-width:120px; }
 .nav-links { flex:0 0 auto; }
+/* Header items must never squeeze into each other: the 980px cap (fixed
+   above) used to crush the search to "Sear" and the ONLINE pill to "ON"
+   behind the avatar. Belt-and-braces: logo/status never shrink. */
+.logo { flex:0 0 auto; white-space:nowrap; }
+.header-status { white-space:nowrap; flex:0 0 auto; }
+.nav-links { white-space:nowrap; }
 .header-menu-btn {
   display:none; flex:0 0 auto; width:36px; height:36px; border-radius:50%;
   border:1px solid #EFEFEF; background:#fff; color:#111; font-size:19px;
@@ -3091,6 +3097,90 @@ html, body { overflow-x:clip; }
 .controls-panel .unlimited-toggle .label,
 .controls-panel .unlimited-toggle .label i { color:#a8a8a8; }
 .controls-panel .unlimited-toggle .switch { background:#2c2c2e; border-color:#3a3a38; }
+
+/* ── MoeGallery-style LIGHT detail modal (modal-fix batch) ──────────────
+   Fresh implementation from the UI spec (layout + tokens only, no copied
+   code): light panel, image left + 360px detail sidebar right, metadata
+   table, chips, collect / Favorites / source row. Pinterest red kept for
+   primary buttons. */
+/* Ask AI FAB (z-index 8500) floats above the pin modal (z-index 100) and
+   the Lens overlay — hide it while any overlay is open. */
+body:has(.modal-backdrop.open) .v7a-fab,
+body:has(.lens-overlay.open) .v7a-fab { display:none !important; }
+#modal-backdrop { background:rgba(16,22,31,.42); backdrop-filter:blur(18px) saturate(1.12); -webkit-backdrop-filter:blur(18px) saturate(1.12); }
+.modal.pin-detail.mg-detail { width:min(1320px,100%); max-width:min(1320px,calc(100vw - 48px)); max-height:calc(100vh - 48px); overflow:auto; padding:18px; border:1px solid rgba(255,255,255,.18); border-radius:22px; background:linear-gradient(145deg, rgba(255,255,255,.94), rgba(249,246,255,.82)); color:#201936; box-shadow:0 34px 84px rgba(38,30,72,.22); scrollbar-width:none; }
+.modal.pin-detail.mg-detail::-webkit-scrollbar { display:none; }
+.modal.pin-detail.mg-detail .modal-head { padding:0 0 12px; margin:0; border:none; }
+.modal.pin-detail.mg-detail .num-big { background:#efebf7; border-color:rgba(196,188,226,.7); color:#201936; }
+.modal.pin-detail.mg-detail .num-big .muted { color:#201936; }
+.modal.pin-detail.mg-detail .modal-close { background:#efebf7; color:#201936; }
+.modal.pin-detail.mg-detail .modal-close:hover { background:#e2d9f5; }
+.mg-detail-layout { display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:22px; align-items:start; }
+.mg-detail-media { min-width:0; }
+.mg-detail-media .pin-media-wrap { background:#0d1118; border-radius:8px; overflow:hidden; }
+.mg-detail-media .modal-img-wrap { background:#0d1118; border:none; border-radius:8px; padding:0; min-height:0; box-shadow:none; display:grid; place-items:center; }
+.modal.pin-detail.mg-detail .modal-img-wrap img { max-width:100%; max-height:calc(100vh - 170px); width:auto; height:auto; object-fit:contain; border:none; border-radius:8px; }
+.modal.pin-detail.mg-detail .modal-img-wrap .vp-wrap { max-height:calc(100vh - 170px); }
+.modal.pin-detail.mg-detail .modal-img-wrap .vp-wrap video { max-height:calc(100vh - 170px); }
+.mg-detail-side { min-width:0; color:#201936; }
+.mg-detail-side .detail-panel { padding:0; }
+.mg-detail-side .detail-creator { padding:2px 0 8px; }
+.mg-detail-side .detail-creator-meta b { color:#201936; }
+.mg-detail-side .detail-creator-meta span { color:#766d94; }
+.mg-detail-side .detail-title-row { padding:0 0 4px; }
+.modal.pin-detail.mg-detail .detail-title { color:#201936; font-size:24px; line-height:1.25; -webkit-line-clamp:unset; display:block; }
+.mg-detail-side .detail-desc { color:#766d94; }
+.mg-detail-side .detail-chevron { background:#efebf7; color:#201936; }
+.mg-detail-side .detail-chevron:hover { background:#e2d9f5; }
+.mg-d-chips { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 4px; }
+.mg-d-chips .mg-chip { font-size:12px; font-weight:600; padding:4px 8px; border-radius:6px; background:#e8f0fe; color:#1a73e8; }
+.mg-d-chips .mg-chip-green { background:#e6f4ea; color:#137333; }
+.mg-d-actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin:12px 0; }
+.mg-d-collect { display:inline-flex; align-items:center; gap:6px; padding:9px 14px; border-radius:999px; border:1px solid rgba(196,188,226,.7); background:#fff; color:#201936; font-size:14px; font-weight:600; cursor:pointer; }
+.mg-d-collect:hover { background:#f4f0fc; }
+.mg-d-collect.saved { background:#201936; border-color:#201936; color:#fff; }
+.mg-d-fav { font-size:14px; color:#766d94; }
+.mg-d-fav i { color:#E60023; }
+.mg-d-source { display:inline-flex; align-items:center; gap:6px; padding:9px 14px; border-radius:999px; border:1px solid rgba(196,188,226,.7); background:#fff; color:#201936; font-size:14px; font-weight:600; cursor:pointer; }
+.mg-d-source:hover { background:#f4f0fc; }
+.mg-d-table { width:100%; border-collapse:collapse; margin:12px 0; font-size:13px; }
+.mg-d-table td { padding:8px 10px; border:1px solid rgba(196,188,226,.58); vertical-align:top; }
+.mg-d-table td:first-child { background:#f4f0fc; color:#766d94; font-weight:600; width:108px; }
+.mg-d-table td:last-child { background:#fff; color:#201936; word-break:break-word; }
+.mg-d-swatch { display:inline-block; width:12px; height:12px; border-radius:3px; border:1px solid rgba(0,0,0,.15); margin-right:6px; vertical-align:-1px; }
+.mg-d-tags { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 8px; }
+.mg-d-tags .mg-tag { font-size:12px; font-weight:600; padding:5px 9px; border-radius:999px; background:#e6f4ea; color:#137333; }
+.mg-d-tags .mg-tag-board { background:#e8f0fe; color:#1a73e8; }
+.mg-d-tags .mg-tag b { font-weight:700; margin-right:2px; }
+.mg-detail-side .pin-actions { padding:12px 0 0; }
+.mg-detail-side .pin-act { color:#201936; }
+.mg-detail-side .pin-act:hover { background:#efebf7; }
+.mg-detail-side .pin-act.liked { color:#E60023; }
+.mg-detail-side .pin-save { background:#E60023; }
+.mg-detail-side .pin-save.saved { background:#201936; color:#fff; }
+.mg-detail-side .pin-visit { margin:14px 0 0; }
+.mg-detail-side .modal-actions { padding:14px 0 0; }
+.mg-detail-side .modal-actions .btn-ghost { background:#fff; border-color:rgba(196,188,226,.7); color:#201936; }
+.mg-detail-side .modal-actions .btn-ghost:hover { background:#f4f0fc; }
+.mg-detail-side .detail-comments h4 { color:#201936; }
+.mg-detail-side .comment-row { color:#201936; border-top:1px solid rgba(196,188,226,.58); }
+.mg-detail-side .detail-more-comments { color:#1a73e8; }
+.mg-detail-side .pin-related h3 { color:#201936; }
+/* Prev/next arrows sit outside the wide panel (spec: 42px circles). */
+.modal-nav.prev { left:max(18px, calc(50% - 730px)); }
+.modal-nav.next { right:max(18px, calc(50% - 730px)); }
+@media (max-width:900px) {
+  .modal.pin-detail.mg-detail { max-width:100%; max-height:94vh; border-radius:24px 24px 0 0; padding:14px 14px 16px; }
+  .mg-detail-layout { grid-template-columns:1fr; gap:14px; }
+  .modal.pin-detail.mg-detail .modal-img-wrap img { max-height:52vh; }
+  .modal.pin-detail.mg-detail .modal-img-wrap .vp-wrap,
+  .modal.pin-detail.mg-detail .modal-img-wrap .vp-wrap video { max-height:52vh; }
+  .modal.pin-detail.mg-detail .detail-title { font-size:20px; }
+  .modal-nav { display:none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mg-detail-layout, .mg-d-chips, .mg-d-table { animation:none !important; transition:none !important; }
+}
 .controls-panel .unlimited-toggle .switch::after { background:#d1d1d6; }
 .controls-panel .unlimited-toggle.active .switch { background:#E60023; border-color:#E60023; }
 .controls-panel .unlimited-toggle.active .switch::after { background:#fff; }
@@ -4267,39 +4357,45 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
 
 <div class="modal-backdrop" id="modal-backdrop">
   <button class="modal-nav prev" id="modal-prev" type="button" aria-label="Previous"><i class="bi bi-chevron-left"></i></button>
-  <div class="modal pin-detail" role="dialog" aria-modal="true">
+  <div class="modal pin-detail mg-detail" role="dialog" aria-modal="true">
     <div class="modal-head">
       <span class="num-big" id="modal-num"></span>
       <button class="modal-close" id="modal-close" type="button" aria-label="Close"><i class="bi bi-x-lg"></i></button>
     </div>
-    <div class="pin-media-wrap">
-      <div class="modal-img-wrap" id="modal-img-wrap"><div class="spinner"></div></div>
-      <button class="pin-back" id="modal-back" type="button" aria-label="Back"><i class="bi bi-chevron-left"></i></button>
-      <button class="pin-visual" id="modal-visual" type="button" title="Find similar pins"><i class="bi bi-upc-scan"></i></button>
-    </div>
-    <div class="pin-actions">
-      <button class="pin-act" id="pin-like" type="button" title="Save"><i class="bi bi-heart"></i></button>
-      <button class="pin-act" id="pin-comment" type="button" title="Comments"><i class="bi bi-chat"></i></button>
-      <button class="pin-act" id="pin-share" type="button" title="Share"><i class="bi bi-share"></i></button>
-      <button class="pin-act" id="pin-more" type="button" title="More options"><i class="bi bi-three-dots"></i></button>
-      <button class="pin-save" id="modal-save" type="button">Save</button>
-    </div>
-    <div class="detail-panel" id="detail-panel"></div>
-    <a class="pin-visit" id="modal-visit" href="#" target="_blank" rel="noopener" style="display:none;">Visit site</a>
-    <div class="pin-related" id="pin-related"></div>
-    <div class="modal-actions">
-      <a class="btn-red" id="modal-download" href="#" download>
-        <i class="bi bi-cloud-arrow-down"></i>
-        Download
-      </a>
-      <a class="btn-ghost" id="modal-open" href="#" target="_blank" rel="noopener">
-        <i class="bi bi-box-arrow-up-right"></i>
-        Open Original
-      </a>
-      <button class="btn-ghost" id="modal-copy" type="button">
-        <i class="bi bi-link"></i>
-        Copy URL
-      </button>
+    <div class="mg-detail-layout">
+      <div class="mg-detail-media">
+        <div class="pin-media-wrap">
+          <div class="modal-img-wrap" id="modal-img-wrap"><div class="spinner"></div></div>
+          <button class="pin-back" id="modal-back" type="button" aria-label="Back"><i class="bi bi-chevron-left"></i></button>
+          <button class="pin-visual" id="modal-visual" type="button" title="Find similar pins"><i class="bi bi-upc-scan"></i></button>
+        </div>
+      </div>
+      <aside class="mg-detail-side">
+        <div class="detail-panel" id="detail-panel"></div>
+        <div class="pin-actions">
+          <button class="pin-act" id="pin-like" type="button" title="Save"><i class="bi bi-heart"></i></button>
+          <button class="pin-act" id="pin-comment" type="button" title="Comments"><i class="bi bi-chat"></i></button>
+          <button class="pin-act" id="pin-share" type="button" title="Share"><i class="bi bi-share"></i></button>
+          <button class="pin-act" id="pin-more" type="button" title="More options"><i class="bi bi-three-dots"></i></button>
+          <button class="pin-save" id="modal-save" type="button">Save</button>
+        </div>
+        <a class="pin-visit" id="modal-visit" href="#" target="_blank" rel="noopener" style="display:none;">Visit site</a>
+        <div class="modal-actions">
+          <a class="btn-red" id="modal-download" href="#" download>
+            <i class="bi bi-cloud-arrow-down"></i>
+            Download
+          </a>
+          <a class="btn-ghost" id="modal-open" href="#" target="_blank" rel="noopener">
+            <i class="bi bi-box-arrow-up-right"></i>
+            Open Original
+          </a>
+          <button class="btn-ghost" id="modal-copy" type="button">
+            <i class="bi bi-link"></i>
+            Copy URL
+          </button>
+        </div>
+        <div class="pin-related" id="pin-related"></div>
+      </aside>
     </div>
   </div>
   <button class="modal-nav next" id="modal-next" type="button" aria-label="Next"><i class="bi bi-chevron-right"></i></button>
@@ -4992,6 +5088,22 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     mgMaybeOpenDeepPin();
   }
 
+  // Direct-URL downloads: re-resolving by query+number can return a
+  // different pin (or fail) — the browser then saves the JSON error as
+  // "download.json". Images go straight to their original URL; videos
+  // keep item.download (the server now resolves HLS to a real .mp4/.ts).
+  function dlHref(item) {
+    if (!item) return "#";
+    const q = (state.data && state.data.query) || item.title || "";
+    const suffix = "&query=" + encodeURIComponent(q) + "&number=" + (item.number || 1);
+    if (item.type === "video") return API_BASE + item.download + suffix;
+    const u = item.original || "";
+    if (/^https:\/\/i\.pinimg\.com\//.test(u)) {
+      return API_BASE + "/api/pin/download?url=" + encodeURIComponent(u) + suffix;
+    }
+    return API_BASE + item.download;
+  }
+
   // ── Grid click ─────────────────────────────────────────
   grid.addEventListener("click", e => {
     const card = e.target.closest(".card");
@@ -5008,7 +5120,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       e.stopPropagation();
       if (btn.dataset.act === "copy")
         navigator.clipboard.writeText(item.original).then(() => toast(`URL copied #${item.number}`));
-      else { window.location.href = API_BASE + item.download; toastInfo(`Download started #${item.number}`); }
+      else { window.location.href = dlHref(item); toastInfo(`Download started #${item.number}`); }
       return;
     }
     if (e.target.closest(".card-fav")) return;
@@ -5026,6 +5138,26 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
   });
 
   // ── Modal ──────────────────────────────────────────────
+  // ── MoeGallery-style detail sidebar (fresh implementation from the
+  // UI spec: layout/tokens only, no copied code). Title + subtitle,
+  // chips, collect / Favorites / source row, metadata table, tag chips.
+  // Only real data: unknown fields are omitted or shown as "—", never
+  // invented.
+  function mgExtOf(item) {
+    const u = (item.original || item.medium || item.thumb || "").split("?")[0];
+    const e = (u.split(".").pop() || "").toLowerCase();
+    if (item.type === "video") return e === "m3u8" ? "HLS" : (e || "MP4").toUpperCase();
+    return (e || "JPG").toUpperCase();
+  }
+  function mgMimeOf(item) {
+    const e = mgExtOf(item).toLowerCase();
+    if (item.type === "video") return e === "hls" ? "application/x-mpegURL" : "video/mp4";
+    return { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif" }[e] || "image/jpeg";
+  }
+  function mgAvatarOf(pinner) {
+    if (!pinner) return null;
+    return pinner.avatar || pinner.image_url || pinner.image_medium_url || pinner.image_large_url || null;
+  }
   function renderDetailPanel(item, extra) {
     const panel = $("detail-panel");
     const title = extra?.title || item.title;
@@ -5039,6 +5171,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     const price = extra?.price ?? item.price;
     const isShopping = extra?.is_shopping ?? item.is_shopping;
     const reactions = extra?.reaction_count ?? item.reaction_count;
+    const visitUrl = extra?.link || item.link || "";
 
     if (!title && !desc && !pinner && !board && saves == null && !comments.length && price == null) {
       panel.classList.remove("show");
@@ -5048,19 +5181,63 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     panel.classList.add("show");
     const head = title || desc || "";
     const showDesc = !!desc && desc !== head;
+    const pinnerAv = mgAvatarOf(pinner);
+    const initial = (pinner?.username || "P").slice(0, 1).toUpperCase();
+    const w = item.width, h = item.height;
+    const orient = w && h ? (w > h * 1.05 ? "Horizontal" : h > w * 1.05 ? "Vertical" : "Square") : null;
+    const ext = mgExtOf(item);
+    const chips = [
+      w && h ? `<span class="mg-chip">${esc(w + " x " + h)}</span>` : "",
+      orient ? `<span class="mg-chip">${esc(orient)}</span>` : "",
+      `<span class="mg-chip">${esc(ext)}</span>`,
+      item.type === "video" && item.duration ? `<span class="mg-chip">${esc(vpFmt(item.duration))}</span>` : "",
+      item.type === "video" ? `<span class="mg-chip mg-chip-green">Video</span>` : "",
+    ].filter(Boolean).join("");
+    const createdAt = item.created_at ? new Date(item.created_at) : null;
+    const createdStr = createdAt && !isNaN(createdAt) ? createdAt.toLocaleString() : "—";
+    const tags = [...new Set(((head + " " + (desc || "")).match(/#[\p{L}\p{N}_]+/gu) || []))].slice(0, 8);
+    const savedNow = isFav(item.id);
+    const rows = [
+      ["author", pinner ? esc(pinner.username || "unknown") : "—"],
+      ["MIME", esc(mgMimeOf(item))],
+      ["dimensions", w && h ? esc(w + " × " + h) : "—"],
+      ["depth", "—"],
+      ["color", item.dominant_color ? `<span class="mg-d-swatch" style="background:${esc(item.dominant_color)}"></span>${esc(item.dominant_color)}` : "—"],
+      ["Upload time", esc(createdStr)],
+      saves != null ? ["Saves", esc(String(saves))] : null,
+      reactions ? ["Favorites", esc(String(reactions))] : null,
+      board?.name ? ["Board", esc(board.name)] : null,
+      domain ? ["Domain", esc(domain)] : null,
+    ].filter(Boolean);
     panel.innerHTML = `
-      ${pinner ? `<div class="detail-creator">${pinner.avatar ? `<img src="${esc(pinner.avatar)}" alt="" />` : `<span class="detail-avatar-fallback">${esc((pinner.username||"P").slice(0,1).toUpperCase())}</span>`}<div class="detail-creator-meta"><b>${esc(pinner.username || "unknown")}</b>${board ? `<span>${esc(board.name || "")}</span>` : ""}</div></div>` : ""}
-      ${head ? `<div class="detail-title-row"><h2 class="detail-title" id="detail-title-text">${esc(head)}</h2>${showDesc ? `<button class="detail-chevron" id="detail-chevron" type="button" aria-label="Show full description"><i class="bi bi-chevron-down"></i></button>` : ""}</div>` : ""}
-      ${showDesc ? `<p class="detail-desc" id="detail-desc-text">${esc(desc)}</p>` : ""}
+      ${pinner ? `<div class="detail-creator">${pinnerAv ? `<img src="${esc(pinnerAv)}" alt="" referrerpolicy="no-referrer" />` : `<span class="detail-avatar-fallback">${esc(initial)}</span>`}<div class="detail-creator-meta"><b>${esc(pinner.username || "unknown")}</b>${board ? `<span>${esc(board.name || "")}</span>` : ""}</div></div>` : ""}
+      ${head ? `<div class="detail-title-row"><h2 class="detail-title mg-d-title" id="detail-title-text" title="${esc(head)}">${esc(head)}</h2>${showDesc ? `<button class="detail-chevron" id="detail-chevron" type="button" aria-label="Show full description"><i class="bi bi-chevron-down"></i></button>` : ""}</div>` : ""}
+      ${showDesc ? `<p class="detail-desc mg-d-sub" id="detail-desc-text">${esc(desc)}</p>` : ""}
       ${isShopping && price != null ? `<div class="detail-price">${fmtPrice(item)}${domain ? ` · ${esc(domain)}` : ""}</div>` : ""}
-      <div class="detail-meta-row">
-        ${saves != null ? `<span class="detail-stat"><i class="bi bi-bookmark-fill"></i> ${saves} saves</span>` : ""}
-        ${reactions ? `<span class="detail-stat"><i class="bi bi-heart-fill"></i> ${reactions}</span>` : ""}
-        ${commentCount ? `<span class="detail-stat"><i class="bi bi-chat"></i> ${commentCount} comment${commentCount === 1 ? "" : "s"}</span>` : ""}
-        ${domain && !(isShopping && price != null) ? `<span class="detail-stat"><i class="bi bi-link-45deg"></i> ${esc(domain)}</span>` : ""}
+      ${chips ? `<div class="mg-d-chips">${chips}</div>` : ""}
+      <div class="mg-d-actions">
+        <button class="mg-d-collect${savedNow ? " saved" : ""}" id="mg-d-collect" type="button"><i class="bi ${savedNow ? "bi-bookmark-fill" : "bi-bookmark"}"></i><span>${savedNow ? "Saved" : "collect"}</span></button>
+        ${reactions ? `<span class="mg-d-fav"><i class="bi bi-heart-fill"></i> ${reactions} Favorites</span>` : ""}
+        ${visitUrl ? `<button class="mg-d-source" id="mg-d-source" type="button"><i class="bi bi-link-45deg"></i> source</button>` : ""}
       </div>
+      <table class="mg-d-table"><tbody>
+        ${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join("")}
+      </tbody></table>
+      ${tags.length || board?.name ? `<div class="mg-d-tags">${board?.name ? `<span class="mg-tag mg-tag-board"><b>Board</b> ${esc(board.name)}</span>` : ""}${tags.map(t => `<span class="mg-tag">${esc(t)}</span>`).join("")}</div>` : ""}
       ${comments.length ? `<div class="detail-comments"><h4>Comments</h4>${comments.map(c => `<div class="comment-row"><b>@${esc(c.commenter?.username||"user")}</b> ${esc((c.text||"").slice(0,100))}</div>`).join("")}${commentCount > comments.length ? `<button class="detail-more-comments" id="detail-more-comments" type="button">Show all ${commentCount} comments</button>` : ""}</div>` : ""}
     `;
+    // Broken avatar URL -> letter fallback (same as the card creator).
+    const avImg = panel.querySelector(".detail-creator img");
+    if (avImg) avImg.addEventListener("error", () => {
+      const fb = document.createElement("span");
+      fb.className = "detail-avatar-fallback";
+      fb.textContent = initial;
+      avImg.replaceWith(fb);
+    }, { once: true });
+    const coll = $("mg-d-collect");
+    if (coll) coll.addEventListener("click", () => favToggle(item));
+    const srcBtn = $("mg-d-source");
+    if (srcBtn) srcBtn.addEventListener("click", () => window.open(visitUrl, "_blank", "noopener"));
     const chev = $("detail-chevron");
     if (chev) chev.addEventListener("click", () => {
       const d = $("detail-desc-text");
@@ -5122,7 +5299,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
       };
       img.src = item.medium || item.original;
     }
-    $("modal-download").href = API_BASE + item.download;
+    $("modal-download").href = dlHref(item);
     $("modal-open").href = item.original;
     $("modal-backdrop").classList.add("open");
     document.body.style.overflow = "hidden";
@@ -5170,6 +5347,14 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     if (save) { save.textContent = saved ? "Saved" : "Save"; save.classList.toggle("saved", saved); }
     const like = $("pin-like");
     if (like) { like.classList.toggle("liked", saved); like.innerHTML = saved ? `<i class="bi bi-heart-fill"></i>` : `<i class="bi bi-heart"></i>`; }
+    const coll = $("mg-d-collect");
+    if (coll) {
+      coll.classList.toggle("saved", saved);
+      const ic = coll.querySelector("i");
+      if (ic) ic.className = "bi " + (saved ? "bi-bookmark-fill" : "bi-bookmark");
+      const sp = coll.querySelector("span");
+      if (sp) sp.textContent = saved ? "Saved" : "collect";
+    }
   }
 
   // ── Video player (Binje-style behaviour, fresh implementation) ──
@@ -6445,7 +6630,7 @@ await pipeline(res.body, (await fs.open("cat.jpg", "w")).createWriteStream());'>
     closePinSheet();
   });
   $("sheet-share").addEventListener("click", () => { if (!sheetItem) return; navigator.clipboard.writeText(sheetItem.original).then(() => toast("Pin link copied")); });
-  $("sheet-download").addEventListener("click", () => { if (!sheetItem) return; window.location.href = API_BASE + sheetItem.download; toastInfo("Download started"); closePinSheet(); });
+  $("sheet-download").addEventListener("click", () => { if (!sheetItem) return; window.location.href = dlHref(sheetItem); toastInfo("Download started"); closePinSheet(); });
   $("sheet-collage").addEventListener("click", () => { if (!sheetItem) return; addToTray(sheetItem); closePinSheet(); });
   $("sheet-report").addEventListener("click", () => { toast("Thanks — we'll review this Pin"); closePinSheet(); });
   $("sheet-more").addEventListener("click", () => {

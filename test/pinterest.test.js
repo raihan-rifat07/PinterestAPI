@@ -256,6 +256,27 @@ test("download: video bytes through /api/download", async (t) => {
   assert.ok(buf.length > 10000, `video too small: ${buf.length}`);
 });
 
+test("search pins carry a real creator avatar URL (pinner.avatar)", async () => {
+  const { json } = await searchWithRetry("/api/pin/search?query=cats&num=5");
+  assert.ok(Array.isArray(json.results) && json.results.length >= 1);
+  const withAvatar = json.results.filter((i) => i.pinner?.image_url);
+  assert.ok(withAvatar.length >= 1, "no pinner with image_url in results");
+  for (const i of withAvatar) assert.equal(i.pinner.avatar, i.pinner.image_url, "avatar must equal image_url");
+});
+
+test("download: HLS-only video returns a real video file (not the playlist)", async () => {
+  const { json } = await searchWithRetry("/api/pin/search?query=live%20wallpaper&type=video&num=5");
+  const hls = (json.results || []).find((i) => i.type === "video" && i.original && i.original.includes(".m3u8"));
+  assert.ok(hls, "no HLS video found in search");
+  const res = await get(`/api/pin/download/video?url=${encodeURIComponent(hls.original)}`, { timeout: 120000 });
+  assert.equal(res.status, 200, `HLS download status ${res.status}`);
+  assert.match(res.headers.get("content-type") || "", /video\//);
+  assert.match(res.headers.get("content-disposition") || "", /\.mp4|\.ts/);
+  const buf = Buffer.from(await res.arrayBuffer());
+  assert.ok(buf.length > 10000, `HLS video too small: ${buf.length}`);
+  assert.ok(buf.toString("latin1", 4, 8) === "ftyp" || buf[0] === 0x47, "not an mp4 or MPEG-TS file");
+});
+
 test("CSV export returns Scraper columns", async () => {
   const res = await get("/api/pin/export/csv?query=cats&num=3", { timeout: 90000 });
   assert.equal(res.status, 200);
