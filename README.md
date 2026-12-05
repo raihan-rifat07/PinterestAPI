@@ -12,15 +12,23 @@
 </p>
 
 <p align="center">
+  <img src="https://img.shields.io/github/stars/raihan-rifat07/PinterestAPI?style=for-the-badge&logo=github&label=Stars" alt="Stars">
+  <img src="https://img.shields.io/github/forks/raihan-rifat07/PinterestAPI?style=for-the-badge&logo=github&label=Forks" alt="Forks">
+  <img src="https://img.shields.io/github/issues/raihan-rifat07/PinterestAPI?style=for-the-badge&label=Issues" alt="Issues">
+  <img src="https://img.shields.io/github/last-commit/raihan-rifat07/PinterestAPI?style=for-the-badge&label=Last Commit" alt="Last Commit">
+</p>
+
+<p align="center">
   <strong>An unlimited Pinterest search engine and media downloader — all in one.</strong><br>
   Search public Pins, explore boards and profiles, retrieve metadata, download images and videos, export results, generate RSS feeds, and run large background jobs — without requiring a Pinterest API key.
 </p>
 
 <p align="center">
+  <a href="#screenshots">Screenshots</a> ·
   <a href="#api-reference">API Docs</a> ·
   <a href="#quick-start">Self-host</a> ·
-  <a href="#visual-showcase">Showcase</a> ·
   <a href="#features">Features</a> ·
+  <a href="#technology-stack">Technology Stack</a> ·
   <a href="#deployment">Deployment</a>
 </p>
 
@@ -28,7 +36,27 @@
   <img src="public/preview/preview.png" alt="Pinterest API homepage — search the web interface" width="100%">
 </p>
 
-> **Live demo:** not linked here — the Render service was returning HTTP 503 when last checked (2026-12-01), so no live URL is claimed. Run it locally or deploy your own instance with the steps in [Deployment](#deployment).
+> **Live demo:** not linked here — the Render service (pinterestapiii.onrender.com) is currently unreachable (HTTP 404 as of 2026-12-05), so no live URL is claimed. Run it locally or deploy your own instance with the steps in [Deployment](#deployment).
+
+---
+
+## Screenshots
+
+Real screenshots of the current interface — no mockups. All images are in `public/preview/`.
+
+### Desktop
+
+![Search results](public/preview/search.png)
+
+### Downloader
+
+![Downloader Interface](public/preview/downloader.png)
+
+### Mobile
+
+| Mobile Homepage | Mobile Search |
+|---|---|
+| ![Mobile Homepage](public/preview/mobile-hero.png) | ![Mobile Search](public/preview/mobile-search.png) |
 
 ---
 
@@ -37,9 +65,8 @@
 - [Overview](#overview)
 - [What's New](#whats-new)
 - [Changelog](#changelog)
+- [Screenshots](#screenshots)
 - [Features](#features)
-- [Visual Showcase](#visual-showcase)
-  - [Screenshots — v6.0.0](#screenshots--v6000)
 - [Quick Start](#quick-start)
 - [Environment Variables](#environment-variables)
 - [API Reference](#api-reference)
@@ -58,6 +85,7 @@
   - [CSV Export](#13-csv-export)
   - [Health and Metrics](#14-health-and-metrics)
 - [Architecture](#architecture)
+- [Technology Stack](#technology-stack)
 - [Deployment](#deployment)
 - [Project Structure](#project-structure)
 - [Limitations](#limitations)
@@ -208,55 +236,6 @@ Additional improvements included:
 | Media proxy | Image proxy for Pinterest image/video hosts |
 | Deduplication | Perceptual duplicate detection (optional, via `sharp` + perceptual hash) |
 | Observability | Health endpoint (`/api/health`) and Prometheus-style `/metrics` |
-
-## Visual Showcase
-
-Real screenshots of the current interface — no mockups.
-
-
-### Desktop
-
-![Search results](public/preview/search.png)
-
-### Downloader
-
-![Downloader Interface](public/preview/downloader.png)
-
-### Mobile
-
-| Mobile Homepage | Mobile Search |
-|---|---|
-| ![Mobile Homepage](public/preview/mobile-hero.png) | ![Mobile Search](public/preview/mobile-search.png) |
-
-### Screenshots — v6.0.0
-
-Real Playwright captures of the v6.0.0 interface (local verification runs, `docs/screenshots/v600-*.png`) — no mockups.
-
-#### Desktop
-
-| Home feed | Search ideas | Pin detail |
-|---|---|---|
-| ![Desktop home feed](docs/screenshots/v600-desktop-home.png) | ![Desktop search ideas](docs/screenshots/v600-desktop-search.png) | ![Desktop pin detail](docs/screenshots/v600-desktop-detail.png) |
-
-| Video player | Player — quality menu | Collage |
-|---|---|---|
-| ![Desktop video player](docs/screenshots/v600-desktop-player.png) | ![Desktop video player quality menu](docs/screenshots/v600-desktop-player-menu.png) | ![Desktop collage](docs/screenshots/v600-desktop-collage.png) |
-
-#### Mobile
-
-| Home feed | Search ideas | Search results |
-|---|---|---|
-| ![Mobile home feed](docs/screenshots/v600-mobile-home.png) | ![Mobile search ideas](docs/screenshots/v600-mobile-search.png) | ![Mobile search results](docs/screenshots/v600-mobile-results.png) |
-
-| Pin sheet | Pin detail | Video player |
-|---|---|---|
-| ![Mobile pin sheet](docs/screenshots/v600-mobile-sheet.png) | ![Mobile pin detail](docs/screenshots/v600-mobile-detail.png) | ![Mobile video player](docs/screenshots/v600-mobile-player.png) |
-
-| Profile | Profile — boards | Profile — collages |
-|---|---|---|
-| ![Mobile profile](docs/screenshots/v600-mobile-profile.png) | ![Mobile profile boards](docs/screenshots/v600-mobile-profile-boards.png) | ![Mobile profile collages](docs/screenshots/v600-mobile-profile-collages.png) |
-
----
 
 ## Quick Start
 
@@ -853,6 +832,26 @@ Pinterest-facing requests are centralized through the scraping engine's request 
 
 ---
 
+## Technology Stack
+
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=nodejs,express,js,html,css,docker,git,github" alt="Technology Stack">
+</p>
+
+| Technology | Purpose |
+|---|---|
+| Node.js 18+ | Backend runtime |
+| Express 4 | API framework and static serving |
+| Vanilla JavaScript | Web UI logic |
+| HTML5 / CSS3 | Web interface |
+| sharp | Image decoding for perceptual-hash dedup |
+| ioredis | Optional Redis cache |
+| undici | HTTP client for Pinterest requests |
+| Docker | Container deployment |
+| Render / Vercel | Hosting targets |
+
+---
+
 ## Deployment
 
 ### Render
@@ -918,16 +917,36 @@ PinterestAPI/
 ├── api/
 │   └── index.js
 │
+├── docs/
+│   └── banner.png
+│
 ├── public/
 │   ├── index.html
 │   ├── 404.html
 │   ├── 500.html
-│   └── preview/
-│       ├── preview.png
-│       ├── search.png
-│       ├── downloader.png
-│       ├── mobile-hero.png
-│       └── mobile-search.png
+│   ├── llms.txt
+│   ├── robots.txt
+│   ├── app/
+│   │   ├── assistant.css
+│   │   ├── assistant.js
+│   │   ├── discover.css
+│   │   ├── discover.js
+│   │   ├── lens.css
+│   │   ├── lens.js
+│   │   ├── liquid-glass.js
+│   │   ├── shop.css
+│   │   └── shop.js
+│   ├── preview/
+│   │   ├── preview.png
+│   │   ├── search.png
+│   │   ├── downloader.png
+│   │   ├── mobile-hero.png
+│   │   └── mobile-search.png
+│   └── vendor/
+│       ├── gooey-search-tabs.css
+│       ├── gooey-search-tabs.js
+│       ├── sileo-toast.css
+│       └── sileo-toast.js
 │
 ├── src/
 │   ├── app.js
@@ -936,11 +955,13 @@ PinterestAPI/
 │   ├── proxy.js
 │   ├── ratelimit.js
 │   ├── rss.js
+│   ├── ssrf.js
 │   ├── webhook.js
 │   ├── phash.js
 │   └── collage.js
 │
 ├── test/
+│   └── pinterest.test.js
 ├── .env.example
 ├── .gitignore
 ├── .dockerignore
@@ -967,8 +988,10 @@ PinterestAPI/
 | `src/webhook.js` | Background jobs and callback delivery |
 | `src/phash.js` | Perceptual duplicate detection |
 | `src/collage.js` | SVG collage generation |
+| `src/ssrf.js` | SSRF protection for outgoing URLs |
 | `api/index.js` | Vercel serverless adapter |
 | `public/` | Web interface and static assets |
+| `public/app/` | Web UI modules (assistant, discover, lens, shop, liquid-glass) |
 
 ---
 
@@ -1059,6 +1082,8 @@ MIT License, as declared in `package.json`. There is no separate `LICENSE` file 
   <strong>Pinterest API v6.0.0</strong>
   <br>
   Search. Explore. Download.
+  <br><br>
+  <a href="https://github.com/raihan-rifat07/PinterestAPI">GitHub Repository</a>
   <br>
-  <a href="https://github.com/raihan-rifat07/PinterestAPI">View Repository</a>
+  <sub>Built with Node.js · Express · Vanilla JavaScript</sub>
 </p>
