@@ -3,7 +3,7 @@
   "version": "6.0.0",
   "description": "Pinterest API \u2014 merged PinterestAPI v4 + Pinterest-Scraper + PinterestDownloader: unlimited search, boards, users, detail, comments, related, stats, RSS, webhooks, downloader page, CSV export, SSE jobs. No API key.",
   "main": "server.js",
-  "license": "MIT",
+  "license": "AGPL-3.0",
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
