@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js&logoColor=white" alt="Node.js 18+">
   <img src="https://img.shields.io/badge/Express-4.21-000000?logo=express&logoColor=white" alt="Express">
   <img src="https://img.shields.io/badge/Version-6.0.0-E60023" alt="Version 6.0.0">
-  <img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License">
+  <img src="https://img.shields.io/badge/License-AGPL%20v3-blue" alt="AGPL-3.0 License">
   <img src="https://img.shields.io/badge/No_API_Key-Required-E60023" alt="No API key required">
   <img src="https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white" alt="Docker ready">
 </p>
@@ -1069,10 +1069,8 @@ Contributions, bug reports, and suggestions are welcome.
 ---
 
 ## License
-
-This project is licensed under the MIT License.
-
-MIT License, as declared in `package.json`. There is no separate `LICENSE` file in this repository yet.
+Copyright (C) 2026 Raihan A. (raihan-rifat07).
+Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0). See LICENSE for the full text.
 
 > PinterestAPI is an independent, unofficial project and is not affiliated with, endorsed by, or sponsored by Pinterest, Inc. Pinterest and its associated trademarks belong to their respective owners. Images and other media remain the property of their respective owners.
 
