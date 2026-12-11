@@ -163,7 +163,13 @@ async function fetchWithTimeout(url, options, timeout = 10000) {
 // Read a response body with a timeout. fetch()'s signal only covers the
 // headers — a stalled body would otherwise hang the caller forever (this
 // stalled the unlimited walk mid-pagination: no more batches, no done).
+const MAX_BODY_BYTES = 16 * 1024 * 1024;
 async function readBodyWithTimeout(res, ms, asJson) {
+  const declared = Number(res.headers.get("content-length") || 0);
+  if (declared > MAX_BODY_BYTES) {
+    try { res.body?.cancel()?.catch(() => {}); } catch {}
+    throw new Error(`upstream body too large (${declared} bytes)`);
+  }
   let timer;
   const timeout = new Promise((_, reject) => {
     timer = setTimeout(() => {
@@ -577,7 +583,21 @@ async function searchByBoard(boardUrl, target = 200) {
   const hit = cache.get(cacheKey);
   if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.items.slice(0, target);
 
-  const fullUrl = boardUrl.startsWith("http") ? boardUrl : `https://www.pinterest.com/${boardUrl.replace(/^\//, "")}`;
+  // SSRF guard: a full URL must be a Pinterest URL — fetching an arbitrary
+  // user-supplied URL here let callers make the server GET localhost /
+  // internal addresses. A bare "user/board" path is resolved on Pinterest.
+  let fullUrl;
+  if (/^https?:\/\//i.test(boardUrl.trim())) {
+    let u;
+    try { u = new URL(boardUrl.trim()); } catch { throw new Error("Invalid board URL."); }
+    const host = u.hostname.toLowerCase();
+    if (host !== "pinterest.com" && !host.endsWith(".pinterest.com")) {
+      throw new Error("Board URL must be a pinterest.com URL.");
+    }
+    fullUrl = u.href;
+  } else {
+    fullUrl = `https://www.pinterest.com/${boardUrl.trim().replace(/^\//, "")}`;
+  }
   const { html, cookies } = await fetchPage(fullUrl, UA_DESKTOP);
   const csrfToken = extractCsrfToken(html, cookies);
   const items = []; const seen = new Set();
@@ -598,7 +618,7 @@ async function searchByBoard(boardUrl, target = 200) {
       const bfUrl = `https://www.pinterest.com/resource/BoardFeedResource/get/?source_url=${encodeURIComponent(fullUrl)}&data=${encodeURIComponent(JSON.stringify({ options: opts, context: {} }))}`;
       const res = await fetchWithTimeout(bfUrl, { headers: { "User-Agent": UA_MOBILE, Accept: "application/json", "X-Requested-With": "XMLHttpRequest", ...(csrfToken ? { "X-CSRFToken": csrfToken } : {}), ...(cookies ? { Cookie: cookieHeader(cookies) } : {}), Referer: fullUrl } }, 20000).catch(() => null);
       if (!res || !res.ok) break;
-      const json = await res.json().catch(() => ({}));
+      const json = await readBodyWithTimeout(res, 15000, true).catch(() => ({}));
       const rr = json.resource_response; const rawPins = Array.isArray(rr?.data) ? rr.data : [];
       for (const pin of rawPins) { const item = itemFromPin(pin); if (item && !seen.has(item.id)) { seen.add(item.id); items.push(item); } }
       bookmark = rr?.bookmark && rr.bookmark !== "-end-" ? rr.bookmark : null; pages++;
@@ -614,7 +634,7 @@ async function searchByUser(username, target = 200) {
   const hit = cache.get(cacheKey);
   if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.items.slice(0, target);
 
-  const profileUrl = `https://www.pinterest.com/${username.replace(/^@/, "")}/`;
+  const profileUrl = `https://www.pinterest.com/${encodeURIComponent(username.replace(/^@/, ""))}/`;
   const { html, cookies } = await fetchPage(profileUrl, UA_DESKTOP);
   const csrfToken = extractCsrfToken(html, cookies);
   const items = []; const seen = new Set();
@@ -634,7 +654,7 @@ async function searchByUser(username, target = 200) {
       const upUrl = `https://www.pinterest.com/resource/UserPinsResource/get/?source_url=${encodeURIComponent(profileUrl)}&data=${encodeURIComponent(JSON.stringify({ options: opts, context: {} }))}`;
       const res = await fetchWithTimeout(upUrl, { headers: { "User-Agent": UA_MOBILE, Accept: "application/json", "X-Requested-With": "XMLHttpRequest", ...(csrfToken ? { "X-CSRFToken": csrfToken } : {}), ...(cookies ? { Cookie: cookieHeader(cookies) } : {}), Referer: profileUrl } }, 20000).catch(() => null);
       if (!res || !res.ok) break;
-      const json = await res.json().catch(() => ({}));
+      const json = await readBodyWithTimeout(res, 15000, true).catch(() => ({}));
       const rr = json.resource_response; const rawPins = Array.isArray(rr?.data) ? rr.data : [];
       for (const pin of rawPins) { const item = itemFromPin(pin); if (item && !seen.has(item.id)) { seen.add(item.id); items.push(item); } }
       bookmark = rr?.bookmark && rr.bookmark !== "-end-" ? rr.bookmark : null; pages++;
@@ -656,7 +676,7 @@ async function getRelatedPins(pinId, count = 50) {
   try {
     const res = await fetchWithTimeout(url, { headers: { "User-Agent": UA_MOBILE, Accept: "application/json", "X-Requested-With": "XMLHttpRequest", Referer: `https://www.pinterest.com${sourceUrl}` } }, 15000);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const json = await res.json();
+    const json = await readBodyWithTimeout(res, 15000, true);
     const rawPins = json?.resource_response?.data || [];
     const seen = new Set();
     for (const pin of rawPins) { const item = itemFromPin(pin); if (item && !seen.has(item.id)) { seen.add(item.id); items.push(item); } }
@@ -665,7 +685,7 @@ async function getRelatedPins(pinId, count = 50) {
   return items.slice(0, count);
 }
 
-const TREND_CACHE = { at: 0, topics: [] };
+const TREND_CACHE = { at: 0, topics: [], source: "static-fallback" };
 const TREND_TTL = 30 * 60 * 1000;
 const STATIC_TRENDS = [
   { topic: "anime wallpaper", category: "Art" }, { topic: "aesthetic room", category: "Home" },
@@ -678,7 +698,9 @@ const STATIC_TRENDS = [
   { topic: "travel photography", category: "Travel" }, { topic: "neon city", category: "Urban" },
 ];
 async function getTrendingTopics() {
-  if (TREND_CACHE.topics.length && Date.now() - TREND_CACHE.at < TREND_TTL) return TREND_CACHE.topics;
+  if (TREND_CACHE.topics.length && Date.now() - TREND_CACHE.at < TREND_TTL) {
+    return { topics: TREND_CACHE.topics, source: TREND_CACHE.source };
+  }
   const topics = [];
   try {
     const { html } = await fetchPage("https://www.pinterest.com/ideas/", UA_DESKTOP);
@@ -687,9 +709,10 @@ async function getTrendingTopics() {
       if (!seen.has(m[1]) && topics.length < 20) { topics.push({ topic: m[1], category: "Trending" }); seen.add(m[1]); }
     }
   } catch (err) { console.error("getTrendingTopics:", err.message); }
-  const final = topics.length >= 6 ? topics.slice(0, 20) : STATIC_TRENDS;
-  TREND_CACHE.at = Date.now(); TREND_CACHE.topics = final;
-  return final;
+  const source = topics.length >= 6 ? "pinterest" : "static-fallback";
+  const final = source === "pinterest" ? topics.slice(0, 20) : STATIC_TRENDS;
+  TREND_CACHE.at = Date.now(); TREND_CACHE.topics = final; TREND_CACHE.source = source;
+  return { topics: final, source };
 }
 
 async function fetchResourceGet(resourceName, sourceUrl, options, extraHeaders = {}) {
@@ -710,7 +733,7 @@ async function fetchResourceGet(resourceName, sourceUrl, options, extraHeaders =
     },
   }, 20000);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const json = await res.json();
+  const json = await readBodyWithTimeout(res, 15000, true);
   const rr = json.resource_response || {};
   if (rr.status && rr.status !== "success") {
     throw new Error(rr.message || (rr.error && rr.error.message) || "resource error");
@@ -732,7 +755,7 @@ async function fetchPage(url, ua) {
       "Cache-Control": "no-cache",
     },
   }, 20000);
-  const html = await res.text();
+  const html = await readBodyWithTimeout(res, 20000, false);
   return { html, cookies: parseCookies(getSetCookies(res)), status: res.status };
 }
 
@@ -1112,7 +1135,7 @@ async function fetchGraphQLCloseup(pinId) {
       20000
     );
     if (!res.ok) return null;
-    const json = await res.json();
+    const json = await readBodyWithTimeout(res, 15000, true);
     const node = json?.data?.v3GetPinQueryv2;
     if (!node || node.__typename !== "Pin") {
       if (node) console.log(`GraphQL closeup: ${node.__typename || "no node"} for ${String(pinId).slice(0, 20)}`);
@@ -1155,7 +1178,7 @@ async function getPinDetail(pinId) {
         15000
       );
       if (res.ok) {
-        const json = await res.json();
+        const json = await readBodyWithTimeout(res, 15000, true);
         const p = json?.data?.[0];
         if (p && !p.error) {
           raw = {
@@ -1178,7 +1201,7 @@ async function getPinDetail(pinId) {
     // Fallback: the pin page embeds SSR'd Relay responses — if Pinterest's
     // own server resolved the pin, the data is in the HTML.
     try {
-      const { html } = await fetchPage(`https://www.pinterest.com/pin/${pinId}/`, UA_DESKTOP);
+      const { html } = await fetchPage(`https://www.pinterest.com/pin/${encodeURIComponent(pinId)}/`, UA_DESKTOP);
       const state = parseInitialState(html);
       const { pins } = extractPinsFromState(state);
       raw = pins.find((p) => String(p.id) === String(pinId)) || pins[0] || null;
@@ -1272,7 +1295,7 @@ async function getPinComments(pinId, num = 30) {
   if (!comments.length) {
     // Fallback: scan the pin page state for comment objects
     try {
-      const { html } = await fetchPage(`https://www.pinterest.com/pin/${pinId}/`, UA_DESKTOP);
+      const { html } = await fetchPage(`https://www.pinterest.com/pin/${encodeURIComponent(pinId)}/`, UA_DESKTOP);
       const state = parseInitialState(html);
       const walk = (o) => {
         if (!o || typeof o !== "object" || comments.length >= num) return;
@@ -1293,7 +1316,7 @@ async function getPinComments(pinId, num = 30) {
 // ── User boards ────────────────────────────────────────────────────────────
 async function getUserBoards(username, num = 100) {
   const clean = String(username).replace(/^@/, "");
-  const { html } = await fetchPage(`https://www.pinterest.com/${clean}/`, UA_DESKTOP);
+  const { html } = await fetchPage(`https://www.pinterest.com/${encodeURIComponent(clean)}/`, UA_DESKTOP);
   const state = parseInitialState(html);
   const boards = [];
   const rawBoards = (state && state.boards) || {};

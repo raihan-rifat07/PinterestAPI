@@ -277,7 +277,7 @@ Open your browser:
 http://localhost:3000
 ```
 
-The application starts with default settings. Redis, proxy configuration, and rate limiting are optional.
+The application starts with default settings. Redis and proxy configuration are optional; per-IP rate limiting is on by default (120/min general, 30/min heavy — set `ENABLE_RATE_LIMIT=false` to disable).
 
 ### Development
 
@@ -298,8 +298,9 @@ Create a `.env` file in the project root if you need optional configuration.
 | `PORT` | `3000` | Application port |
 | `REDIS_URL` | Empty | Redis connection URL |
 | `PROXY_LIST` | Empty | Comma-separated proxy URLs |
-| `ENABLE_RATE_LIMIT` | `false` | Enable optional API rate limiting |
-| `RATE_LIMIT_PER_MIN` | `60` | Requests allowed per minute |
+| `ENABLE_RATE_LIMIT` | `true` | Per-IP rate limiting (set `false` to disable) |
+| `RATE_LIMIT_PER_MIN` | `120` | General requests allowed per minute per IP |
+| `RATE_LIMIT_HEAVY_PER_MIN` | `30` | Heavy (scrape/download/LLM) requests per minute per IP |
 
 Example:
 
@@ -312,9 +313,10 @@ REDIS_URL=
 # Optional proxy rotation
 PROXY_LIST=
 
-# Optional rate limiting
-ENABLE_RATE_LIMIT=false
-RATE_LIMIT_PER_MIN=60
+# Rate limiting is on by default; set false to disable
+ENABLE_RATE_LIMIT=true
+RATE_LIMIT_PER_MIN=120
+RATE_LIMIT_HEAVY_PER_MIN=30
 ```
 
 Do not commit private credentials or sensitive configuration to your repository.
@@ -335,7 +337,7 @@ All endpoints are served by the same application. The scraping endpoints do not 
 
 ### All Endpoints at a Glance
 
-29 endpoints, all served from the same Express app (`src/app.js`).
+31 endpoints, all served from the same Express app (`src/app.js`).
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -343,6 +345,7 @@ All endpoints are served by the same application. The scraping endpoints do not 
 | `GET` | `/metrics` | Prometheus-style metrics (uptime, requests, errors, cache, memory) |
 | `GET` | `/api/pin` | Single Pin lookup |
 | `GET` | `/api/pin/search` | Search Pins by keyword |
+| `GET` | `/api/pin/search/stream` | Progressive SSE search (batch events as results arrive) |
 | `GET` | `/api/pin/detail` | Metadata for one Pin |
 | `GET` | `/api/pin/comments` | Public comment thread (best-effort) |
 | `GET` | `/api/pin/board` | Pins from a board URL |
@@ -368,6 +371,7 @@ All endpoints are served by the same application. The scraping endpoints do not 
 | `GET` | `/api/resolve` | Resolve a Pinterest URL / ID / term (GET form) |
 | `POST` | `/api/resolve` | Resolve a Pinterest URL / ID / term (JSON) |
 | `GET` | `/api/download` | Download resolved media by URL |
+| `POST` | `/api/assistant/chat` | AI assistant: natural language → real pin searches (Groq/Gemini key, else keyless Pollinations fallback) |
 
 ### HTTP Status Codes
 
@@ -376,7 +380,9 @@ All endpoints are served by the same application. The scraping endpoints do not 
 | `200` | Success |
 | `400` | Missing or invalid parameter (e.g. no `query`, no `id`) |
 | `404` | Pin, board, or job not found — or Pinterest refused guest access for that item |
-| `429` | Rate limit hit (only when `ENABLE_RATE_LIMIT=true`) |
+| `202` | Background job accepted (`POST /api/pin/job`) |
+| `413` | Request body too large |
+| `429` | Rate limit hit (on by default; disable with `ENABLE_RATE_LIMIT=false`) |
 | `500` | Upstream or server error (e.g. Pinterest terminated the connection) |
 | `502` | Upstream Pinterest request failed |
 
@@ -689,7 +695,7 @@ The proxy supports Pinterest image and video hosts used by the application.
 The application also exposes video download functionality through:
 
 ```text
-/download/video
+GET /api/pin/download/video?url=<v.pinimg.com URL>
 ```
 
 The Downloader interface provides the integrated media resolution and download workflow.

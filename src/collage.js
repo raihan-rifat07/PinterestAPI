@@ -24,7 +24,7 @@ function buildCollage(items, query, page, totalPages, startNumber = 1) {
   const H = headerH + pad + rows * (cellH + pad) + footerH;
   const parts = [];
   parts.push(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`
+    `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`
   );
   parts.push(`<rect width="${W}" height="${H}" fill="#1e1e1e"/>`);
   parts.push(

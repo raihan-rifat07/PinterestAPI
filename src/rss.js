@@ -9,25 +9,33 @@ function esc(s) {
     .replace(/'/g, "&apos;");
 }
 
+function mimeFor(item) {
+  const ext = String(item.ext || "").toLowerCase();
+  if (item.type === "video" || ext === "mp4") return "video/mp4";
+  if (ext === "m3u8") return "application/vnd.apple.mpegurl";
+  if (ext === "png" || ext === "gif" || ext === "webp") return `image/${ext}`;
+  return "image/jpeg";
+}
+
 function buildRSS({ query, items, siteUrl }) {
   const now = new Date().toUTCString();
-  const entries = items.map(item => {
+  const entries = items.map((item, idx) => {
     const title = item.description
       ? item.description.slice(0, 80)
-      : `${query} result #${item.number}`;
+      : `${query} result #${item.number ?? idx + 1}`;
     return `
     <item>
       <title>${esc(title)}</title>
       <link>${esc(item.original)}</link>
       <guid isPermaLink="false">${esc(item.id)}</guid>
       <pubDate>${now}</pubDate>
-      <enclosure url="${esc(item.original)}" type="image/${esc(item.ext || "jpeg")}" length="0" />
+      <enclosure url="${esc(item.original)}" type="${mimeFor(item)}" length="0" />
       <description><![CDATA[<img src="${esc(item.thumb || item.original)}" alt="${esc(title)}" />]]></description>
     </item>`;
   }).join("");
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:media="http:
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
 <channel>
   <title>Pinterest API — ${esc(query)}</title>
   <link>${esc(siteUrl)}</link>

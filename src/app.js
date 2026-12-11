@@ -10,7 +10,6 @@ const {
   searchPinterestUnlimited,
   searchByBoard,
   searchByUser,
-  getRelatedPins,
   getPinRelatedV2,
   getTrendingTopics,
   getPinDetail,
@@ -102,6 +101,31 @@ app.use((req, res, next) => {
   next();
 });
 
+let requestCount = 0;
+let errorCount = 0;
+const startTime = Date.now();
+app.use((req, res, next) => {
+  requestCount++;
+  res.on("finish", () => { if (res.statusCode >= 500) errorCount++; });
+  next();
+});
+
+// Query-string hardening: ?query[a]=b arrives as an object and used to be
+// searched literally as "[object Object]"; drop non-string/non-array
+// values so the route's own required-param check fires. Oversize search
+// terms are rejected instead of being forwarded upstream.
+app.use((req, res, next) => {
+  for (const [k, v] of Object.entries(req.query)) {
+    if (v !== null && typeof v === "object" && !Array.isArray(v)) delete req.query[k];
+    else if (Array.isArray(v)) req.query[k] = v.filter((x) => typeof x === "string");
+  }
+  const q = req.query.query;
+  if (typeof q === "string" && q.length > 500) {
+    return res.status(400).json({ status: false, creator: CREATOR, error: "The 'query' parameter must be at most 500 characters." });
+  }
+  next();
+});
+
 function clampInt(value, min, max, fallback) {
   const n = parseInt(value, 10);
   if (Number.isNaN(n)) return fallback;
@@ -130,7 +154,7 @@ function siteUrl(req) {
 
 const pendingRequests = new Map();
 async function dedupedSearch(query, target, opts) {
-  const key = query.trim().toLowerCase() + "::" + JSON.stringify(opts || {});
+  const key = query.trim().toLowerCase() + "::" + target + "::" + JSON.stringify(opts || {});
   if (pendingRequests.has(key)) return pendingRequests.get(key);
   const promise = opts?.unlimited
     ? searchPinterestUnlimited(query, target, opts)
@@ -251,13 +275,14 @@ app.get(["/api", "/api/health"], (req, res) => {
       proxy_count: getProxyList().length,
       rate_limiting: rateLimitEnabled(),
       redis_cache: !!process.env.REDIS_URL,
-      phash_dedup: true,
+      phash_dedup: false,
       rss_feeds: true,
       webhooks: true,
     },
     endpoints: {
       "/api/pin": true,
       "/api/pin/search": true,
+      "/api/pin/search/stream": true,
       "/api/pin/board": true,
       "/api/pin/user": true,
       "/api/pin/trending": true,
@@ -371,7 +396,7 @@ app.get("/api/pin/search/stream", async (req, res) => {
   const target = unlimited
     ? STREAM_TARGET_UNLIMITED
     : Math.max(500, perPage * pageHint);
-  const key = `${query.toLowerCase()}::${unlimited ? "u" : "n"}::${typeFilter}`;
+  const key = `${query.toLowerCase()}::${unlimited ? "u" : "n"}::${typeFilter}::${target}::${(fields || []).join(",")}`;
 
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-store");
@@ -493,7 +518,8 @@ app.get("/api/pin/batch", async (req, res) => {
   let queries = req.query.q;
   if (!queries) return badRequest(res, "At least one 'q' parameter is required. e.g. ?q=cats&q=dogs");
   if (!Array.isArray(queries)) queries = [queries];
-  queries = queries.slice(0, 10);
+  queries = queries.filter((q) => typeof q === "string" && q.trim()).slice(0, 10);
+  if (!queries.length) return badRequest(res, "At least one non-empty 'q' parameter is required. e.g. ?q=cats&q=dogs");
 
   const perQuery = clampInt(req.query.per_query, 1, 500, 50);
   const fields = parseFields(req);
@@ -590,7 +616,12 @@ app.get("/api/board/list", async (req, res) => {
     return res.json(cached);
   }
 
-  const boards = await getUserBoards(username, num);
+  let boards;
+  try {
+    boards = await getUserBoards(username, num);
+  } catch {
+    return res.status(502).json({ status: false, creator: CREATOR, error: "Failed to fetch boards. Check the username and try again." });
+  }
   if (!boards.length) return res.status(404).json({ status: false, creator: CREATOR, error: `No public boards found for "${username}".` });
 
   const payload = { status: true, creator: CREATOR, username, total: boards.length, boards };
@@ -601,9 +632,9 @@ app.get("/api/board/list", async (req, res) => {
 
 app.get("/api/pin/trending", async (req, res) => {
   try {
-    const topics = await getTrendingTopics();
+    const { topics, source } = await getTrendingTopics();
     res.setHeader("Cache-Control", "public, max-age=1800");
-    res.json({ status: true, creator: CREATOR, total: topics.length, topics });
+    res.json({ status: true, creator: CREATOR, total: topics.length, source, topics });
   } catch {
     res.status(502).json({ status: false, creator: CREATOR, error: "Failed to fetch trending topics." });
   }
@@ -612,7 +643,9 @@ app.get("/api/pin/trending", async (req, res) => {
 app.get("/api/pin/autocomplete", async (req, res) => {
   const term = String(req.query.term || req.query.q || "").trim();
   if (!term) return badRequest(res, "The 'term' parameter is required.");
-  const suggestions = await autocomplete(term);
+  let suggestions;
+  try { suggestions = await autocomplete(term); }
+  catch { return res.status(502).json({ status: false, creator: CREATOR, error: "Failed to fetch suggestions." }); }
   res.setHeader("Cache-Control", "public, max-age=300");
   res.json({ status: true, creator: CREATOR, term, suggestions });
 });
@@ -777,7 +810,13 @@ const POLLINATIONS_MODEL = process.env.POLLINATIONS_MODEL || "gpt-oss-20b";
 const POLLINATIONS_MIN_GAP_MS = 46000;
 let pollinationsLastStart = 0;
 let pollinationsChain = Promise.resolve();
+let pollinationsWaiting = 0;
+const POLLINATIONS_MAX_WAITING = 3;
 function pollinationsSlot() {
+  if (pollinationsWaiting >= POLLINATIONS_MAX_WAITING) {
+    return Promise.reject(new Error("Pollinations free lane is busy (queue full). Please retry in a minute or set GROQ_API_KEY/GEMINI_API_KEY."));
+  }
+  pollinationsWaiting++;
   const run = pollinationsChain.then(async () => {
     const wait = pollinationsLastStart + POLLINATIONS_MIN_GAP_MS - Date.now();
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
@@ -785,7 +824,7 @@ function pollinationsSlot() {
   });
   // Keep the chain alive even if a caller fails.
   pollinationsChain = run.catch(() => {});
-  return run;
+  return run.finally(() => { pollinationsWaiting--; });
 }
 
 async function callPollinations(messages) {
@@ -994,7 +1033,9 @@ app.get("/api/pin/comments", async (req, res) => {
   const pinId = String(req.query.id || "").trim();
   if (!pinId) return badRequest(res, "The 'id' parameter is required (Pinterest pin ID).");
   const num = clampInt(req.query.num, 1, 200, 30);
-  const comments = await getPinComments(pinId, num);
+  let comments;
+  try { comments = await getPinComments(pinId, num); }
+  catch { return res.status(502).json({ status: false, creator: CREATOR, error: "Failed to fetch comments." }); }
   res.setHeader("Cache-Control", "public, max-age=300");
   res.json({
     status: true, creator: CREATOR, pin_id: pinId, total: comments.length, comments,
@@ -1011,14 +1052,14 @@ app.get("/api/pin/stats", async (req, res) => {
 
   const slice = items.slice(0, num);
   const videoCount = slice.filter(i => i.type === "video").length;
-  const colorCounts = {};
-  const domainCounts = {};
+  const colorCounts = new Map();
+  const domainCounts = new Map();
   for (const item of slice) {
-    if (item.dominant_color) colorCounts[item.dominant_color] = (colorCounts[item.dominant_color] || 0) + 1;
-    if (item.domain) domainCounts[item.domain] = (domainCounts[item.domain] || 0) + 1;
+    if (item.dominant_color) colorCounts.set(item.dominant_color, (colorCounts.get(item.dominant_color) || 0) + 1);
+    if (item.domain) domainCounts.set(item.domain, (domainCounts.get(item.domain) || 0) + 1);
   }
-  const topColors = Object.entries(colorCounts).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([color, count]) => ({ color, count }));
-  const topDomains = Object.entries(domainCounts).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([domain, count]) => ({ domain, count }));
+  const topColors = [...colorCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([color, count]) => ({ color, count }));
+  const topDomains = [...domainCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([domain, count]) => ({ domain, count }));
   const totalSaves = slice.reduce((sum, i) => sum + (i.saves || 0), 0);
 
   res.setHeader("Cache-Control", "public, max-age=600");
@@ -1051,7 +1092,9 @@ app.get("/api/pin/rss", async (req, res) => {
 // ── CSV export (ported from Pinterest-Scraper's CSV_COLUMNS) ─────────────
 function csvCell(v) {
   if (v === null || v === undefined) return "";
-  const s = String(v);
+  let s = String(v);
+  // Neutralize spreadsheet formula injection (=, +, -, @, tab, CR lead-ins)
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
@@ -1105,6 +1148,7 @@ app.post("/api/pin/job", express.json(), async (req, res) => {
   const query = String(req.body?.query || req.query.query || "").trim();
   const callbackUrl = String(req.body?.callback_url || req.query.callback_url || "").trim();
   if (!query) return badRequest(res, "The 'query' field is required.");
+  if (query.length > 500) return badRequest(res, "The 'query' field must be at most 500 characters.");
   if (!callbackUrl) return badRequest(res, "A valid callback_url (http/https) is required.");
   // SSRF guard: private/loopback/link-local hosts, DNS-resolved IPs and
   // every redirect hop are validated (src/ssrf.js); fail-closed on bad DNS.
@@ -1229,6 +1273,10 @@ async function fetchUpstream(url, timeoutMs, tries = 2) {
 // plain .ts playlists as one concatenated MPEG-TS file. Encrypted streams
 // (#EXT-X-KEY) and oversized ones fall back to the playlist.
 const HLS_MAX_SEGMENTS = 400;
+function assertPinimgUrl(u) {
+  if (!PINIMG_RE.test(u) && !PINVID_RE.test(u)) throw new Error("playlist references a non-Pinterest host");
+  return u;
+}
 const HLS_MAX_BYTES = 150 * 1024 * 1024;
 async function fetchHlsAsTs(playlistUrl) {
   const norm = (s) => s.replace(/\r\n?/g, "\n");
@@ -1242,7 +1290,7 @@ async function fetchHlsAsTs(playlistUrl) {
     .filter((v) => v.uri);
   if (variants.length) {
     variants.sort((a, b) => b.bw - a.bw);
-    mediaUrl = new URL(variants[0].uri, playlistUrl).href;
+    mediaUrl = assertPinimgUrl(new URL(variants[0].uri, playlistUrl).href);
     mediaText = norm(await (await fetchUpstream(mediaUrl, 15000)).text());
     if (/#EXT-X-KEY/i.test(mediaText)) throw new Error("encrypted HLS");
   }
@@ -1255,7 +1303,7 @@ async function fetchHlsAsTs(playlistUrl) {
   const mapUris = [...mediaText.matchAll(/#EXT-X-MAP:URI="([^"]+)"/g)].map((m) => m[1]);
   const uniqueFiles = [...new Set([...mapUris, ...segLines])];
   if (uniqueFiles.length === 1) {
-    const fileUrl = new URL(uniqueFiles[0], mediaUrl).href;
+    const fileUrl = assertPinimgUrl(new URL(uniqueFiles[0], mediaUrl).href);
     const r = await fetchUpstream(fileUrl, 60000);
     if (!r.ok || !r.body) throw new Error(`media file ${r.status}`);
     const buf = Buffer.from(await r.arrayBuffer());
@@ -1266,7 +1314,7 @@ async function fetchHlsAsTs(playlistUrl) {
   const tsUris = segLines.filter((u) => /\.ts(\?|$)/i.test(u));
   if (!tsUris.length) throw new Error("no downloadable segments in playlist");
   if (tsUris.length > HLS_MAX_SEGMENTS) throw new Error("too many segments");
-  const segUrls = tsUris.map((u) => new URL(u, mediaUrl).href);
+  const segUrls = tsUris.map((u) => assertPinimgUrl(new URL(u, mediaUrl).href));
   const chunks = [];
   let total = 0;
   const CONC = 4;
@@ -1357,7 +1405,6 @@ app.get("/api/pin/download/video", async (req, res) => {
 // returns the same {ok, type, title, pins[], bookmark} shape the
 // downloader page expects. Also available as GET ?input=...
 const PIN_ID_RE = /\/pin\/([A-Za-z0-9_-]+)/;
-const PIN_SHORT_RE = /pin\.it\//i;
 
 function isPinterestUrl(value) {
   try {
@@ -1374,11 +1421,20 @@ function pathSegments(value) {
   } catch { return []; }
 }
 
+function isPinItUrl(value) {
+  try {
+    const u = new URL(value);
+    return (u.protocol === "http:" || u.protocol === "https:") &&
+      u.hostname.toLowerCase() === "pin.it";
+  } catch { return false; }
+}
+
 function classifyInput(value) {
   const v = String(value).trim();
-  if (PIN_ID_RE.test(v) || /^\d+$/.test(v) || /^[A-Za-z0-9_-]{8,}$/.test(v) && /^e1_/.test(v)) return "pin";
-  if (PIN_SHORT_RE.test(v)) return "pin";
+  if (/^\d+$/.test(v) || /^e1_[A-Za-z0-9_-]{8,}$/.test(v)) return "pin";
+  if (isPinItUrl(v)) return "pin";
   if (isPinterestUrl(v)) {
+    if (PIN_ID_RE.test(v)) return "pin";
     const segments = pathSegments(v);
     if (segments.length >= 2) return "board";
     if (segments.length === 1) return "profile";
@@ -1388,14 +1444,31 @@ function classifyInput(value) {
 
 async function resolveShortUrl(value) {
   // pin.it short links 302 to the real pin URL — follow it to get the id.
-  try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 15000);
-    const res = await fetch(value, { headers: { "User-Agent": UA_MOBILE }, redirect: "follow", signal: ctrl.signal }).finally(() => clearTimeout(timer));
-    const finalUrl = res.url || value;
-    const m = PIN_ID_RE.exec(finalUrl);
-    if (m) return m[1];
-  } catch { /* fall through */ }
+  // Redirects are followed manually and every hop must stay on pin.it or
+  // pinterest.com, so a crafted link cannot bounce the server elsewhere.
+  let current = value;
+  for (let hop = 0; hop <= 5; hop++) {
+    if (!isPinItUrl(current) && !isPinterestUrl(current)) return null;
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 15000);
+      const res = await fetch(current, {
+        headers: { "User-Agent": UA_MOBILE }, redirect: "manual", signal: ctrl.signal,
+      }).finally(() => clearTimeout(timer));
+      try { res.body?.cancel()?.catch(() => {}); } catch {}
+      if (res.status >= 300 && res.status < 400) {
+        const location = res.headers.get("location");
+        if (!location) return null;
+        current = new URL(location, current).href;
+        const m = PIN_ID_RE.exec(current);
+        if (m && isPinterestUrl(current)) return m[1];
+        continue;
+      }
+      const m = PIN_ID_RE.exec(res.url || current);
+      if (m && isPinterestUrl(res.url || current)) return m[1];
+      return null;
+    } catch { return null; }
+  }
   return null;
 }
 
@@ -1427,14 +1500,14 @@ function simplifyPin(item, opts) {
 async function handleResolve(req, res) {
   const body = req.method === "POST" ? (req.body || {}) : req.query;
   const value = String(body.input || "").trim();
-  const pageSize = Math.min(parseInt(body.page_size, 10) || 25, 50);
+  const pageSize = clampInt(body.page_size, 1, 50, 25);
   if (!value) return res.status(400).json({ ok: false, error: "No input provided" });
 
   const kind = classifyInput(value);
   try {
     if (kind === "pin") {
       let pinId = (PIN_ID_RE.exec(value) || [])[1] || (/^\d+$/.test(value) ? value : null);
-      if (!pinId && PIN_SHORT_RE.test(value)) pinId = await resolveShortUrl(value);
+      if (!pinId && isPinItUrl(value)) pinId = await resolveShortUrl(value);
       if (!pinId && /^e1_/.test(value)) pinId = value;
       if (!pinId) return res.status(404).json({ ok: false, error: "Cannot extract pin ID from URL" });
       const detail = await getPinDetail(pinId);
@@ -1473,7 +1546,8 @@ app.get("/api/resolve", handleResolve);
 // variant of the same file.
 app.get("/api/download", async (req, res) => {
   const url = String(req.query.url || "").trim();
-  let filename = String(req.query.filename || "download").replace(/[^A-Za-z0-9._-]/g, "_");
+  let filename = String(req.query.filename || "download").replace(/[^A-Za-z0-9._-]/g, "_")
+    .replace(/^\.+/, "").slice(0, 120) || "download";
   // Never serve a raw pin id (`e1_…`) as the saved filename, even if a
   // caller passes one in — fall back to a generic clean name.
   if (/^e1_[A-Za-z0-9_-]+(\.[A-Za-z0-9]{2,5})?$/.test(filename)) {
@@ -1568,14 +1642,28 @@ app.get("/api/pin/bulk", async (req, res) => {
   const images = items.filter(i => i.type === "image").slice(0, num);
   if (!images.length) return res.status(404).json({ status: false, creator: CREATOR, error: "No images found to download." });
 
-  const fetched = await Promise.allSettled(images.map(async (item, idx) => {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 20000);
-    const r = await fetch(item.original, { headers: { "User-Agent": UA_MOBILE }, signal: ctrl.signal }).finally(() => clearTimeout(timer));
-    if (!r.ok || !r.body) throw new Error(`HTTP ${r.status}`);
-    const buf = Buffer.from(await r.arrayBuffer());
-    return { filename: `pinterest_${query.replace(/[^a-z0-9]/gi, "_")}_${idx + 1}.${item.ext}`, buf };
-  }));
+  const BULK_MAX_FILE_BYTES = 25 * 1024 * 1024;
+  const BULK_MAX_TOTAL_BYTES = 200 * 1024 * 1024;
+  let bulkTotal = 0;
+  const fetched = [];
+  for (let i = 0; i < images.length; i += 8) {
+    const batch = await Promise.allSettled(images.slice(i, i + 8).map(async (item, j) => {
+      const idx = i + j;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 20000);
+      const r = await fetch(item.original, { headers: { "User-Agent": UA_MOBILE }, signal: ctrl.signal }).finally(() => clearTimeout(timer));
+      if (!r.ok || !r.body) throw new Error(`HTTP ${r.status}`);
+      if (Number(r.headers.get("content-length") || 0) > BULK_MAX_FILE_BYTES) throw new Error("image too large");
+      const buf = Buffer.from(await r.arrayBuffer());
+      if (buf.length > BULK_MAX_FILE_BYTES) throw new Error("image too large");
+      bulkTotal += buf.length;
+      if (bulkTotal > BULK_MAX_TOTAL_BYTES) throw new Error("bulk total too large");
+      const safeExt = /^[a-z0-9]{2,5}$/i.test(item.ext || "") ? item.ext.toLowerCase() : "jpg";
+      return { filename: `pinterest_${query.replace(/[^a-z0-9]/gi, "_").slice(0, 40)}_${idx + 1}.${safeExt}`, buf };
+    }));
+    fetched.push(...batch);
+    if (bulkTotal > BULK_MAX_TOTAL_BYTES) break;
+  }
 
   const successful = fetched.filter(r => r.status === "fulfilled").map(r => r.value);
   if (!successful.length) return res.status(502).json({ status: false, creator: CREATOR, error: "Failed to download any images." });
@@ -1611,15 +1699,6 @@ app.get("/api/pin/collage", async (req, res) => {
   }
 });
 
-let requestCount = 0;
-let errorCount = 0;
-const startTime = Date.now();
-app.use((req, res, next) => {
-  requestCount++;
-  res.on("finish", () => { if (res.statusCode >= 500) errorCount++; });
-  next();
-});
-
 app.get("/metrics", async (req, res) => {
   const uptimeSec = Math.floor((Date.now() - startTime) / 1000);
   res.json({
@@ -1636,7 +1715,20 @@ app.get("/metrics", async (req, res) => {
 });
 
 app.use("/api", (req, res) => res.status(404).json({ status: false, creator: CREATOR, error: "Endpoint not found." }));
+app.use((req, res) => {
+  if (req.method === "GET" || req.method === "HEAD") {
+    return res.status(404).sendFile(path.join(__dirname, "..", "public", "404.html"));
+  }
+  return res.status(404).json({ status: false, creator: CREATOR, error: "Not found." });
+});
 app.use((err, req, res, next) => {
+  const status = err && (err.status || err.statusCode);
+  if (status === 400 || err?.type === "entity.parse.failed") {
+    return res.status(400).json({ status: false, creator: CREATOR, error: "Invalid JSON body." });
+  }
+  if (status === 413 || err?.type === "entity.too.large") {
+    return res.status(413).json({ status: false, creator: CREATOR, error: "Request body too large." });
+  }
   console.error(err);
   res.status(500).json({ status: false, creator: CREATOR, error: "Internal server error." });
 });

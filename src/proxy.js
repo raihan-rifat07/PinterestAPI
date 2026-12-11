@@ -6,6 +6,9 @@ function getProxyList() {
 }
 
 let cursor = 0;
+// Cache one ProxyAgent per proxy URL — creating a new agent (and its
+// connection pool) on every upstream fetch leaked sockets.
+const agents = new Map();
 
 function nextDispatcher() {
   const list = getProxyList();
@@ -13,8 +16,11 @@ function nextDispatcher() {
   const proxyUrl = list[cursor % list.length];
   cursor++;
   try {
-    const { ProxyAgent } = require("undici");
-    return new ProxyAgent(proxyUrl);
+    if (!agents.has(proxyUrl)) {
+      const { ProxyAgent } = require("undici");
+      agents.set(proxyUrl, new ProxyAgent(proxyUrl));
+    }
+    return agents.get(proxyUrl);
   } catch (err) {
     console.warn("[proxy] Failed to create dispatcher:", err.message);
     return undefined;

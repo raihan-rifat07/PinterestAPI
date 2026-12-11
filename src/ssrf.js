@@ -84,18 +84,54 @@ function isPrivateIpv4(ip) {
   return IPV4_BLOCKED.some(([cidr, prefix]) => ipv4InRange(ip, cidr, prefix));
 }
 
+// Expand an IPv6 literal to its 8 hextets (numbers), or null if invalid.
+// Handles "::" compression and a dotted-quad tail (::ffff:127.0.0.1).
+// NOTE: Node's URL parser normalizes http://[::ffff:127.0.0.1]/ to the
+// hostname "[::ffff:7f00:1]" — the hex form MUST be judged too, or the
+// mapped-loopback check is trivially bypassed.
+function expandIpv6(ip) {
+  let s = String(ip).toLowerCase();
+  const dotted = s.match(/(\d+\.\d+\.\d+\.\d+)$/);
+  if (dotted) {
+    const v4 = parseIpv4(dotted[1]);
+    if (v4 === null) return null;
+    s = s.slice(0, s.length - dotted[1].length) +
+      ((v4 >>> 16) & 0xffff).toString(16) + ":" + (v4 & 0xffff).toString(16);
+  }
+  const halves = s.split("::");
+  if (halves.length > 2) return null;
+  const head = halves[0] ? halves[0].split(":") : [];
+  const tail = halves.length === 2 && halves[1] ? halves[1].split(":") : [];
+  if (halves.length === 1 && head.length !== 8) return null;
+  if (head.length + tail.length > 8) return null;
+  const parts = [...head, ...Array(8 - head.length - tail.length).fill("0"), ...tail];
+  const nums = parts.map((p) => (/^[0-9a-f]{1,4}$/.test(p) ? parseInt(p, 16) : NaN));
+  return nums.some(Number.isNaN) ? null : nums;
+}
+
+function embeddedIpv4(h) {
+  return `${(h[6] >> 8) & 0xff}.${h[6] & 0xff}.${(h[7] >> 8) & 0xff}.${h[7] & 0xff}`;
+}
+
 function isPrivateIpv6(ip) {
-  const lower = ip.toLowerCase();
-  // IPv4-mapped IPv6 (::ffff:a.b.c.d) — judge the embedded IPv4 address.
-  const mapped = lower.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-  if (mapped) return isPrivateIpv4(mapped[1]);
-  if (lower === "::1" || lower === "::") return true;
-  if (lower.startsWith("fe80:") || lower.startsWith("fe8") || lower.startsWith("fe9") ||
-      lower.startsWith("fea") || lower.startsWith("feb")) return true; // fe80::/10 link-local
-  if (lower.startsWith("fc") || lower.startsWith("fd")) return true;   // fc00::/7 unique-local
-  if (lower.startsWith("ff")) return true;                              // ff00::/8 multicast
-  if (lower.startsWith("100::")) return true;                           // 100::/64 discard
-  if (lower.startsWith("2001:db8:")) return true;                       // documentation
+  const h = expandIpv6(ip);
+  if (!h) return true; // unparseable — treat as unsafe
+  const [a, b, c, d, e, f] = h;
+  if (h.every((x) => x === 0)) return true;                    // :: unspecified
+  if (a === 0 && b === 0 && c === 0 && d === 0 && e === 0 && (f === 0 || f === 0xffff)) {
+    // Loopback ::1, IPv4-mapped ::ffff:x.x.x.x (f === 0xffff), and the
+    // deprecated IPv4-compatible ::x.x.x.x (f === 0): judge embedded IPv4.
+    if (f === 0 && h[6] === 0 && h[7] === 1) return true;      // ::1 loopback
+    return isPrivateIpv4(embeddedIpv4(h));
+  }
+  if (a === 0x64 && b === 0xff9b) return isPrivateIpv4(embeddedIpv4(h)); // NAT64 64:ff9b::/96 + 64:ff9b:1::/48
+  if ((a & 0xffc0) === 0xfe80) return true;                    // fe80::/10 link-local
+  if ((a & 0xfe00) === 0xfc00) return true;                    // fc00::/7 unique-local
+  if ((a & 0xff00) === 0xff00) return true;                    // ff00::/8 multicast
+  if (a === 0x0100 && b === 0 && c === 0 && d === 0) return true; // 100::/64 discard
+  if (a === 0x2001 && b === 0x0db8) return true;               // 2001:db8::/32 documentation
+  if (a === 0x2001 && b === 0x0000) return true;               // 2001::/32 Teredo (embeds IPv4)
+  if (a === 0x2002) return isPrivateIpv4(`${(b >> 8) & 0xff}.${b & 0xff}.${(c >> 8) & 0xff}.${c & 0xff}`); // 6to4
   return false;
 }
 
@@ -190,6 +226,8 @@ async function fetchWebhook(urlString, payload) {
         redirect: "manual",
         signal: AbortSignal.timeout(WEBHOOK_TIMEOUT_MS),
       });
+      // Free the socket: we never read the response body.
+      try { res.body?.cancel()?.catch(() => {}); } catch {}
       if (res.status >= 300 && res.status < 400) {
         const location = res.headers.get("location");
         if (!location) return true; // redirect with nowhere to go — delivered

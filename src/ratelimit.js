@@ -14,8 +14,12 @@
 const buckets = new Map();
 const WINDOW_MS = 60_000;
 
-const GENERAL_LIMIT = parseInt(process.env.RATE_LIMIT_PER_MIN || "120", 10);
-const HEAVY_LIMIT = parseInt(process.env.RATE_LIMIT_HEAVY_PER_MIN || "30", 10);
+function envLimit(name, fallback) {
+  const n = parseInt(process.env[name] || "", 10);
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+}
+const GENERAL_LIMIT = envLimit("RATE_LIMIT_PER_MIN", 120);
+const HEAVY_LIMIT = envLimit("RATE_LIMIT_HEAVY_PER_MIN", 30);
 
 function isEnabled() {
   return process.env.ENABLE_RATE_LIMIT !== "false";
